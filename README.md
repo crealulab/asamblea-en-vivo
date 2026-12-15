@@ -9,7 +9,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 | Hito | Descripción | Estado |
 | --- | --- | --- |
 | 1 | Esqueleto del proyecto e identidad visual | Hecho |
-| 2 | Motor de reglas (quórum y mayorías) con tests | Pendiente |
+| 2 | Motor de reglas (quórum y mayorías) con tests | Hecho |
 | 3 | Base de datos en Supabase y datos ficticios | Pendiente |
 | 4 | Inicio de sesión de la secretaría y configuración | Pendiente |
 | 5 | Despliegue en Netlify | Pendiente |
@@ -31,7 +31,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
   - `/proyectar/:asambleaId` panel para la pantalla grande.
   - `/a/:token` entrada del socio desde el QR (móvil, mobile-first).
 - **Backend**: Supabase (Postgres, Auth, RLS y Realtime). Las operaciones críticas (registrar asistencia, delegar, votar, cerrar votación) serán funciones SQL para que no se puedan saltar desde el navegador.
-- **Motor de reglas**: TypeScript puro en `src/reglas/`, con tests.
+- **Motor de reglas**: TypeScript puro en `src/reglas/` (quórum, mayorías, delegaciones y plazos de convocatoria), con tests de Vitest. No depende de React ni de Supabase, así se puede probar solo.
 - **Despliegue**: Netlify (`netlify.toml` ya incluido).
 
 El plan completo y las decisiones están en [DECISIONES.md](DECISIONES.md).
@@ -55,6 +55,8 @@ Otros comandos:
 ```bash
 npm run build    # compila para producción en dist/
 npm run lint     # revisa el código con oxlint
+npm test         # ejecuta los tests una vez
+npm run test:watch  # repite los tests al guardar cambios
 npm run capturas # con la app arrancada, regenera las capturas del manual
 ```
 

@@ -1,0 +1,5 @@
+export * from './tipos'
+export * from './quorum'
+export * from './mayorias'
+export * from './delegaciones'
+export * from './convocatoria'
