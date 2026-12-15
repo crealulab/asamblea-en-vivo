@@ -36,6 +36,10 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 
 El plan completo y las decisiones están en [DECISIONES.md](DECISIONES.md).
 
+## Manual paso a paso
+
+En [docs/manual](docs/manual/README.md) hay una guía educativa, con capturas, de todo lo que se ha hecho: herramientas, comandos, el código de cada archivo explicado y los problemas que se resolvieron. Sirve para rehacer el proyecto desde cero.
+
 ## Cómo ejecutarla
 
 Requisitos: Node.js 20 o superior.
@@ -51,6 +55,7 @@ Otros comandos:
 ```bash
 npm run build    # compila para producción en dist/
 npm run lint     # revisa el código con oxlint
+npm run capturas # con la app arrancada, regenera las capturas del manual
 ```
 
 ## Cuentas de prueba

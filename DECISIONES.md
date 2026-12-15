@@ -21,3 +21,11 @@ Registro de cada decisión importante y de cada problema resuelto, para la docum
 - **React Router** con tres zonas de rutas (`/admin`, `/proyectar/:asambleaId`, `/a/:token`) y pantallas provisionales.
 - **`netlify.toml`** con la redirección de SPA para que las rutas funcionen al recargar o al abrir el enlace del QR.
 - **`.env` fuera del repositorio**: `.gitignore` ignora cualquier `.env*` salvo `.env.example`.
+
+## 2026-12-15 · Repositorio en GitHub y manual
+
+- **Repositorio privado `crealulab/asamblea-en-vivo`**, con la identidad de Git configurada solo en el repositorio (no global), porque en el ordenador hay varias cuentas de GitHub.
+- **Problema**: `git` no estaba en la terminal (solo GitHub Desktop). Se usó el Git interno de GitHub Desktop con su ruta completa.
+- **Problema**: el primer `git push` dio `Repository not found` porque el repositorio no existía y la autorización no se hizo con la cuenta correcta. Se creó el repositorio en la web con la cuenta `crealulab` y se autorizó Git Credential Manager en modo navegador.
+- **Manual educativo en `docs/manual/`**: un capítulo por hito, con comandos, código explicado y capturas, para poder rehacer el proyecto sin IA.
+- **Capturas automáticas con `playwright-core` y el Edge instalado** (`npm run capturas`). Edge en modo `--headless --screenshot` cortaba las capturas de móvil porque tiene un ancho mínimo de ventana; Playwright simula el tamaño de pantalla de verdad. `playwright-core` no descarga navegadores.
