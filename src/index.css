@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+
+/* Identidad visual CreaLu */
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+
+  --color-tinta: #1f1f1f;
+  --color-crema: #f6f1e7;
+  --color-verde: #27935f;
+  --color-naranja: #e85d0c;
+  --color-ambar: #eba000;
+}
+
+html {
+  @apply bg-crema text-tinta antialiased;
+}
