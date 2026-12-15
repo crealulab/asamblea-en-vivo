@@ -13,7 +13,9 @@ if (!nombre) {
 let texto = ''
 for await (const trozo of process.stdin) texto += trozo
 // Quita los códigos de color de la terminal y escapa los caracteres especiales de HTML.
+// El carácter de escape (\x1b) es justo lo que queremos quitar, por eso se desactiva el aviso.
 texto = texto
+  // oxlint-disable-next-line no-control-regex
   .replace(/\x1b\[[0-9;]*m/g, '')
   .replace(/&/g, '&amp;')
   .replace(/</g, '&lt;')
