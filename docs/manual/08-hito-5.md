@@ -207,7 +207,7 @@ No hace falta cambiar el valor por defecto del equipo (Team settings › General
 
 ![Página no encontrada de la app](img/netlify-no-encontrada.jpg)
 
-ℹ️ Las pruebas 1, 2 y 6 las hizo Claude. Las 3, 4 y 5 (con la contraseña) las hace la persona: un agente no escribe contraseñas en un sitio publicado.
+ℹ️ Las pruebas 1, 2 y 6 las hizo Claude. Las 3, 4 y 5 (con la contraseña) las hizo Lucía, porque un agente no escribe contraseñas en un sitio publicado: todas salieron bien.
 
 ## 8.11 Problemas frecuentes
 
