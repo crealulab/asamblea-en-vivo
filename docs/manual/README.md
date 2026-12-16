@@ -18,6 +18,7 @@ Este manual explica, paso a paso, todo lo que hemos hecho para construir la app.
 | [3. Guardar el proyecto en GitHub](03-github.md) | Git, commits, repositorio privado y subida. Problemas de cuentas. |
 | [4. Arrancar la app y hacer capturas](04-arrancar.md) | Servidor de desarrollo, comprobar en el navegador y capturas automáticas. |
 | [5. Hito 2: motor de reglas con tests](05-hito-2.md) | Quórum y mayorías según la LO 1/2002, y tests automáticos. |
+| [6. Hito 3: base de datos en Supabase](06-hito-3.md) | Proyecto en Supabase, tablas, seguridad por filas (RLS), claves, datos ficticios y cuenta de prueba. |
 
 Los capítulos siguientes se irán añadiendo con cada hito.
 
@@ -34,9 +35,11 @@ Los capítulos siguientes se irán añadiendo con cada hito.
 asamblea-en-vivo/
 ├── docs/manual/        ← este manual y sus capturas (img/)
 ├── public/             ← archivos que se sirven tal cual (favicon)
-├── scripts/            ← utilidades (capturas automáticas del manual)
+├── scripts/            ← utilidades (capturas, cuenta de prueba, comprobar Supabase)
+├── supabase/           ← SQL de la base de datos (migrations/ y seed.sql)
 ├── src/                ← el código de la app
 │   ├── componentes/    ← piezas reutilizables (Logo)
+│   ├── lib/            ← conexión con Supabase
 │   ├── paginas/        ← pantallas completas (Portada, NoEncontrada…)
 │   ├── reglas/         ← motor de quórum y mayorías (hito 2)
 │   ├── index.css       ← estilos globales y colores de marca

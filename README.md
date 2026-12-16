@@ -10,7 +10,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 | --- | --- | --- |
 | 1 | Esqueleto del proyecto e identidad visual | Hecho |
 | 2 | Motor de reglas (quórum y mayorías) con tests | Hecho |
-| 3 | Base de datos en Supabase y datos ficticios | Pendiente |
+| 3 | Base de datos en Supabase y datos ficticios | Hecho |
 | 4 | Inicio de sesión de la secretaría y configuración | Pendiente |
 | 5 | Despliegue en Netlify | Pendiente |
 | 6 | Crear asamblea y orden del día | Pendiente |
@@ -30,7 +30,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
   - `/admin` consola de la secretaría (escritorio).
   - `/proyectar/:asambleaId` panel para la pantalla grande.
   - `/a/:token` entrada del socio desde el QR (móvil, mobile-first).
-- **Backend**: Supabase (Postgres, Auth, RLS y Realtime). Las operaciones críticas (registrar asistencia, delegar, votar, cerrar votación) serán funciones SQL para que no se puedan saltar desde el navegador.
+- **Backend**: Supabase (Postgres, Auth, RLS y Realtime), en la región Central EU (Frankfurt). El SQL está versionado en `supabase/`. Las operaciones críticas (registrar asistencia, delegar, votar, cerrar votación) serán funciones SQL para que no se puedan saltar desde el navegador.
 - **Motor de reglas**: TypeScript puro en `src/reglas/` (quórum, mayorías, delegaciones y plazos de convocatoria), con tests de Vitest. No depende de React ni de Supabase, así se puede probar solo.
 - **Despliegue**: Netlify (`netlify.toml` ya incluido).
 
@@ -42,12 +42,32 @@ En [docs/manual](docs/manual/README.md) hay una guía educativa, con capturas, d
 
 ## Cómo ejecutarla
 
-Requisitos: Node.js 20 o superior.
+Requisitos: Node.js 20.6 o superior y un proyecto de Supabase.
 
 ```bash
 npm install
-cp .env.example .env   # a partir del hito 3, rellena las claves de Supabase
+cp .env.example .env   # y rellena la URL y las claves de Supabase
 npm run dev            # abre http://localhost:5173
+```
+
+En `.env` van tres valores, que salen de Supabase › Project Settings › API Keys (la URL está en la portada del proyecto):
+
+| Variable | Qué es | ¿Llega al navegador? |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | Dirección del proyecto (`https://….supabase.co`) | Sí |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Clave publicable (`sb_publishable_…`) | Sí, es pública por diseño |
+| `SUPABASE_SECRET_KEY` | Clave secreta (`sb_secret_…`), solo para los scripts | No. Nunca con prefijo `VITE_` |
+
+### Preparar la base de datos (una vez por proyecto)
+
+1. En Supabase › **SQL Editor** › **New query**, pega el contenido de `supabase/migrations/20261216000000_esquema_inicial.sql` y pulsa **Run**. Debe responder «Success. No rows returned».
+2. En otra consulta, pega `supabase/migrations/20261216000100_permisos.sql` y pulsa **Run**. Da a los roles de la API los permisos sobre las tablas (sin ellos, todo responde «permission denied»).
+3. En otra consulta, pega `supabase/seed.sql` y pulsa **Run**. Si avisa de una «destructive operation», es normal (el archivo borra la asociación de ejemplo para poder repetirse): confirma con **Run query**. En **Table Editor** deben verse 10 tablas, y `socios` con 20 filas.
+4. Con el `.env` completo:
+
+```bash
+npm run crear-cuenta-demo    # crea la cuenta de prueba de la secretaría
+npm run comprobar-supabase   # comprueba datos y reglas de seguridad
 ```
 
 Otros comandos:
@@ -62,7 +82,28 @@ npm run capturas # con la app arrancada, regenera las capturas del manual
 
 ## Cuentas de prueba
 
-Se añadirán en el hito 3, junto con la asociación ficticia y sus unos 20 socios inventados.
+| Rol | Correo | Contraseña | Asociación |
+| --- | --- | --- | --- |
+| Secretaría | secretaria@example.com | Demo-Asamblea-2026 | Asociación Vecinal El Olivar (ficticia) |
+
+Los socios no tienen cuenta: entran con el QR y un código personal que se genera en cada asamblea.
+
+## Base de datos
+
+| Tabla | Qué guarda |
+| --- | --- |
+| `asociaciones` | Cada asociación y sus reglas (quórum, delegaciones, plazos), configurables según sus estatutos. |
+| `perfiles_secretaria` | Qué usuarios son secretaría de qué asociación. |
+| `socios` | Censo maestro: número, nombre, apellidos, correo y derecho a voto. Sin DNI, teléfono ni dirección. |
+| `asambleas` | Cada asamblea: fecha, horas de primera y segunda convocatoria, estado y código del QR. |
+| `puntos_orden` | Orden del día, con la mayoría que exige cada punto y su resultado al cerrar la votación. |
+| `participantes` | Foto del censo para una asamblea: quién tenía derecho a voto, si está presente y su código personal. |
+| `delegaciones` | Quién representa a quién en una asamblea. |
+| `votos` | Votos emitidos. En votación secreta, al cerrar se borra la opción y solo queda constancia de que votó. |
+| `actas` | Libro de actas. Un acta definitiva no se puede modificar: se rectifica con otra. |
+| `registro_eventos` | Lo que ocurre durante la sesión, para justificar el acta. |
+
+Todas las tablas tienen seguridad por filas (RLS): sin sesión no se ve nada, la secretaría solo ve su asociación y cada socio solo su fila.
 
 ## Privacidad
 
