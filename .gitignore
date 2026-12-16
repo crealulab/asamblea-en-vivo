@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Enlace local con el sitio de Netlify (lo crea la CLI)
+.netlify/

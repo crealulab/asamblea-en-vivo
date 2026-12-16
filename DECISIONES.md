@@ -72,3 +72,15 @@ Registro de cada decisión importante y de cada problema resuelto, para la docum
 - **Mensajes de error de Supabase Auth en español** y sin decir si lo que falla es el email o la contraseña, para no revelar qué cuentas existen.
 - **Aviso de tamaño del bundle** (más de 500 kB, por supabase-js) aceptado por ahora; se puede trocear con `import()` en el hito de pulido.
 - **Pruebas en el navegador**: los siete pasos de «Probar el hito 4» del README salieron como se esperaba. Al terminar se dejaron las reglas de la demo como estaban (1/3, 1, 2, 15, 30).
+
+## 2026-12-16 · Hito 5: publicación en Netlify
+
+- **Netlify, equipo de CreaLu Lab (`lucia-galan`), plan Free**. Sitio `asamblea-en-vivo`: <https://asamblea-en-vivo.netlify.app>. Netlify solo sirve archivos estáticos: no guarda datos de socios (encaja con el RGPD; los datos siguen en Supabase, Frankfurt).
+- **Despliegue manual con la CLI** (`npm run build` y `npx netlify-cli@latest deploy --prod --dir dist`) por ahora. El despliegue automático al hacer push a GitHub queda para más adelante: hay que conectar el repositorio desde la web de Netlify o con `netlify init` en su terminal.
+- **En Netlify solo están `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`**, que son públicas por diseño (la seguridad la pone RLS). Se subieron con un script que las lee del `.env` sin mostrarlas. La clave secreta nunca sale del `.env` del PC; se comprobó que su valor no aparece en `dist` (la única aparición del texto `sb_secret_` es una comprobación interna de supabase-js).
+- **No se ha ejecutado `netlify init`** para no meter archivos de agente en el repositorio. `.netlify/` (el enlace local con el sitio) está en `.gitignore`.
+- **Permiso de la CLI** guardado en `C:\Users\Lu\AppData\Roaming\netlify\Config\config.json`, fuera del proyecto. Se retira con `npx netlify-cli@latest logout`.
+- **Login de la CLI con el método para agentes** (`login --request`, que da un enlace que se autoriza en el navegador, y `login --check` con el ticket), porque el login normal espera a un navegador. Tras pulsar *Authorize*, Netlify muestra una página de bienvenida («Construye con tu agente de IA favorito») que no hay que seguir.
+- **Problema: el sitio nació privado**. Desde julio de 2026 los equipos nuevos de Netlify crean los proyectos privados por defecto («This site is private», error 401). Se puso en *Public* en Project configuration › General › Visitor access › Project visibility, solo para producción; las *previews* siguen privadas. No se cambió el valor por defecto del equipo.
+- **Pruebas**: la portada, la redirección de `/admin` a `/admin/entrar`, la ausencia de la pista de desarrollo y la redirección SPA (todas las rutas responden 200 y una ruta inventada muestra la página «no encontrada» de la app) se comprobaron en la URL pública. Entrar con la cuenta de prueba, F5 en `/admin/configuracion` con sesión y cerrar sesión los tiene que probar Lucía: Claude no escribe contraseñas en sitios publicados.
+- **Pendiente para el hito 8** (socios con QR): poner en Supabase › Authentication › URL Configuration la URL de Netlify como *Site URL*. El inicio de sesión con contraseña no lo necesita.

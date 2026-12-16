@@ -4,6 +4,8 @@ App web para que las asociaciones pequeñas (clubes, AMPAs, asociaciones vecinal
 
 Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 
+**App publicada**: <https://asamblea-en-vivo.netlify.app>
+
 ## Estado
 
 | Hito | Descripción | Estado |
@@ -12,7 +14,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 | 2 | Motor de reglas (quórum y mayorías) con tests | Hecho |
 | 3 | Base de datos en Supabase y datos ficticios | Hecho |
 | 4 | Inicio de sesión de la secretaría y configuración | Hecho |
-| 5 | Despliegue en Netlify | Pendiente |
+| 5 | Despliegue en Netlify | Hecho |
 | 6 | Crear asamblea y orden del día | Pendiente |
 | 7 | Importar censo desde CSV | Pendiente |
 | 8 | QR y entrada del socio | Pendiente |
@@ -34,7 +36,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
   - `/a/:token` entrada del socio desde el QR (móvil, mobile-first).
 - **Backend**: Supabase (Postgres, Auth, RLS y Realtime), en la región Central EU (Frankfurt). El SQL está versionado en `supabase/`. Las operaciones críticas (registrar asistencia, delegar, votar, cerrar votación) serán funciones SQL para que no se puedan saltar desde el navegador.
 - **Motor de reglas**: TypeScript puro en `src/reglas/` (quórum, mayorías, delegaciones y plazos de convocatoria), con tests de Vitest. No depende de React ni de Supabase, así se puede probar solo.
-- **Despliegue**: Netlify (`netlify.toml` ya incluido).
+- **Despliegue**: Netlify, sitio `asamblea-en-vivo` (plan Free). `netlify.toml` define la compilación y la redirección de todas las rutas a `index.html`.
 
 El plan completo y las decisiones están en [DECISIONES.md](DECISIONES.md).
 
@@ -101,6 +103,26 @@ Con `npm run dev` en marcha:
 5. Con 10 días de antelación aparece el aviso ámbar «Revisa los estatutos». Con quórum 4/3, al guardar sale un error en naranja y no se guarda.
 6. Pulsa «Volver a los valores de la ley» y guarda para dejar la demo como estaba.
 7. **Cerrar sesión** te devuelve a `/admin/entrar` y `/admin` deja de ser accesible.
+
+## Publicar una nueva versión
+
+La primera vez hay que iniciar sesión en Netlify y enlazar la carpeta (ver el capítulo 8 del manual). Después, cada vez:
+
+```powershell
+npm run build
+npx netlify-cli@latest deploy --prod --dir dist
+```
+
+`npm run build` usa las variables `VITE_` del `.env` del ordenador; la clave secreta nunca entra en `dist`.
+
+## Probar el hito 5
+
+1. Abre <https://asamblea-en-vivo.netlify.app>: carga la portada con los colores de CreaLu.
+2. Abre `/admin`: te lleva a `/admin/entrar`, sin el aviso «Solo en desarrollo» ni el de «Falta configurar Supabase».
+3. Entra con la cuenta de prueba: «Hola, Carmen Ibarra (secretaría de prueba)».
+4. Ve a **Configuración** y pulsa F5: la página vuelve a cargar (no sale un 404 de Netlify). No cambies ninguna regla.
+5. **Cerrar sesión** te devuelve a `/admin/entrar`.
+6. Una dirección inventada (`/ruta-inexistente`) muestra «Página no encontrada» de la app.
 
 ## Base de datos
 

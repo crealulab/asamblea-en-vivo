@@ -20,6 +20,7 @@ Este manual explica, paso a paso, todo lo que hemos hecho para construir la app.
 | [5. Hito 2: motor de reglas con tests](05-hito-2.md) | Quórum y mayorías según la LO 1/2002, y tests automáticos. |
 | [6. Hito 3: base de datos en Supabase](06-hito-3.md) | Proyecto en Supabase, tablas, seguridad por filas (RLS), claves, datos ficticios y cuenta de prueba. |
 | [7. Hito 4: inicio de sesión y configuración](07-hito-4.md) | Entrar como secretaría, proteger pantallas, contexto de React, rutas anidadas y formulario de reglas con validación. |
+| [8. Hito 5: publicar en Netlify](08-hito-5.md) | Desplegar la app en internet con la CLI de Netlify, variables de entorno y visibilidad pública. |
 
 Los capítulos siguientes se irán añadiendo con cada hito.
 
