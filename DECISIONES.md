@@ -84,3 +84,13 @@ Registro de cada decisión importante y de cada problema resuelto, para la docum
 - **Problema: el sitio nació privado**. Desde julio de 2026 los equipos nuevos de Netlify crean los proyectos privados por defecto («This site is private», error 401). Se puso en *Public* en Project configuration › General › Visitor access › Project visibility, solo para producción; las *previews* siguen privadas. No se cambió el valor por defecto del equipo.
 - **Pruebas**: la portada, la redirección de `/admin` a `/admin/entrar`, la ausencia de la pista de desarrollo y la redirección SPA (todas las rutas responden 200 y una ruta inventada muestra la página «no encontrada» de la app) se comprobaron en la URL pública. Entrar con la cuenta de prueba, F5 en `/admin/configuracion` con sesión y cerrar sesión los probó Lucía (Claude no escribe contraseñas en sitios publicados): todo correcto.
 - **Pendiente para el hito 8** (socios con QR): poner en Supabase › Authentication › URL Configuration la URL de Netlify como *Site URL*. El inicio de sesión con contraseña no lo necesita.
+
+## 2026-12-16 · Hito 6: crear asamblea y orden del día
+
+- **Mayoría propuesta según la materia**: estatutos, disolución, bienes y remuneración → cualificada (art. 12 LO 1/2002), pero la secretaría puede cambiarla. Si pone simple en una de esas materias sale un **aviso**, no un error, porque los estatutos pueden decir otra cosa.
+- **La separación entre convocatorias sí es un error** (no deja guardar), porque usa la regla configurada por la propia asociación.
+- **La fecha de envío de la convocatoria es opcional** al crear; si se rellena, se comprueba la antelación con `avisoAntelacion` del motor de reglas.
+- **El orden del día se sustituye entero al guardar** (se borran los puntos y se vuelven a crear), porque la tabla exige que el número de orden no se repita y así reordenar es sencillo. No es atómico: si falla a medias, el formulario conserva lo escrito y basta con volver a guardar. Solo se permite en borrador o convocada, cuando aún no hay votos.
+- **Cada creación o edición deja una línea en `registro_eventos`**, para justificar el acta.
+- **La lógica está en `src/lib/asamblea.ts` con 15 tests**. Las fechas se leen como fecha local para evitar desfases de zona horaria.
+- **Pruebas**: las cinco pruebas en local salieron como se esperaba. Queda creada la «Asamblea Extraordinaria de prueba (ficticia)» del 20 de marzo de 2027. Publicado en Netlify; sin sesión, `/admin/asambleas/nueva` lleva a la entrada.

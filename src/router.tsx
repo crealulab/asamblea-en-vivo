@@ -8,6 +8,7 @@ import Entrar from './paginas/admin/Entrar'
 import PlantillaAdmin from './paginas/admin/PlantillaAdmin'
 import InicioAdmin from './paginas/admin/InicioAdmin'
 import Configuracion from './paginas/admin/Configuracion'
+import EditarAsamblea from './paginas/admin/EditarAsamblea'
 
 /**
  * Tres zonas de la app:
@@ -28,6 +29,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <InicioAdmin /> },
           { path: 'configuracion', element: <Configuracion /> },
+          { path: 'asambleas/nueva', element: <EditarAsamblea /> },
+          { path: 'asambleas/:asambleaId', element: <EditarAsamblea /> },
         ],
       },
     ],

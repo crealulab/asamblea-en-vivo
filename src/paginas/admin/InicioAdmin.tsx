@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 
+import ListaAsambleas from '../../componentes/ListaAsambleas'
 import { filaAReglas } from '../../lib/asociacion'
 import { useContextoAdmin } from '../../lib/contextoAdmin'
 import { useSesion } from '../../lib/sesion'
@@ -24,7 +25,9 @@ export default function InicioAdmin() {
       <h1 className="mt-1 text-3xl font-extrabold">Hola, {perfil?.nombre}</h1>
       <p className="mt-2 text-lg text-tinta/80">{asociacion.nombre}</p>
 
-      <section className="mt-8 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-tinta/10" aria-labelledby="titulo-reglas">
+      <ListaAsambleas asociacionId={asociacion.id} />
+
+      <section className="mt-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-tinta/10" aria-labelledby="titulo-reglas">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="titulo-reglas" className="text-xl font-bold">
             Reglas de la asociación
@@ -41,11 +44,6 @@ export default function InicioAdmin() {
             </div>
           ))}
         </dl>
-      </section>
-
-      <section className="mt-6 rounded-2xl border-2 border-dashed border-tinta/15 p-6 text-tinta/60">
-        <h2 className="font-bold text-tinta/80">Mis asambleas</h2>
-        <p className="mt-1">Aquí aparecerán tus asambleas cuando construyamos la pantalla de crear asamblea.</p>
       </section>
     </>
   )

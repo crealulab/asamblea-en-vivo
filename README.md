@@ -15,7 +15,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 | 3 | Base de datos en Supabase y datos ficticios | Hecho |
 | 4 | Inicio de sesión de la secretaría y configuración | Hecho |
 | 5 | Despliegue en Netlify | Hecho |
-| 6 | Crear asamblea y orden del día | Pendiente |
+| 6 | Crear asamblea y orden del día | Hecho |
 | 7 | Importar censo desde CSV | Pendiente |
 | 8 | QR y entrada del socio | Pendiente |
 | 9 | Panel de quórum en tiempo real | Pendiente |
@@ -32,6 +32,8 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
   - `/admin` consola de la secretaría (escritorio).
     - `/admin/entrar` inicio de sesión de la secretaría.
     - `/admin/configuracion` reglas de la asociación (quórum, delegaciones y plazos).
+    - `/admin/asambleas/nueva` crear una asamblea con su orden del día.
+    - `/admin/asambleas/:id` ver y editar una asamblea (mientras esté en borrador o convocada).
   - `/proyectar/:asambleaId` panel para la pantalla grande.
   - `/a/:token` entrada del socio desde el QR (móvil, mobile-first).
 - **Backend**: Supabase (Postgres, Auth, RLS y Realtime), en la región Central EU (Frankfurt). El SQL está versionado en `supabase/`. Las operaciones críticas (registrar asistencia, delegar, votar, cerrar votación) serán funciones SQL para que no se puedan saltar desde el navegador.
@@ -123,6 +125,16 @@ npx netlify-cli@latest deploy --prod --dir dist
 4. Ve a **Configuración** y pulsa F5: la página vuelve a cargar (no sale un 404 de Netlify). No cambies ninguna regla.
 5. **Cerrar sesión** te devuelve a `/admin/entrar`.
 6. Una dirección inventada (`/ruta-inexistente`) muestra «Página no encontrada» de la app.
+
+## Probar el hito 6
+
+Con `npm run dev` y la cuenta de prueba:
+
+1. En Inicio, «Mis asambleas» muestra «Asamblea General Ordinaria 2027» (sábado, 20 de febrero de 2027, 18:00 h, Borrador) y el botón **+ Nueva asamblea**.
+2. Al abrirla salen sus datos y los 4 puntos: el 3 (estatutos) con mayoría cualificada y el 4 (ruegos y preguntas) sin «Se vota». Aparece el aviso de anotar la fecha de envío.
+3. **+ Nueva asamblea**: rellena título, fecha y puntos. Al elegir la materia «Modificación de estatutos», la mayoría cambia sola a Cualificada. Con la 2.ª convocatoria a menos de 30 minutos sale un error; con una fecha de envío de menos de 15 días, un aviso. **Crear asamblea** → «Asamblea creada.».
+4. Sube un punto con la flecha, pulsa **Guardar cambios** («Cambios guardados.») y F5: el orden se mantiene.
+5. «Mis asambleas» muestra las dos.
 
 ## Base de datos
 
