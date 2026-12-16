@@ -19,6 +19,7 @@ Este manual explica, paso a paso, todo lo que hemos hecho para construir la app.
 | [4. Arrancar la app y hacer capturas](04-arrancar.md) | Servidor de desarrollo, comprobar en el navegador y capturas automáticas. |
 | [5. Hito 2: motor de reglas con tests](05-hito-2.md) | Quórum y mayorías según la LO 1/2002, y tests automáticos. |
 | [6. Hito 3: base de datos en Supabase](06-hito-3.md) | Proyecto en Supabase, tablas, seguridad por filas (RLS), claves, datos ficticios y cuenta de prueba. |
+| [7. Hito 4: inicio de sesión y configuración](07-hito-4.md) | Entrar como secretaría, proteger pantallas, contexto de React, rutas anidadas y formulario de reglas con validación. |
 
 Los capítulos siguientes se irán añadiendo con cada hito.
 
@@ -38,9 +39,9 @@ asamblea-en-vivo/
 ├── scripts/            ← utilidades (capturas, cuenta de prueba, comprobar Supabase)
 ├── supabase/           ← SQL de la base de datos (migrations/ y seed.sql)
 ├── src/                ← el código de la app
-│   ├── componentes/    ← piezas reutilizables (Logo)
-│   ├── lib/            ← conexión con Supabase
-│   ├── paginas/        ← pantallas completas (Portada, NoEncontrada…)
+│   ├── componentes/    ← piezas reutilizables (Logo, ProveedorSesion, RutaSecretaria)
+│   ├── lib/            ← conexión con Supabase, sesión y asociación
+│   ├── paginas/        ← pantallas completas (Portada, NoEncontrada, admin/…)
 │   ├── reglas/         ← motor de quórum y mayorías (hito 2)
 │   ├── index.css       ← estilos globales y colores de marca
 │   ├── main.tsx        ← punto de entrada de React

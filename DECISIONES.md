@@ -60,3 +60,15 @@ Registro de cada decisión importante y de cada problema resuelto, para la docum
 - **Problema**: al ejecutar `seed.sql`, Supabase muestra «Potential issue detected… destructive operations» por el `delete` inicial. Es esperado: ese `delete` solo borra la asociación de ejemplo para poder repetir el archivo.
 - **Problema**: al pegar la secret key en `.env` se coló un espacio delante del valor y el script no la habría reconocido. Se detectó comprobando el formato (prefijo `sb_secret_`, longitud, espacios) sin mostrar nunca la clave, y se quitó el espacio.
 - **Problema resuelto: «permission denied for table»**. En los proyectos nuevos de Supabase, las tablas creadas con SQL no dan permisos automáticos a los roles de la API (la casilla «Grant API access to new tables automatically» venía desmarcada). Postgres rechazaba las consultas antes de llegar a RLS. Solución: la migración `20261216000100_permisos.sql` con `GRANT` explícitos: nada para `anon` (sin sesión), lectura y escritura para `authenticated` (RLS filtra las filas) y todo para `service_role`. Lección: la seguridad tiene dos capas, GRANT (qué rol toca la tabla) y RLS (qué filas). La prueba local no lo detectó porque la imitación de Supabase concedía esos permisos por defecto; ahora la prueba local también parte sin permisos.
+
+## 2026-12-16 · Hito 4: inicio de sesión de la secretaría y configuración de reglas
+
+- **Sesión de Supabase Auth** (email y contraseña). supabase-js la guarda en el almacenamiento local del navegador solo para funcionar: no es una cookie de seguimiento, así que no hace falta banner de cookies.
+- **La protección de rutas en React (`RutaSecretaria`) es solo comodidad**; la seguridad real son las reglas RLS: aunque alguien se salte la pantalla, la base de datos no le deja leer ni cambiar nada que no sea de su asociación.
+- **Guardar con `.update(...).select('id')`**: si RLS bloquea la actualización, Supabase no da error sino 0 filas, así que la app comprueba que vuelve 1 fila para no decir «guardado» en falso.
+- **Validación en dos niveles**: errores (valores imposibles, no deja guardar) y avisos (valores válidos pero distintos de la LO 1/2002: menos de 1/3, menos de 15 días, menos de 30 minutos), que recuerdan que solo valen si los estatutos lo dicen. La lógica está en `src/reglas/validarReglas.ts` con 10 tests.
+- **Mínimo en segunda convocatoria**: la app exige al menos 1 persona aunque la base de datos admita 0.
+- **Contexto de sesión separado** en `src/lib/sesion.ts` (contexto y hook) y `src/componentes/ProveedorSesion.tsx` (componente) para que la recarga en caliente de Vite funcione (regla only-export-components de oxlint).
+- **Mensajes de error de Supabase Auth en español** y sin decir si lo que falla es el email o la contraseña, para no revelar qué cuentas existen.
+- **Aviso de tamaño del bundle** (más de 500 kB, por supabase-js) aceptado por ahora; se puede trocear con `import()` en el hito de pulido.
+- **Pruebas en el navegador**: los siete pasos de «Probar el hito 4» del README salieron como se esperaba. Al terminar se dejaron las reglas de la demo como estaban (1/3, 1, 2, 15, 30).

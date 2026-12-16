@@ -3,6 +3,11 @@ import { createBrowserRouter } from 'react-router'
 import Portada from './paginas/Portada'
 import Marcador from './paginas/Marcador'
 import NoEncontrada from './paginas/NoEncontrada'
+import RutaSecretaria from './componentes/RutaSecretaria'
+import Entrar from './paginas/admin/Entrar'
+import PlantillaAdmin from './paginas/admin/PlantillaAdmin'
+import InicioAdmin from './paginas/admin/InicioAdmin'
+import Configuracion from './paginas/admin/Configuracion'
 
 /**
  * Tres zonas de la app:
@@ -12,9 +17,20 @@ import NoEncontrada from './paginas/NoEncontrada'
  */
 export const router = createBrowserRouter([
   { path: '/', element: <Portada /> },
+  { path: '/admin/entrar', element: <Entrar /> },
   {
+    // Todo lo que cuelga de aquí exige sesión de secretaría.
     path: '/admin',
-    element: <Marcador zona="Secretaría" descripcion="Aquí irán el inicio de sesión, las asambleas y la consola en directo." />,
+    element: <RutaSecretaria />,
+    children: [
+      {
+        element: <PlantillaAdmin />,
+        children: [
+          { index: true, element: <InicioAdmin /> },
+          { path: 'configuracion', element: <Configuracion /> },
+        ],
+      },
+    ],
   },
   {
     path: '/proyectar/:asambleaId',

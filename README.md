@@ -11,7 +11,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 | 1 | Esqueleto del proyecto e identidad visual | Hecho |
 | 2 | Motor de reglas (quórum y mayorías) con tests | Hecho |
 | 3 | Base de datos en Supabase y datos ficticios | Hecho |
-| 4 | Inicio de sesión de la secretaría y configuración | Pendiente |
+| 4 | Inicio de sesión de la secretaría y configuración | Hecho |
 | 5 | Despliegue en Netlify | Pendiente |
 | 6 | Crear asamblea y orden del día | Pendiente |
 | 7 | Importar censo desde CSV | Pendiente |
@@ -28,6 +28,8 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 
 - **Frontend**: React + Vite + TypeScript + Tailwind CSS, una sola app con tres zonas:
   - `/admin` consola de la secretaría (escritorio).
+    - `/admin/entrar` inicio de sesión de la secretaría.
+    - `/admin/configuracion` reglas de la asociación (quórum, delegaciones y plazos).
   - `/proyectar/:asambleaId` panel para la pantalla grande.
   - `/a/:token` entrada del socio desde el QR (móvil, mobile-first).
 - **Backend**: Supabase (Postgres, Auth, RLS y Realtime), en la región Central EU (Frankfurt). El SQL está versionado en `supabase/`. Las operaciones críticas (registrar asistencia, delegar, votar, cerrar votación) serán funciones SQL para que no se puedan saltar desde el navegador.
@@ -87,6 +89,18 @@ npm run capturas # con la app arrancada, regenera las capturas del manual
 | Secretaría | secretaria@example.com | Demo-Asamblea-2026 | Asociación Vecinal El Olivar (ficticia) |
 
 Los socios no tienen cuenta: entran con el QR y un código personal que se genera en cada asamblea.
+
+## Probar el hito 4
+
+Con `npm run dev` en marcha:
+
+1. Abre http://localhost:5173/admin sin sesión: te lleva a `/admin/entrar`.
+2. Con una contraseña incorrecta sale «El email o la contraseña no son correctos.».
+3. Entra con la cuenta de prueba: verás «Hola, Carmen Ibarra (secretaría de prueba)», la asociación ficticia y sus reglas (1/3, 1 persona, hasta 2, 15 días, 30 minutos).
+4. En **Configuración**, el recuadro verde dice que con 17 socios con derecho a voto harían falta 6 personas. Cambia las delegaciones a 3 y guarda: «Reglas guardadas.». En Inicio pone «Hasta 3», también después de recargar (F5).
+5. Con 10 días de antelación aparece el aviso ámbar «Revisa los estatutos». Con quórum 4/3, al guardar sale un error en naranja y no se guarda.
+6. Pulsa «Volver a los valores de la ley» y guarda para dejar la demo como estaba.
+7. **Cerrar sesión** te devuelve a `/admin/entrar` y `/admin` deja de ser accesible.
 
 ## Base de datos
 
