@@ -28,29 +28,57 @@
 
 ## 6.2 Crear el proyecto en Supabase
 
-1. Entra en <https://supabase.com>, pulsa **Start your project** e inicia sesión con **Continue with GitHub** (cuenta `crealulab`).
-2. **Crear la organización** (solo la primera vez). Una organización es la «carpeta» que agrupa los proyectos y la facturación.
-   - *Name*: `CreaLu`.
-   - *Plan*: **Free - $0/month**.
-   - *Who is this org for?*: **Personal**. Las demás preguntas son opcionales.
-   - Pulsa **Create organization**.
-3. **Crear el proyecto**: Supabase abre el formulario *Create a new project*.
-   - *Organization*: CreaLu.
-   - *Project name*: `asamblea-en-vivo`.
-   - *Database password*: pulsa **Generate a password**, cópiala con el icono de copiar y **guárdala en tu gestor de contraseñas**. Es la contraseña de Postgres; la app no la usa, pero no se puede volver a ver.
-   - *Region*: por defecto pone «Europe», que es genérica. Abre el desplegable y elige **Central EU (Frankfurt)** `eu-central-1`, para que los datos se queden en la UE (RGPD).
-   - *Data access*: deja los valores por defecto (solo *Enable Data API* marcado). La seguridad la pondremos nosotros con el SQL.
-   - Pulsa **Create new project** y espera un par de minutos hasta que el estado sea **Healthy**.
+💡 Usa **Edge** (o Chrome) para todo este capítulo. El navegador integrado en la app de Claude no tiene acceso al portapapeles de Windows y no deja copiar las claves.
 
-![Formulario del nuevo proyecto con la región de Frankfurt](img/supabase-nuevo-proyecto.jpg)
+### Paso 1. Entrar en Supabase
 
-⚠️ En la captura el campo de la contraseña está vacío a propósito: nunca hagas capturas con la contraseña visible.
+1. Abre <https://supabase.com> en Edge.
+2. Pulsa **Start your project** (arriba a la derecha).
+3. Pulsa **Continue with GitHub** e inicia sesión con la cuenta `crealulab`. La primera vez GitHub pide autorizar a Supabase: pulsa **Authorize**.
+4. Llegarás a la página **Your organizations**, vacía.
+
+### Paso 2. Crear la organización (solo la primera vez)
+
+Una organización es la «carpeta» que agrupa los proyectos y la facturación.
+
+1. Pulsa **New organization**.
+2. *Name*: borra el texto que viene (`crealulab's Org`) y escribe `CreaLu`.
+3. *Plan*: deja **Free - $0/month**.
+4. *Who is this org for?*: **Personal**. *What are you building?* y *Do you know how to code?* son opcionales: puedes dejarlas vacías.
+5. Baja y pulsa **Create organization**.
+
+![Formulario de nueva organización](img/supabase-nueva-organizacion.jpg)
+
+### Paso 3. Crear el proyecto
+
+Supabase abre solo el formulario **Create a new project**.
+
+1. *Organization*: comprueba que pone **CreaLu (FREE)**.
+2. *GitHub (optional)*: no lo toques.
+3. *Project name*: borra `crealulab's Project` y escribe `asamblea-en-vivo`.
+4. *Database password*: pulsa el enlace **Generate a password** (debajo del campo). Pulsa el icono de copiar que aparece dentro del campo y **pégala en tu gestor de contraseñas**. Es la contraseña de Postgres: la app no la usa, pero Supabase no la vuelve a enseñar.
+5. *Region*: por defecto pone «Europe», que es genérica. Pulsa el desplegable, baja hasta *Specific regions* y elige **Central EU (Frankfurt)** `eu-central-1`, para que los datos se queden en la UE (RGPD).
+6. *Data access*: deja lo que viene (solo **Enable Data API** marcado; las otras dos casillas sin marcar). Por dejar sin marcar *Grant API access to new tables automatically* necesitaremos el archivo de permisos del apartado 6.5.2.
+7. Pulsa **Create new project**.
+
+![Región Central EU (Frankfurt) y Data access](img/supabase-nuevo-proyecto.jpg)
+
+⚠️ Nunca hagas una captura con la contraseña visible.
+
+8. Espera un par de minutos. Cuando termine, la portada del proyecto muestra **STATUS: Healthy**, la dirección del proyecto con un botón **Copy** y, a la derecha, *Primary Database · Central EU (Frankfurt)*.
+9. Si aparece una ventanita «Help improve Supabase», puedes pulsar **Skip**.
+
+![Portada del proyecto: dirección, estado Healthy y región](img/supabase-portada-proyecto.jpg)
 
 ## 6.3 Las claves del proyecto
 
-En la portada del proyecto aparece su dirección (`https://….supabase.co`) con un botón **Copy**. Las claves están en **Project Settings › API Keys**:
+La app necesita tres datos. Así se encuentran:
 
-![Página de API Keys](img/supabase-api-keys.jpg)
+1. **Project URL**: en la portada del proyecto, debajo del nombre (`https://xxxxxxxxxxxx.supabase.co`). Pulsa **Copy** para copiarla.
+2. **Publishable key**: en la barra de la izquierda, abajo, pulsa el engranaje **Project Settings** y luego **API Keys**. En el apartado *Publishable key*, fila *default*, pulsa el icono de copiar que hay junto a `sb_publishable_…`.
+3. **Secret key**: en la misma página, más abajo, apartado *Secret keys*, fila *default*. Pulsa el icono de copiar **sin pulsar el ojo**: así la clave no aparece en pantalla.
+
+![Página de API Keys: publishable visible, secret sin mostrar](img/supabase-api-keys.jpg)
 
 | Clave | Empieza por | Dónde se usa | ¿Se puede compartir? |
 | --- | --- | --- | --- |
@@ -234,7 +262,7 @@ Estas tablas avisarán a las pantallas abiertas cuando cambien (por ejemplo, el 
 
 ### 6.5.2 `supabase/migrations/20261216000100_permisos.sql`
 
-**Tipo**: SQL (permisos). Este archivo no estaba en el plan inicial: lo añadimos para resolver un error (ver 6.11).
+**Tipo**: SQL (permisos). Este archivo no estaba en el plan inicial: lo añadimos para resolver un error (ver 6.13). Los ejemplos 5 a 7 del apartado 6.12 muestran cómo funciona.
 
 La seguridad de Postgres tiene **dos capas**, y hacen falta las dos:
 
@@ -335,12 +363,20 @@ Y rellena los tres valores:
 
 ```text
 VITE_SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_…
-SUPABASE_SECRET_KEY=sb_secret_…
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_XXXXXXXXXXXXXXXXXXXXXX_XXXXXXX
+SUPABASE_SECRET_KEY=sb_secret_XXXXXXXXXXXXXXXXXXXXXX_XXXXXXXX
 ```
 
-- La secret key se copia en Supabase › Project Settings › API Keys › *Secret keys* con el botón de copiar, **sin mostrarla en pantalla**, y se pega directamente en el Bloc de notas.
-- Sin espacios alrededor del `=` ni comillas. Guarda con `Ctrl + S`.
+Paso a paso:
+
+1. Con el Bloc de notas abierto, ve a Edge, a Supabase › Project Settings › API Keys.
+2. Copia la **publishable key** con su icono de copiar. En el Bloc de notas, haz clic justo después de `VITE_SUPABASE_PUBLISHABLE_KEY=` y pega con `Ctrl + V`.
+3. Haz lo mismo con la **Project URL** (portada del proyecto, botón **Copy**) detrás de `VITE_SUPABASE_URL=`.
+4. Copia la **secret key** con su icono de copiar (sin pulsar el ojo) y pégala detrás de `SUPABASE_SECRET_KEY=`.
+5. Comprueba que entre el `=` y cada valor **no hay espacios** ni comillas.
+6. Guarda con `Ctrl + S`. Si el título de la ventana tenía un `*`, debe desaparecer.
+
+Los valores de arriba son **falsos**, solo para ver el formato. Nunca copies claves reales en un manual, un chat o una captura.
 - Comprueba que Git lo ignora:
 
 ```powershell
@@ -494,6 +530,26 @@ console.log(`Listo: ${SECRETARIA_DEMO.email} es secretaría de la asociación de
 npm run crear-cuenta-demo
 ```
 
+Salida esperada la **primera vez**:
+
+```text
+Cuenta de prueba creada.
+Listo: secretaria@example.com es secretaría de la asociación de ejemplo.
+```
+
+Y las **siguientes veces** (se puede repetir sin problema):
+
+```text
+La cuenta de prueba ya existía: contraseña restablecida.
+Listo: secretaria@example.com es secretaría de la asociación de ejemplo.
+```
+
+![Salida de npm run crear-cuenta-demo](img/supabase-crear-cuenta.png)
+
+La cuenta aparece en Supabase › **Authentication** › **Users**:
+
+![La cuenta de prueba en Authentication › Users](img/supabase-auth-usuarios.jpg)
+
 ## 6.10 Comprobar la seguridad: `scripts/comprobar-supabase.mjs`
 
 **Tipo**: JavaScript (script de Node.js). Se conecta **solo con la clave publicable**, como haría el navegador de cualquiera, y prueba:
@@ -503,22 +559,210 @@ npm run crear-cuenta-demo
 3. Que **ve los 20 socios** y los **4 puntos** del orden del día, y que el punto de estatutos es de mayoría cualificada.
 4. Que **sin sesión no se puede añadir** un socio.
 
+Lo esencial del código (el archivo completo está en el repositorio):
+
+```js
+// Escribe ✓ o ✗ y cuenta los fallos.
+function comprobar(descripcion, ok, detalle = '') {
+  console.log(`${ok ? '✓' : '✗'} ${descripcion}${detalle ? ` (${detalle})` : ''}`)
+  if (!ok) fallos++
+}
+
+// 1. Sin iniciar sesión no se ve nada: o Postgres niega el permiso o RLS no devuelve filas.
+const anonimo = createClient(url, clavePublicable, opciones)
+const sinSesion = await anonimo.from('socios').select('id')
+const denegado = sinSesion.error?.code === '42501'
+comprobar(
+  'Sin sesión no se ve ningún socio',
+  denegado || (!sinSesion.error && sinSesion.data.length === 0),
+  denegado ? 'permiso denegado' : sinSesion.error?.message,
+)
+
+// 2. La secretaría de prueba inicia sesión y ve su censo.
+const login = await secretaria.auth.signInWithPassword({ email: SECRETARIA_DEMO.email, password: SECRETARIA_DEMO.password })
+const socios = await secretaria.from('socios').select('derecho_voto')
+comprobar('Ve los 20 socios de la asociación de ejemplo', socios.data?.length === 20)
+
+// …
+process.exit(fallos === 0 ? 0 : 1)   // 0 = todo bien; 1 = algo falló
+```
+
+- `'42501'` es el código de Postgres para «permission denied».
+- `?.` («encadenamiento opcional») evita un error si `error` o `data` no existen.
+- `signInWithPassword` inicia sesión igual que lo hará la pantalla de la secretaría en el hito 4.
+- `process.exit(1)` hace que el comando termine «con error», útil si algún día se ejecuta automáticamente.
+
 ```powershell
 npm run comprobar-supabase
 ```
 
+Salida esperada, literal:
+
+```text
+✓ Sin sesión no se ve ningún socio (permiso denegado)
+✓ La secretaría de prueba inicia sesión
+✓ Ve los 20 socios de la asociación de ejemplo (20 socios, 17 con derecho a voto)
+✓ Ve los 4 puntos del orden del día de ejemplo
+✓ El punto de estatutos es de mayoría cualificada
+✓ Sin sesión no se puede añadir un socio
+
+Todo correcto.
+```
+
 ![Comprobación de Supabase: todo correcto](img/supabase-comprobacion.png)
 
-Si alguna línea sale con ✗, el script termina con error y dice cuál ha fallado.
+Qué significa cada línea:
 
-## 6.11 Problemas frecuentes
+| Línea | Qué demuestra |
+| --- | --- |
+| Sin sesión no se ve ningún socio (permiso denegado) | La capa **GRANT** funciona: quien no ha iniciado sesión no puede ni leer la tabla. |
+| La secretaría de prueba inicia sesión | La cuenta de `crear-cuenta-demo` existe y su contraseña es la de `datos-demo.mjs`. |
+| Ve los 20 socios… (17 con derecho a voto) | La capa **RLS** deja a la secretaría ver su censo completo. Los 3 sin voto son los socios 018 a 020. |
+| Ve los 4 puntos del orden del día | El seed se cargó y la secretaría ve su asamblea de ejemplo. |
+| El punto de estatutos es de mayoría cualificada | Los datos coinciden con las reglas de la LO 1/2002 del hito 2. |
+| Sin sesión no se puede añadir un socio | Nadie de fuera puede escribir en la base de datos. |
+
+Si alguna línea sale con ✗, el script termina con error y entre paréntesis dice el motivo. Busca ese mensaje en la tabla de problemas frecuentes (6.13).
+
+## 6.11 Practicar con SQL
+
+En el **SQL Editor** puedes hacer consultas para ver los datos. Estas solo **leen** (`select`): no cambian nada, así que puedes repetirlas cuanto quieras. Para cada una: pulsa **+**, escribe o pega la consulta y pulsa **Run**.
+
+⚠️ El SQL Editor entra como administrador (rol `postgres`), que se salta RLS: aquí ves **todos** los datos. La app nunca entra así.
+
+**Ejemplo 1. La lista de socios**
+
+```sql
+select numero_socio, nombre, apellidos, derecho_voto
+from public.socios
+order by numero_socio;
+```
+
+- `select` elige las columnas; `from` la tabla; `order by` ordena. Resultado: 20 filas.
+
+![Lista de socios](img/sql-ejemplo-lista-socios.jpg)
+
+**Ejemplo 2. Cuántos socios hay**
+
+```sql
+select count(*) from public.socios;
+```
+
+- `count(*)` cuenta las filas. Resultado: `20`.
+
+![Contar socios](img/sql-ejemplo-contar.jpg)
+
+**Ejemplo 3. Socios sin derecho a voto**
+
+```sql
+select nombre, apellidos
+from public.socios
+where derecho_voto = false;
+```
+
+- `where` filtra. Resultado: Tomás, Úrsula y Víctor.
+
+![Socios sin derecho a voto](img/sql-ejemplo-sin-voto.jpg)
+
+**Ejemplo 4. El orden del día**
+
+```sql
+select orden, titulo, tipo_mayoria
+from public.puntos_orden
+order by orden;
+```
+
+- Resultado: 4 puntos; el 3 (estatutos) es `cualificada`.
+
+![Orden del día](img/sql-ejemplo-orden-dia.jpg)
+
+💡 Prueba a cambiar los ejemplos: `where derecho_voto = true`, `order by apellidos`, `select count(*) from public.puntos_orden`…
+
+## 6.12 Las dos capas de seguridad, en acción
+
+```text
+   Petición desde el navegador o un script
+                   │
+                   ▼
+   ┌───────────────────────────────────┐
+   │ CAPA 1 · GRANT                    │  ¿Este ROL puede tocar la tabla?
+   │ anon → no                         │  Si no: «permission denied» (42501)
+   │ authenticated → sí                │
+   │ service_role → sí (y salta RLS)   │
+   └───────────────────────────────────┘
+                   │ sí
+                   ▼
+   ┌───────────────────────────────────┐
+   │ CAPA 2 · RLS                      │  ¿Qué FILAS puede ver o cambiar?
+   │ secretaría → las de su asociación │  Las demás filas, para él, no existen
+   │ socio → solo su fila              │
+   └───────────────────────────────────┘
+                   │
+                   ▼
+               Resultado
+```
+
+Puedes comprobarlo tú misma en el SQL Editor, haciéndote pasar por otros roles. Los tres ejemplos empiezan con `begin` y acaban con `rollback`, así que **no cambian nada**:
+
+- `begin` abre una transacción (un «borrador» de cambios).
+- `set local role …` hace que el resto de la transacción se ejecute como ese rol.
+- `rollback` descarta todo lo que se haya hecho dentro.
+
+**Ejemplo 5. Capa GRANT: sin sesión (rol `anon`)**
+
+```sql
+begin;
+set local role anon;
+select count(*) from public.socios;
+rollback;
+```
+
+Resultado: error `42501: permission denied for table socios`. El rol `anon` no tiene permiso sobre la tabla: Postgres lo para en la primera capa.
+
+![GRANT: anon recibe permission denied](img/sql-grant-anon.jpg)
+
+**Ejemplo 6. Capa RLS: con sesión, pero sin ser secretaría de nadie**
+
+```sql
+begin;
+set local role authenticated;
+select count(*) from public.socios;
+rollback;
+```
+
+Resultado: `0`. El rol `authenticated` sí pasa la primera capa, pero como no hay ningún usuario identificado, ninguna política RLS le deja ver filas.
+
+![RLS: con sesión anónima se ven 0 socios](img/sql-rls-sin-secretaria.jpg)
+
+**Ejemplo 7. Capa RLS: con la sesión de la secretaría de prueba**
+
+```sql
+begin;
+select set_config(
+  'request.jwt.claims',
+  json_build_object('sub', (select id from auth.users where email = 'secretaria@example.com'), 'role', 'authenticated')::text,
+  true
+);
+set local role authenticated;
+select count(*) from public.socios;
+rollback;
+```
+
+- `set_config('request.jwt.claims', …)` simula lo que hace Supabase cuando alguien inicia sesión: guarda quién es (`sub`, su identificador). `auth.uid()` lee ese valor.
+
+Resultado: `20`. Misma consulta y mismo rol que en el ejemplo 6, pero ahora RLS reconoce a la secretaría de la asociación y le deja ver su censo.
+
+![RLS: la secretaría ve sus 20 socios](img/sql-rls-secretaria.jpg)
+
+## 6.13 Problemas frecuentes
 
 | Síntoma | Causa y solución |
 | --- | --- |
 | `permission denied for table socios` (código `42501`) en la comprobación, o `permission denied for table perfiles_secretaria` al crear la cuenta de prueba | **Nos pasó.** Faltan los permisos de tabla: en los proyectos nuevos, la casilla *Grant API access to new tables automatically* viene desmarcada y las tablas creadas con SQL no dan permiso a los roles de la API. Postgres rechaza la consulta antes de llegar a RLS. Solución: ejecutar `20261216000100_permisos.sql` en el SQL Editor y repetir `npm run crear-cuenta-demo` y `npm run comprobar-supabase`. |
 | Al copiar la secret key en el navegador de la app de Claude sale «Unable to copy» | **Nos pasó.** Ese navegador integrado no tiene acceso al portapapeles de Windows. Abre la misma página de Supabase en Edge y copia desde allí. |
 | La secret key está pegada pero los scripts dicen `Invalid API key` | **Nos pasó.** Se coló un espacio delante del valor. Tiene que quedar `SUPABASE_SECRET_KEY=sb_secret_…` sin nada entre el `=` y la clave. |
-| La clave está pegada en el Bloc de notas pero el script dice que falta | No se guardó: pulsa `Ctrl + S`. Si el título tiene un `*`, hay cambios sin guardar. |
+| La clave está pegada en el Bloc de notas pero el script dice que falta | **Nos pasó.** No se guardó: pulsa `Ctrl + S`. Si el título tiene un `*`, hay cambios sin guardar. |
+| El archivo se llama `.env.txt` | El Bloc de notas añade `.txt` si al guardar el tipo es «Documentos de texto». Guarda con *Tipo: Todos los archivos* y nombre `.env`, o renómbralo: `Rename-Item .env.txt .env`. Compruébalo con `Get-ChildItem -Force .env*`. |
 | `type "convocatoria" already exists` al ejecutar el esquema | Ya se había ejecutado. El esquema va una sola vez por proyecto. |
 | `relation "public.asociaciones" does not exist` al ejecutar el seed | Falta ejecutar antes el esquema. |
 | `Faltan VITE_SUPABASE_URL o SUPABASE_SECRET_KEY en .env` | El `.env` no existe, está en otra carpeta o tiene espacios o comillas. |
@@ -528,7 +772,23 @@ Si alguna línea sale con ✗, el script termina con error y dice cuál ha falla
 | La app no ve los cambios del `.env` | Reinicia `npm run dev`. |
 | Al pegar con `Ctrl + V` en el SQL Editor no aparece nada | Nos pasó en el navegador integrado de la app de Claude, que no recibe el portapapeles de Windows. En Edge o Chrome normal funciona sin problema. |
 
-## 6.12 Guardar en GitHub
+## 6.14 Lista de comprobación final
+
+El hito 3 está bien si se cumple todo esto:
+
+- [ ] La portada del proyecto en Supabase muestra **Healthy** y **Central EU (Frankfurt)**.
+- [ ] El esquema, los permisos y el seed se ejecutaron en ese orden, cada uno con **Success**.
+- [ ] **Table Editor** muestra 10 tablas y `socios` tiene **20 records**.
+- [ ] **Authentication › Users** tiene la cuenta `secretaria@example.com`.
+- [ ] `.env` existe (no `.env.txt`), tiene los tres valores sin espacios y `git check-ignore -v .env` responde.
+- [ ] `npm run crear-cuenta-demo` termina con «Listo: secretaria@example.com es secretaría de la asociación de ejemplo.».
+- [ ] `npm run comprobar-supabase` muestra 6 ✓ y **Todo correcto.**
+- [ ] El ejemplo 5 da `permission denied`, el 6 da `0` y el 7 da `20`.
+- [ ] `npm test` (31 tests), `npm run build` y `npm run lint` pasan.
+- [ ] `git status` no muestra `.env`.
+- [ ] Después de crear el `.env`, `npm run dev` se ha reiniciado.
+
+## 6.15 Guardar en GitHub
 
 Antes del commit, siempre:
 
