@@ -136,3 +136,26 @@ Registro de cada decisión importante y de cada problema resuelto, para la docum
    - Una sesión anónima recibe `sin_permiso` en `pasar_a_segunda` e `iniciar_asamblea`.
 
    La asamblea de prueba queda **En curso**, en segunda convocatoria, con 4 registrados (Ana, Carmen, David y Tomás).
+
+## 2026-12-17 · Hito 10: voto delegado con límite
+
+1. **Las delegaciones las registra la secretaría** al recibir la autorización por escrito del socio que delega (decisión aprobada en el plan). La casilla «He recibido la autorización por escrito» es obligatoria. Queda anotada en `registro_eventos` junto con la nota.
+2. **El límite por representante (`max_delegaciones`) se comprueba en la función `registrar_delegacion`**, que bloquea la fila del representante (`for update`) para que dos registros simultáneos no lo superen. La secretaría ya no puede escribir directamente en la tabla: su política pasa a ser de solo lectura. Así el límite no se puede saltar.
+3. **Reglas**:
+   - Nadie se representa a sí mismo.
+   - El que delega debe tener voto, estar ausente y no haber delegado ya.
+   - El representante debe tener voto, estar presente y no haber delegado su propio voto.
+
+   Son las mismas reglas que `src/reglas/delegaciones.ts`. Se comprueban en el navegador (para avisar) y en el servidor (para decidir).
+4. **Si el socio que delegó llega a la sala, un trigger anula su delegación** y lo anota: la presencia personal revoca la representación.
+5. **El representante debe estar presente al registrarla.** Si alguien delega antes de la asamblea, se registra cuando llega su representante.
+6. **El socio ve en su móvil a quién representa** (`mi_asistencia` ampliada), y se actualiza con Realtime.
+7. **Una delegación cuenta para el quórum solo si el representante sigue en la sala.**
+8. **Realtime y borrados**: Supabase Realtime no puede aplicar un filtro por columna (`asamblea_id=eq.…`) a los eventos DELETE, porque de la fila borrada solo envía la clave primaria. Por eso, en las pruebas, la lista y la barra no se actualizaban al anular una delegación. `useDelegaciones` escucha ahora los INSERT de la asamblea con filtro y todos los DELETE sin filtro, y relee la lista; con ese cambio se actualizan bien. Además, las pantallas que ya estaban abiertas antes de ejecutar la migración no recibieron avisos de la tabla hasta recargarlas, una sola vez.
+9. **Pruebas**: las nueve salieron como se esperaba (límite de la asociación: 2).
+   - El formulario pide la autorización escrita. Elena y Fermín se registraron como representados por Ana (2/2), y una tercera delegación quedó bloqueada.
+   - Desde la sesión de la secretaría, la función respondió `limite` y la inserción directa en la tabla falló por RLS. Una sesión anónima recibió `sin_permiso`.
+   - La pantalla proyectada pasó a 3 representados. El móvil de Ana mostró «Representas a 2 socios», y al anular la de Fermín pasó a 1 sin recargar.
+   - Cuando Elena se registró en la sala, su delegación desapareció sola. Quedaron los tres tipos de eventos.
+
+   La comprobación del límite y de RLS con la secretaría se hizo desde la pestaña de localhost que ya tenía la sesión abierta, sin escribir la contraseña en ningún script. La asamblea de prueba queda **En curso**, con 5 presentes (Ana, Carmen, David, Elena y Tomás) y dos delegaciones: Ana representa a Fermín y Carmen a Gloria.

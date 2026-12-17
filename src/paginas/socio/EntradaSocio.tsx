@@ -10,6 +10,13 @@ import { supabase } from '../../lib/supabase'
 interface Registro {
   nombre: string
   derecho_voto: boolean
+  /** Nombres de los socios a los que representa (delegaciones registradas por la secretaría). */
+  representa?: string[]
+}
+
+/** Lee del servidor el registro de este móvil (null si aún no se ha registrado). */
+function leerMiAsistencia(token: string) {
+  return supabase.rpc('mi_asistencia', { p_token: token }).then(({ data }) => (data as Registro | null) ?? null)
 }
 
 /**
@@ -37,11 +44,25 @@ export default function EntradaSocio() {
   }, [token])
 
   // Si este móvil ya se registró antes, no se vuelve a pedir el código.
+  // Y si la secretaría registra o anula una delegación suya, se entera al momento (Realtime).
   useEffect(() => {
     if (!sesionAnonima) return
-    supabase.rpc('mi_asistencia', { p_token: token }).then(({ data }) => {
-      if (data) setRegistro(data as Registro)
-    })
+    let activo = true
+    const refrescar = () =>
+      leerMiAsistencia(token).then((datos) => {
+        if (activo && datos) setRegistro(datos)
+      })
+    refrescar()
+    const canal = supabase
+      .channel(`mis-delegaciones-${token}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'delegaciones' }, () => {
+        void refrescar()
+      })
+      .subscribe()
+    return () => {
+      activo = false
+      void supabase.removeChannel(canal)
+    }
   }, [token, sesionAnonima])
 
   async function enviar(evento: FormEvent) {
@@ -71,8 +92,13 @@ export default function EntradaSocio() {
       return
     }
     const respuesta = data as RespuestaRegistro
-    if (respuesta.ok) setRegistro({ nombre: respuesta.nombre, derecho_voto: respuesta.derecho_voto })
-    else setError(mensajeRegistro(respuesta))
+    if (!respuesta.ok) {
+      setError(mensajeRegistro(respuesta))
+      return
+    }
+    setRegistro({ nombre: respuesta.nombre, derecho_voto: respuesta.derecho_voto })
+    const completo = await leerMiAsistencia(token)
+    if (completo) setRegistro(completo)
   }
 
   return (
@@ -123,6 +149,19 @@ export default function EntradaSocio() {
                     ? 'Tienes derecho a voto. Deja esta página abierta: aquí aparecerán las votaciones.'
                     : 'Puedes seguir la asamblea, pero según el censo no tienes derecho a voto.'}
                 </p>
+                {registro.representa && registro.representa.length > 0 && (
+                  <div className="mt-4 rounded-xl bg-white p-4">
+                    <p className="font-semibold">
+                      Representas a {registro.representa.length} {registro.representa.length === 1 ? 'socio' : 'socios'}:
+                    </p>
+                    <ul className="mt-1 list-disc pl-5 text-tinta/80">
+                      {registro.representa.map((nombre) => (
+                        <li key={nombre}>{nombre}</li>
+                      ))}
+                    </ul>
+                    <p className="mt-2 text-sm text-tinta/70">Cuando haya una votación podrás votar también en su nombre.</p>
+                  </div>
+                )}
               </div>
             )}
 

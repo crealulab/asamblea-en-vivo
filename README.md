@@ -19,7 +19,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 | 7 | Importar censo desde CSV, códigos personales y tarjetas | Hecho |
 | 8 | QR de la sala y entrada del socio con código | Hecho |
 | 9 | Panel de quórum en tiempo real y segunda convocatoria | Hecho |
-| 10 | Voto delegado con límite | Pendiente |
+| 10 | Voto delegado con límite | Hecho |
 | 11 | Votación en vivo | Pendiente |
 | 12 | Acta automática y PDF | Pendiente |
 | 13 | Historial | Pendiente |
@@ -37,6 +37,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
     - `/admin/asambleas/:id/censo` importar el censo desde CSV (con validación) y generar los códigos personales.
     - `/admin/asambleas/:id/tarjetas` tarjetas imprimibles con el código de cada socio.
     - `/admin/asambleas/:id/sala` abrir el registro, proyectar el QR y ver la asistencia en directo.
+    - `/admin/asambleas/:id/delegaciones` registrar y anular delegaciones de voto, con el límite por representante.
   - `/proyectar/:asambleaId` pantalla grande con el QR y el contador de asistentes (solo con sesión de secretaría).
   - `/a/:token` entrada del socio desde el QR, con su código personal (móvil, sin cuenta).
 - **Backend**: Supabase (Postgres, Auth, RLS y Realtime), en la región Central EU (Frankfurt). El SQL está versionado en `supabase/`. Las operaciones críticas (registrar asistencia, delegar, votar, cerrar votación) serán funciones SQL para que no se puedan saltar desde el navegador.
@@ -74,9 +75,10 @@ En `.env` van tres valores, que salen de Supabase › Project Settings › API K
 3. En otra consulta, pega `supabase/seed.sql` y pulsa **Run**. Si avisa de una «destructive operation», es normal (el archivo borra la asociación de ejemplo para poder repetirse): confirma con **Run query**. En **Table Editor** deben verse 10 tablas, y `socios` con 20 filas.
 4. En otra consulta, pega `supabase/migrations/20261217000000_entrada_socio.sql` y pulsa **Run** (funciones de entrada del socio, hito 8).
 5. En otra consulta, pega `supabase/migrations/20261217010000_quorum.sql` y pulsa **Run** (quórum, constituir la asamblea y segunda convocatoria, hito 9).
-6. En **Authentication › Sign In / Providers**, activa **Allow anonymous sign-ins** y guarda.
-7. En **Authentication › Rate Limits**, sube **Rate limit for anonymous users** de 30 a **200** por hora y guarda (en la sala todos los móviles comparten la IP del wifi).
-8. Con el `.env` completo:
+6. En otra consulta, pega `supabase/migrations/20261217020000_delegaciones.sql` y pulsa **Run** (delegaciones de voto con límite, hito 10). Si avisa de una «destructive operation» es por el cambio de una política de seguridad: confirma con **Run query**.
+7. En **Authentication › Sign In / Providers**, activa **Allow anonymous sign-ins** y guarda.
+8. En **Authentication › Rate Limits**, sube **Rate limit for anonymous users** de 30 a **200** por hora y guarda (en la sala todos los móviles comparten la IP del wifi).
+9. Con el `.env` completo:
 
 ```bash
 npm run crear-cuenta-demo    # crea la cuenta de prueba de la secretaría
@@ -155,7 +157,7 @@ CSV de ejemplo con datos ficticios en `public/ejemplos/`: `censo-ejemplo.csv` (2
 
 ## Probar el hito 8
 
-Hace falta la migración `20261217000000_entrada_socio.sql` y los dos ajustes de Supabase (pasos 4, 6 y 7 de «Preparar la base de datos»). Arranca con `npm run dev -- --host`: **http://localhost:5173** hace de ordenador de la secretaría y **http://127.0.0.1:5173** de móvil del socio (es otro origen, así que no comparte la sesión).
+Hace falta la migración `20261217000000_entrada_socio.sql` y los dos ajustes de Supabase (pasos 4, 7 y 8 de «Preparar la base de datos»). Arranca con `npm run dev -- --host`: **http://localhost:5173** hace de ordenador de la secretaría y **http://127.0.0.1:5173** de móvil del socio (es otro origen, así que no comparte la sesión).
 
 1. En la asamblea de prueba, **Sala, QR y asistencia →** › **Abrir el registro de asistencia**: pasa a Convocada.
 2. **Abrir la pantalla para proyectar ↗**: QR grande, «0 de 22 registrados» y la dirección `/a/TOKEN`.
@@ -175,6 +177,19 @@ Hace falta la migración `20261217010000_quorum.sql` (paso 5 de «Preparar la ba
 4. Llegada la hora de la 2.ª, **Pasar a segunda convocatoria**: «3 de 1 necesarios», «Hay quórum en segunda convocatoria». La pantalla proyectada cambia sola.
 5. **Constituir e iniciar la asamblea**: estado En curso y «Asamblea constituida en segunda convocatoria a las HH:MM», también en la pantalla.
 6. En `registro_eventos` quedan `segunda_convocatoria` (con el quórum que había en primera) y `asamblea_iniciada` (con la foto del quórum).
+
+## Probar el hito 10
+
+Hace falta la migración `20261217020000_delegaciones.sql` (paso 6 de «Preparar la base de datos») y la asamblea de prueba en curso, con varios socios presentes (hito 9).
+
+1. En la sala, **Delegaciones de voto →**. El texto dice el límite de la asociación (2 por defecto). En «Le representa» solo salen los presentes con voto, con su cuenta (0/2).
+2. Elige un ausente y un representante y pulsa **Registrar delegación** sin marcar la casilla: pide la autorización por escrito. Márcala, escribe una nota y registra: «Registrada: … representa a …».
+3. Llena a un representante hasta 2/2 e intenta uno más: «El representante ya alcanza el límite de 2 representados.» y el botón se desactiva.
+4. La barra de quórum de la sala y de la pantalla proyectada suma los representados sin recargar.
+5. En el móvil del representante (127.0.0.1) aparece «Representas a N socios» con sus nombres, sin recargar.
+6. **Anular** (dos clics) quita la delegación de la lista, de la barra y del móvil.
+7. Si un socio que delegó se registra en la sala, su delegación desaparece sola.
+8. En `registro_eventos` quedan `delegacion_registrada` (con la nota) y `delegacion_anulada` (con el motivo).
 
 ## Base de datos
 

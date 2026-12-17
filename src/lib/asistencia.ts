@@ -95,7 +95,11 @@ export function useDelegaciones(asambleaId: string) {
     recargar()
     const canal = supabase
       .channel(`delegaciones-${asambleaId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'delegaciones', filter: `asamblea_id=eq.${asambleaId}` }, () => {
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'delegaciones', filter: `asamblea_id=eq.${asambleaId}` }, () => {
+        void recargar()
+      })
+      // Realtime no puede filtrar los borrados por columna (solo envía la clave primaria): se escuchan todos y se relee.
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'delegaciones' }, () => {
         void recargar()
       })
       .subscribe()

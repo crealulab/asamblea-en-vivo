@@ -128,6 +128,9 @@ export default function SalaAsamblea() {
             <a href={`/proyectar/${asambleaId}`} target="_blank" rel="noreferrer" className="rounded-xl bg-tinta px-5 py-3 font-semibold text-crema hover:bg-tinta/90">
               Abrir la pantalla para proyectar ↗
             </a>
+            <Link to={`/admin/asambleas/${asambleaId}/delegaciones`} className="rounded-xl border border-verde px-5 py-3 font-semibold text-verde hover:bg-verde/5">
+              Delegaciones de voto →
+            </Link>
           </div>
         )}
         {asamblea.estado === 'finalizada' && <p>La asamblea ha terminado.</p>}
