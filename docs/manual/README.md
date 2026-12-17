@@ -24,6 +24,7 @@ Este manual explica, paso a paso, todo lo que hemos hecho para construir la app.
 | [9. Hito 6: crear asamblea y orden del día](09-hito-6.md) | Formulario de asamblea, orden del día con mayorías por materia, rutas con parámetros y guardado en Supabase. |
 | [10. Hito 7: importar el censo y generar códigos](10-hito-7.md) | Leer un CSV con PapaParse, validarlo con Zod, upsert en Supabase, códigos aleatorios seguros y tarjetas imprimibles. |
 | [11. Hito 8: QR de la sala y entrada del socio](11-hito-8.md) | Sesiones anónimas, funciones SQL `security definer`, RPC, Realtime, QR con qrcode.react y límite de intentos. |
+| [12. Hito 9: quórum en tiempo real y segunda convocatoria](12-hito-9.md) | Panel de quórum con Realtime, horas con zona horaria, funciones SQL que deciden en el servidor y hooks propios de React. |
 
 Los capítulos siguientes se irán añadiendo con cada hito.
 

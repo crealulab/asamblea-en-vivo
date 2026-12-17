@@ -1,9 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 
-import { NOMBRE_ESTADO, type EstadoAsamblea } from '../../lib/asamblea'
-import { resumirAsistencia, useAsistentes, type Asistente } from '../../lib/asistencia'
+import PanelQuorum from '../../componentes/PanelQuorum'
+import { NOMBRE_ESTADO } from '../../lib/asamblea'
+import { filaAReglas } from '../../lib/asociacion'
+import { resumirAsistencia, useAsistentes, useDelegaciones, type Asistente } from '../../lib/asistencia'
+import { useContextoAdmin } from '../../lib/contextoAdmin'
+import { fechaHora, horaSegundaEfectiva, quorumDeLaSala } from '../../lib/quorumSala'
+import { mensajeConstitucion, useAsambleaEnSala } from '../../lib/salaAsamblea'
 import { supabase } from '../../lib/supabase'
+import { horaDe, useAhora } from '../../lib/tiempo'
 
 /**
  * Sala de la asamblea (para la secretaría): abrir el registro, proyectar el QR
@@ -11,24 +17,27 @@ import { supabase } from '../../lib/supabase'
  */
 export default function SalaAsamblea() {
   const { asambleaId = '' } = useParams()
-  const [asamblea, setAsamblea] = useState<{ titulo: string; estado: EstadoAsamblea } | null>(null)
+  const { asociacion } = useContextoAdmin()
+  const { asamblea, recargar } = useAsambleaEnSala(asambleaId)
   const asistentes = useAsistentes(asambleaId)
+  const delegaciones = useDelegaciones(asambleaId)
+  const ahora = useAhora()
   const [aviso, setAviso] = useState<string | null>(null)
   const [liberando, setLiberando] = useState<string | null>(null)
+  const [trabajando, setTrabajando] = useState(false)
 
-  useEffect(() => {
-    supabase
-      .from('asambleas')
-      .select('titulo, estado')
-      .eq('id', asambleaId)
-      .maybeSingle()
-      .then(({ data }) => setAsamblea(data))
-  }, [asambleaId])
+  if (asamblea === null) return <p>No se encuentra la asamblea.</p>
+  if (!asamblea || !asistentes || !delegaciones) return <p role="status" className="text-tinta/70">Cargando la sala…</p>
 
-  if (!asamblea || !asistentes) return <p role="status" className="text-tinta/70">Cargando la sala…</p>
-
+  const reglas = filaAReglas(asociacion)
   const resumen = resumirAsistencia(asistentes)
+  const quorum = quorumDeLaSala(asistentes, delegaciones, asamblea.convocatoria_actual, reglas)
   const abierta = asamblea.estado === 'convocada' || asamblea.estado === 'en_curso'
+  const horaPrimera = fechaHora(asamblea.fecha, asamblea.hora_primera)
+  const horaSegunda = horaSegundaEfectiva(asamblea.fecha, asamblea.hora_primera, asamblea.hora_segunda, reglas)
+  const horaActual = asamblea.convocatoria_actual === 'primera' ? horaPrimera : horaSegunda
+  const esHora = ahora >= horaActual
+  const puedeSegunda = asamblea.estado === 'convocada' && asamblea.convocatoria_actual === 'primera' && ahora >= horaSegunda
 
   async function abrirRegistro() {
     setAviso(null)
@@ -38,7 +47,19 @@ export default function SalaAsamblea() {
       return
     }
     await supabase.from('registro_eventos').insert({ asamblea_id: asambleaId, tipo: 'registro_abierto', detalle: {} })
-    setAsamblea((a) => (a ? { ...a, estado: 'convocada' } : a))
+    await recargar()
+  }
+
+  /** Llama a una función de la base de datos que comprueba hora y quórum en el servidor. */
+  async function paso(funcion: 'iniciar_asamblea' | 'pasar_a_segunda') {
+    setAviso(null)
+    setTrabajando(true)
+    const { data, error } = await supabase.rpc(funcion, { p_asamblea: asambleaId })
+    setTrabajando(false)
+    const respuesta = data as { ok: boolean; error?: string; hora?: string } | null
+    if (error || !respuesta) setAviso(mensajeConstitucion(''))
+    else if (!respuesta.ok) setAviso(mensajeConstitucion(respuesta.error ?? '', respuesta.hora))
+    await recargar()
   }
 
   async function liberar(asistente: Asistente) {
@@ -111,6 +132,64 @@ export default function SalaAsamblea() {
         )}
         {asamblea.estado === 'finalizada' && <p>La asamblea ha terminado.</p>}
       </section>
+
+      {abierta && (
+        <section className="mt-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-tinta/10" aria-labelledby="titulo-quorum">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="titulo-quorum" className="text-xl font-bold">
+              Quórum · {asamblea.convocatoria_actual === 'primera' ? 'primera' : 'segunda'} convocatoria
+            </h2>
+            <p className="text-sm text-tinta/70">
+              1.ª a las {horaDe(horaPrimera)} · 2.ª desde las {horaDe(horaSegunda)}
+            </p>
+          </div>
+          <div className="mt-4">
+            <PanelQuorum quorum={quorum} />
+          </div>
+
+          {asamblea.estado === 'convocada' && (
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                disabled={!esHora || !quorum.alcanzado || trabajando}
+                onClick={() => void paso('iniciar_asamblea')}
+                className="rounded-xl bg-verde px-5 py-3 font-semibold text-white hover:bg-verde/90 disabled:opacity-50"
+              >
+                Constituir e iniciar la asamblea
+              </button>
+              {asamblea.convocatoria_actual === 'primera' && (
+                <button
+                  type="button"
+                  disabled={!puedeSegunda || trabajando}
+                  onClick={() => void paso('pasar_a_segunda')}
+                  className="rounded-xl border border-tinta/20 px-5 py-3 font-semibold hover:bg-crema disabled:opacity-50"
+                >
+                  Pasar a segunda convocatoria
+                </button>
+              )}
+            </div>
+          )}
+          {asamblea.estado === 'convocada' && (
+            <p className="mt-3 text-sm text-tinta/70">
+              {!esHora
+                ? `Se podrá constituir a partir de las ${horaDe(horaActual)}.`
+                : !quorum.alcanzado && asamblea.convocatoria_actual === 'primera'
+                  ? puedeSegunda
+                    ? 'No hay quórum en primera: puedes pasar a segunda convocatoria.'
+                    : `Si no se alcanza el quórum, podrás pasar a segunda convocatoria a las ${horaDe(horaSegunda)}.`
+                  : quorum.alcanzado
+                    ? 'Hay quórum: al constituir, la app guarda la foto del quórum para el acta.'
+                    : 'Esperando a que lleguen más socios.'}
+            </p>
+          )}
+          {asamblea.estado === 'en_curso' && asamblea.iniciada_en && (
+            <p className="mt-4 rounded-xl bg-verde/10 p-4 font-semibold text-verde">
+              Asamblea constituida en {asamblea.convocatoria_actual === 'primera' ? 'primera' : 'segunda'} convocatoria a las{' '}
+              {horaDe(new Date(asamblea.iniciada_en))}. Los socios que lleguen ahora también podrán votar.
+            </p>
+          )}
+        </section>
+      )}
 
       {resumen.total > 0 && (
         <section className="mt-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-tinta/10" aria-labelledby="titulo-asistentes">

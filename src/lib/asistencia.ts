@@ -12,6 +12,13 @@ export interface Asistente {
   socios: { numero_socio: string; nombre: string; apellidos: string } | null
 }
 
+/** Delegación de voto (se registran en el hito 10; aquí solo se cuentan). */
+export interface Delegacion {
+  id: string
+  representado_id: string
+  representante_id: string
+}
+
 export interface ResumenAsistencia {
   total: number
   conVoto: number
@@ -68,4 +75,35 @@ export function useAsistentes(asambleaId: string) {
   }, [asambleaId])
 
   return asistentes
+}
+
+/** Delegaciones de la asamblea, también en tiempo real (cuentan para el quórum como representados). */
+export function useDelegaciones(asambleaId: string) {
+  const [delegaciones, setDelegaciones] = useState<Delegacion[] | null>(null)
+
+  useEffect(() => {
+    let activo = true
+    const recargar = () =>
+      supabase
+        .from('delegaciones')
+        .select('id, representado_id, representante_id')
+        .eq('asamblea_id', asambleaId)
+        .returns<Delegacion[]>()
+        .then(({ data }) => {
+          if (activo) setDelegaciones(data ?? [])
+        })
+    recargar()
+    const canal = supabase
+      .channel(`delegaciones-${asambleaId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'delegaciones', filter: `asamblea_id=eq.${asambleaId}` }, () => {
+        void recargar()
+      })
+      .subscribe()
+    return () => {
+      activo = false
+      void supabase.removeChannel(canal)
+    }
+  }, [asambleaId])
+
+  return delegaciones
 }

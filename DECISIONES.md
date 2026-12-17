@@ -120,3 +120,19 @@ Registro de cada decisión importante y de cada problema resuelto, para la docum
 9. **«Abrir el registro» pasa la asamblea de borrador a convocada.** El censo y el orden del día se pueden cambiar mientras nadie haya llegado.
 10. **Si el navegador tiene sesión de secretaría, la entrada del socio avisa** en vez de mezclar sesiones.
 11. **Pruebas**: las diez pruebas salieron como se esperaba. Al usar el código de Ana en otra sesión, la respuesta `codigo_ya_usado` no cuenta como intento fallido. Después, 5 códigos falsos seguidos dieron `demasiados_intentos` en el 5.º. La asamblea de prueba queda **Convocada**, con Ana (001) y Tomás (018, sin voto) registrados: 2 de 22, 1 de 19 con voto. Las comprobaciones desde Node crearon algunos usuarios anónimos de prueba en Supabase Auth.
+
+## 2026-12-17 · Hito 9: panel de quórum en tiempo real y segunda convocatoria
+
+1. **Constituir la asamblea y pasar a segunda convocatoria se hacen en el servidor**, con las funciones `iniciar_asamblea` y `pasar_a_segunda` (`security definer`, `search_path` vacío). Comprueban que quien llama es la secretaría de esa asamblea, el estado, la hora y, para constituir, el quórum. Así un fallo o una manipulación del navegador no puede iniciar una asamblea sin quórum ni antes de hora.
+2. **El quórum se calcula igual en el navegador y en la base de datos**: `src/reglas/quorum.ts` para el panel y `quorum_asamblea` en SQL para la decisión. Ambos cuentan solo a socios con voto: los presentes más los representados (ausentes que han delegado en alguien presente). Los tests del motor de reglas cubren la parte del navegador.
+3. **Las horas de la convocatoria se interpretan en hora de España peninsular** (`Europe/Madrid`) en el servidor. La segunda convocatoria nunca empieza antes de la primera más el margen mínimo de la asociación (30 minutos por defecto), aunque la convocatoria ponga otra hora.
+4. **Al constituir se guarda la «foto» del quórum** (censo con voto, presentes, representados, necesarios) en `registro_eventos`. Al pasar a segunda se guarda el quórum que había en primera. El acta (hito 12) saldrá de ahí.
+5. **Las delegaciones ya cuentan para el quórum** aunque todavía no se puedan registrar (hito 10): el panel escucha también la tabla `delegaciones` con Realtime.
+6. **La pantalla proyectada y la sala se actualizan solas** cuando cambia la asamblea (Realtime sobre `asambleas`) y cuando llega alguien. Los botones se habilitan solos al llegar la hora (reloj cada 15 segundos), sin recargar.
+7. **Pruebas**: las seis salieron como se esperaba. Con la asamblea de prueba a la hora de hoy (1.ª 09:45, 2.ª 10:15):
+   - Primero marcó «1 de 7 necesarios».
+   - Al registrar a 003 y 004 pasó a 3 de 7 sin recargar.
+   - A las 10:15 pasó a segunda («3 de 1 necesarios»), y luego se constituyó en segunda a las 10:15.
+   - Una sesión anónima recibe `sin_permiso` en `pasar_a_segunda` e `iniciar_asamblea`.
+
+   La asamblea de prueba queda **En curso**, en segunda convocatoria, con 4 registrados (Ana, Carmen, David y Tomás).
