@@ -21,7 +21,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 | 9 | Panel de quórum en tiempo real y segunda convocatoria | Hecho |
 | 10 | Voto delegado con límite | Hecho |
 | 11 | Votación en vivo | Hecho |
-| 12 | Acta automática y PDF | Pendiente |
+| 12 | Acta automática y PDF | Hecho |
 | 13 | Historial | Pendiente |
 | 14 | Acta redactada con IA (opcional) | Pendiente |
 | 15 | Pulido para la demo | Pendiente |
@@ -38,6 +38,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
     - `/admin/asambleas/:id/tarjetas` tarjetas imprimibles con el código de cada socio.
     - `/admin/asambleas/:id/sala` abrir el registro, proyectar el QR y ver la asistencia en directo.
     - `/admin/asambleas/:id/delegaciones` registrar y anular delegaciones de voto, con el límite por representante.
+    - `/admin/asambleas/:id/acta` borrador del acta generado con los datos de la sesión, edición, PDF, definitiva y rectificación.
   - `/proyectar/:asambleaId` pantalla grande con el QR y el contador de asistentes (solo con sesión de secretaría).
   - `/a/:token` entrada del socio desde el QR, con su código personal (móvil, sin cuenta).
 - **Backend**: Supabase (Postgres, Auth, RLS y Realtime), en la región Central EU (Frankfurt). El SQL está versionado en `supabase/`. Las operaciones críticas (registrar asistencia, delegar, votar, cerrar votación) serán funciones SQL para que no se puedan saltar desde el navegador.
@@ -77,9 +78,10 @@ En `.env` van tres valores, que salen de Supabase › Project Settings › API K
 5. En otra consulta, pega `supabase/migrations/20261217010000_quorum.sql` y pulsa **Run** (quórum, constituir la asamblea y segunda convocatoria, hito 9).
 6. En otra consulta, pega `supabase/migrations/20261217020000_delegaciones.sql` y pulsa **Run** (delegaciones de voto con límite, hito 10). Si avisa de una «destructive operation» es por el cambio de una política de seguridad: confirma con **Run query**.
 7. En otra consulta, pega `supabase/migrations/20261217030000_votacion.sql` y pulsa **Run** (votación en vivo, hito 11). También avisa de una «destructive operation» (cambia la política de lectura de votos): confirma con **Run query**.
-8. En **Authentication › Sign In / Providers**, activa **Allow anonymous sign-ins** y guarda.
-9. En **Authentication › Rate Limits**, sube **Rate limit for anonymous users** de 30 a **200** por hora y guarda (en la sala todos los móviles comparten la IP del wifi).
-10. Con el `.env` completo:
+8. En otra consulta, pega `supabase/migrations/20261217040000_acta.sql` y pulsa **Run** (finalizar la asamblea y acta, hito 12).
+9. En **Authentication › Sign In / Providers**, activa **Allow anonymous sign-ins** y guarda.
+10. En **Authentication › Rate Limits**, sube **Rate limit for anonymous users** de 30 a **200** por hora y guarda (en la sala todos los móviles comparten la IP del wifi).
+11. Con el `.env` completo:
 
 ```bash
 npm run crear-cuenta-demo    # crea la cuenta de prueba de la secretaría
@@ -158,7 +160,7 @@ CSV de ejemplo con datos ficticios en `public/ejemplos/`: `censo-ejemplo.csv` (2
 
 ## Probar el hito 8
 
-Hace falta la migración `20261217000000_entrada_socio.sql` y los dos ajustes de Supabase (pasos 4, 8 y 9 de «Preparar la base de datos»). Arranca con `npm run dev -- --host`: **http://localhost:5173** hace de ordenador de la secretaría y **http://127.0.0.1:5173** de móvil del socio (es otro origen, así que no comparte la sesión).
+Hace falta la migración `20261217000000_entrada_socio.sql` y los dos ajustes de Supabase (pasos 4, 9 y 10 de «Preparar la base de datos»). Arranca con `npm run dev -- --host`: **http://localhost:5173** hace de ordenador de la secretaría y **http://127.0.0.1:5173** de móvil del socio (es otro origen, así que no comparte la sesión).
 
 1. En la asamblea de prueba, **Sala, QR y asistencia →** › **Abrir el registro de asistencia**: pasa a Convocada.
 2. **Abrir la pantalla para proyectar ↗**: QR grande, «0 de 22 registrados» y la dirección `/a/TOKEN`.
@@ -202,6 +204,18 @@ Hace falta la migración `20261217030000_votacion.sql` (paso 7 de «Preparar la 
 4. Con la votación abierta, la página de delegaciones dice «Hay una votación abierta…» al registrar o anular.
 5. **Cerrar votación** (dos clics): sala, proyección y móviles muestran Sí/No/Abstención, APROBADO o RECHAZADO y la explicación.
 6. En un punto de mayoría cualificada, 3 síes de 6 presentes y representados es RECHAZADO (hacen falta 4).
+
+## Probar el hito 12
+
+Hace falta la migración `20261217040000_acta.sql` (paso 8 de «Preparar la base de datos») y una asamblea en curso con algún punto votado (hito 11).
+
+1. Antes de finalizar, la página del acta (`/admin/asambleas/:id/acta`) dice que el acta se redacta cuando la asamblea ha finalizado.
+2. Con una votación abierta, **Finalizar la asamblea** (dos clics) responde «Hay una votación abierta: ciérrala antes de finalizar.».
+3. Cerrada la votación, **Finalizar la asamblea** (dos clics): la sala pasa a **Finalizada** con el botón **Ir al acta →**. Los códigos personales y el vínculo con los móviles se borran, y el móvil del socio dice «Esta asamblea ya ha terminado.».
+4. **Generar el borrador del acta**: sale con los datos de la sesión, los asistentes y representados, el quórum, el orden del día y el resultado de cada votación. Las partes «[Completa aquí…]» van resaltadas.
+5. **Marcar como definitiva** con partes pendientes da un aviso. Complétalas, **Guardar** y **Marcar como definitiva** (dos clics): queda **Definitiva**, sin editor.
+6. **Descargar PDF** › «Guardar como PDF»: solo sale el acta, en A4, sin menús ni botones. Hay un ejemplo en `docs/manual/img/hito12-acta-ejemplo.pdf`.
+7. **Crear una rectificación** (dos clics): aparece un borrador nuevo con la nota de rectificación, y la definitiva pasa a «Versiones anteriores».
 
 ## Base de datos
 

@@ -27,6 +27,7 @@ Este manual explica, paso a paso, todo lo que hemos hecho para construir la app.
 | [12. Hito 9: quórum en tiempo real y segunda convocatoria](12-hito-9.md) | Panel de quórum con Realtime, horas con zona horaria, funciones SQL que deciden en el servidor y hooks propios de React. |
 | [13. Hito 10: voto delegado con límite](13-hito-10.md) | Representación según la LO 1/2002, triggers, cambiar una política RLS, bloqueo de fila contra condiciones de carrera y validar dos veces. |
 | [14. Hito 11: votación en vivo](14-hito-11.md) | Voto secreto real, todo o nada en una transacción, trigger guardián con variable de transacción y Realtime sin exponer los votos. |
+| [15. Hito 12: acta automática y PDF](15-hito-12.md) | Contenido legal del acta, libro de actas y rectificación, conservación de datos al finalizar, función pura con tests, Markdown seguro y CSS de impresión. |
 
 Los capítulos siguientes se irán añadiendo con cada hito.
 

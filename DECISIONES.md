@@ -186,3 +186,45 @@ Registro de cada decisión importante y de cada problema resuelto, para la docum
     - **Puntos ya votados**: editar el título o borrar el punto da error.
 
     Para que votaran socios registrados antes desde scripts (sus sesiones ya no existían), se liberaron sus códigos y se volvieron a registrar con una sesión anónima nueva. La asamblea de prueba queda **En curso**, con los puntos 1 y 3 votados y el 2 pendiente.
+
+## 2026-12-17 · Hito 12: acta automática y PDF
+
+1. **Finalizar es una función SQL** (`finalizar_asamblea`).
+   - Exige que la asamblea esté en curso y sin ninguna votación abierta.
+   - Guarda la hora de cierre y la foto del quórum en `registro_eventos`.
+   - Borra los códigos personales, el vínculo con los móviles (`auth_uid`) y los intentos de acceso: es la conservación mínima del RGPD. Las sesiones anónimas siguen en Supabase Auth, pero ya sin vínculo con ningún socio ni permiso.
+2. **Una asamblea finalizada no se puede cambiar.** Lo impide un trigger. La futura función para reiniciar la demo usará la variable de transacción `asamblea.mantenimiento`.
+3. **El borrador se genera en el navegador con una función pura** (`generarActa` en `src/lib/acta.ts`, con tests) a partir de los datos guardados. Lleva el contenido de un acta:
+   - Lugar, fecha y horas, siempre en hora de España.
+   - Convocatoria, presentes y representados, y el quórum al constituirse.
+   - Orden del día y deliberaciones, que se completan a mano.
+   - Acuerdos con el resultado de cada votación: en las secretas solo los totales, en las nominales también los nombres.
+   - Firmas, con el Vº Bº de la presidencia.
+4. **Markdown sencillo con un lector propio**, sin HTML (`src/lib/markdown.ts`), en lugar de una librería. El texto nunca se interpreta como código, así que no hay riesgo de inyectarlo en la página.
+5. **PDF con la hoja de impresión del navegador** y su opción «Guardar como PDF» (decisión del plan). No añade dependencias.
+   - Formato A4 con márgenes de 2 cm (`@page`).
+   - Menús y botones con `print:hidden`.
+   - El borrador se imprime con la marca BORRADOR.
+6. **Definitiva y rectificación.**
+   - No se puede marcar como definitiva con partes «[Completa aquí…]» pendientes.
+   - La definitiva se marca con una función (`marcar_acta_definitiva`) que lo anota en el registro.
+   - Un trigger impide modificar o borrar una definitiva; los errores se corrigen con una rectificación (`rectifica_a`).
+   - Una rectificación solo puede referirse a una definitiva de la misma asamblea.
+   - Como mucho hay un borrador a la vez, garantizado por un índice único parcial.
+7. **El acta solo se puede crear cuando la asamblea ha finalizado.** Lo comprueba un trigger al insertar.
+8. **Pruebas**: las siete salieron como se esperaba.
+   - **Antes de finalizar**: la página del acta pide finalizar primero. Con la votación del punto 2 abierta, finalizar respondió `votacion_abierta`.
+   - **Al finalizar**, después de que Ana votara el punto 2 y se cerrara la votación (Sí 2, aprobado):
+     - Los 22 participantes quedaron sin código ni móvil vinculado, y se anotó `asamblea_finalizada`.
+     - Cambiar el estado de la asamblea dio «La asamblea está finalizada…».
+     - Al intentar votar, el móvil de Ana recibió `sin_permiso`.
+   - **Borrador**: salió completo y con las horas en hora de España.
+   - **Definitiva**:
+     - Con 6 partes pendientes no deja marcarla.
+     - Una vez definitiva, editarla o borrarla da error. Marcarla otra vez da `ya_definitiva`, e insertar un acta ya definitiva da error.
+   - **PDF**: solo contiene el acta (3 páginas A4).
+   - **Rectificación**: se creó como borrador, y un segundo borrador lo bloquea el índice único.
+9. **Detalles observados**:
+   - El quórum del acta es el del momento de constituirse: 3 presentes y 0 representados, porque las delegaciones se registraron después.
+   - En el acta de prueba, Carmen, David, Elena y Tomás figuran como llegados a las 13:10–13:11, porque en las pruebas del hito 11 se volvieron a registrar.
+   - Hay plurales que no concuerdan cuando el número es 1: «1 abstenciones», «1 no votaron». Queda para el pulido.

@@ -26,6 +26,7 @@ export default function SalaAsamblea() {
   const [aviso, setAviso] = useState<string | null>(null)
   const [liberando, setLiberando] = useState<string | null>(null)
   const [trabajando, setTrabajando] = useState(false)
+  const [finalizando, setFinalizando] = useState(false)
 
   if (asamblea === null) return <p>No se encuentra la asamblea.</p>
   if (!asamblea || !asistentes || !delegaciones) return <p role="status" className="text-tinta/70">Cargando la sala…</p>
@@ -60,6 +61,24 @@ export default function SalaAsamblea() {
     const respuesta = data as { ok: boolean; error?: string; hora?: string } | null
     if (error || !respuesta) setAviso(mensajeConstitucion(''))
     else if (!respuesta.ok) setAviso(mensajeConstitucion(respuesta.error ?? '', respuesta.hora))
+    await recargar()
+  }
+
+  /** Finaliza la asamblea (dos clics). La base de datos no deja hacerlo con una votación abierta. */
+  async function finalizar() {
+    if (!finalizando) {
+      setFinalizando(true)
+      return
+    }
+    setFinalizando(false)
+    setAviso(null)
+    setTrabajando(true)
+    const { data, error } = await supabase.rpc('finalizar_asamblea', { p_asamblea: asambleaId })
+    setTrabajando(false)
+    const respuesta = data as { ok: boolean; error?: string } | null
+    if (error || !respuesta) setAviso('No se ha podido finalizar la asamblea. Inténtalo otra vez.')
+    else if (!respuesta.ok)
+      setAviso(respuesta.error === 'votacion_abierta' ? 'Hay una votación abierta: ciérrala antes de finalizar.' : 'No se puede finalizar la asamblea en su estado actual.')
     await recargar()
   }
 
@@ -134,7 +153,14 @@ export default function SalaAsamblea() {
             </Link>
           </div>
         )}
-        {asamblea.estado === 'finalizada' && <p>La asamblea ha terminado.</p>}
+        {asamblea.estado === 'finalizada' && (
+          <div className="flex flex-wrap items-center gap-4">
+            <p className="text-lg">La asamblea ha finalizado. Los códigos personales y las sesiones de los móviles ya se han borrado.</p>
+            <Link to={`/admin/asambleas/${asambleaId}/acta`} className="rounded-xl bg-verde px-5 py-3 font-semibold text-white hover:bg-verde/90">
+              Ir al acta →
+            </Link>
+          </div>
+        )}
       </section>
 
       {abierta && (
@@ -207,6 +233,21 @@ export default function SalaAsamblea() {
           <div className="mt-2">
             <PanelVotaciones asambleaId={asambleaId} posibles={quorum.computables} />
           </div>
+        </section>
+      )}
+
+      {asamblea.estado === 'en_curso' && (
+        <section className="mt-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-tinta/10" aria-labelledby="titulo-finalizar">
+          <h2 id="titulo-finalizar" className="text-xl font-bold">
+            Finalizar la asamblea
+          </h2>
+          <p className="mt-1 text-sm text-tinta/70">
+            Cuando se hayan tratado todos los puntos. Se guarda la hora de cierre, se borran los códigos personales y las sesiones
+            de los móviles, y ya no se puede votar ni registrar a nadie. Después podrás redactar el acta.
+          </p>
+          <button type="button" disabled={trabajando} onClick={() => void finalizar()} className="mt-4 rounded-xl bg-tinta px-5 py-3 font-semibold text-crema hover:bg-tinta/90 disabled:opacity-50">
+            {finalizando ? 'No se puede deshacer. Pulsa otra vez' : 'Finalizar la asamblea'}
+          </button>
         </section>
       )}
 

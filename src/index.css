@@ -14,3 +14,15 @@
 html {
   @apply bg-crema text-tinta antialiased;
 }
+
+/* Acta en PDF: A4 con márgenes de documento y fondo blanco. */
+@page {
+  size: A4;
+  margin: 2cm;
+}
+
+@media print {
+  html {
+    @apply bg-white;
+  }
+}
