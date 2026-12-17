@@ -1,0 +1,7 @@
+numero_socio,nombre,apellidos,email,derecho_voto
+001,Ana,Robles Prieto,ana.robles@example.com,si
+002,,Castaño Vidal,bruno.castano@example.com,si
+003,Carmen,Ibarra Soler,carmen.ibarra@,si
+004,David,Montero Llorente,david.montero@example.com,quizá
+001,Ana,Duplicada,,si
+,Elena,Quintana Ruiz,elena.quintana@example.com,no

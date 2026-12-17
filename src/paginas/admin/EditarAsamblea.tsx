@@ -182,6 +182,11 @@ function FormularioAsamblea({ asambleaId }: { asambleaId: string | null }) {
           <span className="rounded-full bg-tinta/10 px-3 py-1 text-sm font-semibold">{NOMBRE_ESTADO[estado]}</span>
         )}
       </div>
+      {asambleaId && (
+        <Link to={`/admin/asambleas/${asambleaId}/censo`} className="mt-4 inline-block rounded-xl border border-verde px-4 py-2 font-semibold text-verde hover:bg-verde/5">
+          Censo y códigos personales →
+        </Link>
+      )}
       {!editable && (
         <p className="mt-4 rounded-xl bg-ambar/15 p-4" role="note">
           Esta asamblea ya ha empezado o ha terminado: sus datos y su orden del día no se pueden cambiar.

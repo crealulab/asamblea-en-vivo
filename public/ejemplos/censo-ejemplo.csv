@@ -1,0 +1,23 @@
+numero_socio;nombre;apellidos;email;derecho_voto
+001;Ana;Robles Prieto;ana.robles@example.com;si
+002;Bruno;Castaño Vidal;bruno.castano@example.com;si
+003;Carmen;Ibarra Soler;carmen.ibarra@example.com;si
+004;David;Montero Llorente;david.montero@example.com;si
+005;Elena;Quintana Ruiz;elena.quintana@example.com;si
+006;Fermín;Ochoa Benítez;fermin.ochoa@example.com;si
+007;Gloria;Navas Cifuentes;gloria.navas@example.com;si
+008;Héctor;Lozano Arrieta;hector.lozano@example.com;si
+009;Irene;Valverde Gómez;irene.valverde@example.com;si
+010;Javier;Peralta Moya;javier.peralta@example.com;si
+011;Lucas;Esteve Marín;lucas.esteve@example.com;si
+012;Marta;Salcedo Bravo;marta.salcedo@example.com;si
+013;Nuria;Toledo Ferrer;nuria.toledo@example.com;si
+014;Óscar;Rivas Calderón;oscar.rivas@example.com;si
+015;Paula;Mendoza Aguirre;paula.mendoza@example.com;si
+016;Ramón;Gallardo Pastor;ramon.gallardo@example.com;si
+017;Sofía;Herrero Campos;sofia.herrero@example.com;si
+018;Tomás;Del Pino Rojas;;no
+019;Úrsula;Benavente Cano;;no
+020;Víctor;Escudero Nieto;;no
+021;Yolanda;Fuentes Ibáñez;yolanda.fuentes@example.com;si
+022;Zacarías;Molina Prados;;si

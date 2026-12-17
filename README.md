@@ -16,7 +16,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 | 4 | Inicio de sesión de la secretaría y configuración | Hecho |
 | 5 | Despliegue en Netlify | Hecho |
 | 6 | Crear asamblea y orden del día | Hecho |
-| 7 | Importar censo desde CSV | Pendiente |
+| 7 | Importar censo desde CSV, códigos personales y tarjetas | Hecho |
 | 8 | QR y entrada del socio | Pendiente |
 | 9 | Panel de quórum en tiempo real | Pendiente |
 | 10 | Voto delegado con límite | Pendiente |
@@ -34,6 +34,8 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
     - `/admin/configuracion` reglas de la asociación (quórum, delegaciones y plazos).
     - `/admin/asambleas/nueva` crear una asamblea con su orden del día.
     - `/admin/asambleas/:id` ver y editar una asamblea (mientras esté en borrador o convocada).
+    - `/admin/asambleas/:id/censo` importar el censo desde CSV (con validación) y generar los códigos personales.
+    - `/admin/asambleas/:id/tarjetas` tarjetas imprimibles con el código de cada socio.
   - `/proyectar/:asambleaId` panel para la pantalla grande.
   - `/a/:token` entrada del socio desde el QR (móvil, mobile-first).
 - **Backend**: Supabase (Postgres, Auth, RLS y Realtime), en la región Central EU (Frankfurt). El SQL está versionado en `supabase/`. Las operaciones críticas (registrar asistencia, delegar, votar, cerrar votación) serán funciones SQL para que no se puedan saltar desde el navegador.
@@ -135,6 +137,16 @@ Con `npm run dev` y la cuenta de prueba:
 3. **+ Nueva asamblea**: rellena título, fecha y puntos. Al elegir la materia «Modificación de estatutos», la mayoría cambia sola a Cualificada. Con la 2.ª convocatoria a menos de 30 minutos sale un error; con una fecha de envío de menos de 15 días, un aviso. **Crear asamblea** → «Asamblea creada.».
 4. Sube un punto con la flecha, pulsa **Guardar cambios** («Cambios guardados.») y F5: el orden se mantiene.
 5. «Mis asambleas» muestra las dos.
+
+## Probar el hito 7
+
+CSV de ejemplo con datos ficticios en `public/ejemplos/`: `censo-ejemplo.csv` (22 socios, 19 con voto) y `censo-con-errores.csv` (5 líneas con errores). En la web también se pueden descargar desde «Descargar un ejemplo».
+
+1. Abre la «Asamblea Extraordinaria de prueba (ficticia)» y pulsa **Censo y códigos personales →**.
+2. Sube `censo-con-errores.csv`: salen 5 líneas con errores y el botón de importar está desactivado.
+3. Sube `censo-ejemplo.csv`: 22 socios, 19 con voto, 0 errores. **Importar 22 socios y generar códigos** → tabla con 22 códigos de 6 caracteres («ABC 234», sin 0, O, 1, I ni L).
+4. Vuelve a importar: la propia página pide confirmación. **Cancelar**. Prueba **Usar el censo guardado** y confirma: los códigos cambian.
+5. **Imprimir tarjetas con los códigos**: una tarjeta por socio.
 
 ## Base de datos
 

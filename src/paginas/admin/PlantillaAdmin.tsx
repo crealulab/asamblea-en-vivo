@@ -48,7 +48,7 @@ export default function PlantillaAdmin() {
 
   return (
     <div className="min-h-dvh">
-      <header className="bg-tinta px-4 py-3 sm:px-8">
+      <header className="bg-tinta px-4 py-3 sm:px-8 print:hidden">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-3">
           <Link to="/admin" aria-label="Inicio de la secretaría">
             <Logo claro />
@@ -74,7 +74,7 @@ export default function PlantillaAdmin() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8">
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8 print:max-w-none print:p-0">
         {error && (
           <p className="rounded-xl bg-naranja/10 p-4 font-medium text-naranja" role="alert">
             {error}

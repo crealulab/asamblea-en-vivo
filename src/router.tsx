@@ -9,6 +9,8 @@ import PlantillaAdmin from './paginas/admin/PlantillaAdmin'
 import InicioAdmin from './paginas/admin/InicioAdmin'
 import Configuracion from './paginas/admin/Configuracion'
 import EditarAsamblea from './paginas/admin/EditarAsamblea'
+import CensoAsamblea from './paginas/admin/CensoAsamblea'
+import TarjetasCodigos from './paginas/admin/TarjetasCodigos'
 
 /**
  * Tres zonas de la app:
@@ -31,6 +33,8 @@ export const router = createBrowserRouter([
           { path: 'configuracion', element: <Configuracion /> },
           { path: 'asambleas/nueva', element: <EditarAsamblea /> },
           { path: 'asambleas/:asambleaId', element: <EditarAsamblea /> },
+          { path: 'asambleas/:asambleaId/censo', element: <CensoAsamblea /> },
+          { path: 'asambleas/:asambleaId/tarjetas', element: <TarjetasCodigos /> },
         ],
       },
     ],

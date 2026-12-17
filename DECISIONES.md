@@ -94,3 +94,15 @@ Registro de cada decisión importante y de cada problema resuelto, para la docum
 - **Cada creación o edición deja una línea en `registro_eventos`**, para justificar el acta.
 - **La lógica está en `src/lib/asamblea.ts` con 15 tests**. Las fechas se leen como fecha local para evitar desfases de zona horaria.
 - **Pruebas**: las cinco pruebas en local salieron como se esperaba. Queda creada la «Asamblea Extraordinaria de prueba (ficticia)» del 20 de marzo de 2027. Publicado en Netlify; sin sesión, `/admin/asambleas/nueva` lleva a la entrada.
+
+## 2026-12-17 · Hito 7: importar censo desde CSV y generar códigos
+
+1. **El CSV se lee en el navegador** con PapaParse (detecta si va separado por `;` o por `,`) y se valida con Zod. Si hay **una sola fila con error, no se importa nada**, para no tener un censo a medias.
+2. **Columnas**: `numero_socio`, `nombre`, `apellidos`, `email` (opcional) y `derecho_voto` (si/no).
+3. **Importar hace upsert de los socios por número de socio**: los que no vienen en el CSV no se borran del censo general, pero la lista de participantes de **esa** asamblea se sustituye entera.
+4. **El derecho a voto se copia al participante al importar**: es la foto del censo a la fecha de la convocatoria.
+5. **Códigos de 6 caracteres** con `crypto.getRandomValues` y muestreo por rechazo (sin sesgo). El alfabeto no tiene 0/O/1/I/L para que no se confundan al teclear: 31^6 ≈ 887 millones de combinaciones.
+6. **No se puede reimportar** si la asamblea ya empezó o alguien está presente. La confirmación se hace en la página, no con `window.confirm`.
+7. **Privacidad**: minimización (solo los datos necesarios, art. 5.1.c RGPD) y base en el art. 14 LO 1/2002 (relación de socios). Los códigos solo los ve la secretaría y se borran al cerrar.
+8. **Las tarjetas no llevan URL ni token**, solo el código: el QR está en la sala.
+9. **Pruebas**: las cinco pruebas en local salieron como se esperaba. La «Asamblea Extraordinaria de prueba (ficticia)» queda con un censo de 22 socios ficticios. El upsert añadió al censo general los socios 021 y 022, que no estaban en los datos de prueba (ahora hay 22 activos).
