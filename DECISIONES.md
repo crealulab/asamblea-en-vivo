@@ -228,3 +228,20 @@ Registro de cada decisión importante y de cada problema resuelto, para la docum
    - El quórum del acta es el del momento de constituirse: 3 presentes y 0 representados, porque las delegaciones se registraron después.
    - En el acta de prueba, Carmen, David, Elena y Tomás figuran como llegados a las 13:10–13:11, porque en las pruebas del hito 11 se volvieron a registrar.
    - Hay plurales que no concuerdan cuando el número es 1: «1 abstenciones», «1 no votaron». Queda para el pulido.
+
+## 2026-12-17 · Hito 13: historial
+
+1. **El historial muestra solo las asambleas finalizadas**, y «Mis asambleas» solo las pendientes. Cada lista enlaza con la otra.
+2. **Una sola consulta con recursos anidados de PostgREST**, en lugar de una consulta por asamblea. Trae de cada asamblea los puntos, las actas y el evento `asamblea_finalizada`; este último se filtra con `.eq('registro_eventos.tipo', …)`.
+3. **La asistencia que se muestra es la foto guardada al finalizar**, no un recálculo, porque al finalizar se borran los vínculos con los móviles. Si falta el evento, no se inventa.
+4. **El estado del acta se calcula mirando todas sus versiones**: sin acta, borrador, definitiva, rectificación en borrador o rectificada. Un aviso cuenta las asambleas sin acta o con el acta en borrador.
+5. **La búsqueda y el filtro por año se hacen en el navegador**, porque una asociación pequeña tiene pocas asambleas. La búsqueda no distingue tildes ni mayúsculas: el texto se normaliza con NFD y se le quitan los diacríticos.
+6. **Sin migración**: RLS ya limita a la secretaría a las asambleas de su propia asociación, y una sesión anónima no ve ninguna.
+7. **Pruebas**: las cinco salieron como se esperaba.
+   - **Inicio**: ya no muestra la asamblea finalizada y tiene el enlace al Historial. El menú tiene «Historial».
+   - **Historial**: muestra «2 aprobados · 1 rechazado · 4 presentes y 2 representados de 19» y «Rectificación en borrador», lo mismo que dice el acta.
+   - **Segunda asamblea**: para tener otra que filtrar, creé con la sesión de la secretaría «Asamblea Ordinaria de prueba para el historial (ficticia)». Tiene un punto con votación y ruegos y preguntas, y siguió el mismo camino que la app: censo, registro, Ana entró con su código, segunda convocatoria, constituida y finalizada sin votar. Sale con «0 aprobados · 0 rechazados · 1 sin votar», «Sin acta» y el aviso de acta sin terminar.
+   - **Búsqueda**: «extraordinaria» y «EXTRAORDINÁRIA» encuentran solo la extraordinaria; «historial» con el año 2026 encuentra solo la ordinaria.
+   - **Rectificación**: completada y marcada como definitiva desde «Ver acta →»; la etiqueta pasa a «Acta rectificada».
+   - **Seguridad**: una sesión anónima ve 0 asambleas y 0 actas.
+8. **Detalle observado**: con un número 1 sale «1 presentes». Queda para el pulido, junto con los plurales del acta.

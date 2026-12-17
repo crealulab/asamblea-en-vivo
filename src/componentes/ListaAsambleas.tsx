@@ -19,7 +19,7 @@ const COLOR_ESTADO: Record<EstadoAsamblea, string> = {
   finalizada: 'bg-verde/15 text-verde',
 }
 
-/** «Mis asambleas»: las de la asociación, de la más reciente a la más antigua. */
+/** «Mis asambleas»: las que aún no han terminado. Las finalizadas están en el Historial. */
 export default function ListaAsambleas({ asociacionId }: { asociacionId: string }) {
   const [asambleas, setAsambleas] = useState<Resumen[] | null>(null)
   const [error, setError] = useState(false)
@@ -29,6 +29,7 @@ export default function ListaAsambleas({ asociacionId }: { asociacionId: string 
       .from('asambleas')
       .select('id, titulo, fecha, hora_primera, estado')
       .eq('asociacion_id', asociacionId)
+      .neq('estado', 'finalizada')
       .order('fecha', { ascending: false })
       .then(({ data, error }) => {
         if (error) setError(true)
@@ -57,7 +58,7 @@ export default function ListaAsambleas({ asociacionId }: { asociacionId: string 
       )}
       {!error && asambleas === null && <p className="mt-4 text-tinta/60" role="status">Cargando…</p>}
       {asambleas?.length === 0 && (
-        <p className="mt-4 text-tinta/60">Todavía no hay asambleas. Crea la primera con «Nueva asamblea».</p>
+        <p className="mt-4 text-tinta/60">No hay asambleas pendientes. Crea una con «Nueva asamblea».</p>
       )}
       {asambleas && asambleas.length > 0 && (
         <ul className="mt-4 divide-y divide-tinta/10">
@@ -81,6 +82,11 @@ export default function ListaAsambleas({ asociacionId }: { asociacionId: string 
           ))}
         </ul>
       )}
+      <p className="mt-4 text-sm">
+        <Link to="/admin/historial" className="font-semibold text-verde underline-offset-4 hover:underline">
+          Ver las asambleas ya celebradas en el Historial →
+        </Link>
+      </p>
     </section>
   )
 }

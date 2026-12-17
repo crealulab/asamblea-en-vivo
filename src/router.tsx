@@ -13,6 +13,7 @@ import TarjetasCodigos from './paginas/admin/TarjetasCodigos'
 import SalaAsamblea from './paginas/admin/SalaAsamblea'
 import DelegacionesAsamblea from './paginas/admin/DelegacionesAsamblea'
 import ActaAsamblea from './paginas/admin/ActaAsamblea'
+import Historial from './paginas/admin/Historial'
 import Proyectar from './paginas/Proyectar'
 import EntradaSocio from './paginas/socio/EntradaSocio'
 
@@ -35,6 +36,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <InicioAdmin /> },
           { path: 'configuracion', element: <Configuracion /> },
+          { path: 'historial', element: <Historial /> },
           { path: 'asambleas/nueva', element: <EditarAsamblea /> },
           { path: 'asambleas/:asambleaId', element: <EditarAsamblea /> },
           { path: 'asambleas/:asambleaId/censo', element: <CensoAsamblea /> },

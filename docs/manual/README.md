@@ -28,6 +28,7 @@ Este manual explica, paso a paso, todo lo que hemos hecho para construir la app.
 | [13. Hito 10: voto delegado con límite](13-hito-10.md) | Representación según la LO 1/2002, triggers, cambiar una política RLS, bloqueo de fila contra condiciones de carrera y validar dos veces. |
 | [14. Hito 11: votación en vivo](14-hito-11.md) | Voto secreto real, todo o nada en una transacción, trigger guardián con variable de transacción y Realtime sin exponer los votos. |
 | [15. Hito 12: acta automática y PDF](15-hito-12.md) | Contenido legal del acta, libro de actas y rectificación, conservación de datos al finalizar, función pura con tests, Markdown seguro y CSS de impresión. |
+| [16. Hito 13: historial](16-hito-13.md) | Recursos anidados de PostgREST, filtrar en el navegador o en el servidor, normalizar texto con NFD y estado del acta a partir de sus versiones. |
 
 Los capítulos siguientes se irán añadiendo con cada hito.
 

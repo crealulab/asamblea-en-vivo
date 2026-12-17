@@ -22,7 +22,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 | 10 | Voto delegado con límite | Hecho |
 | 11 | Votación en vivo | Hecho |
 | 12 | Acta automática y PDF | Hecho |
-| 13 | Historial | Pendiente |
+| 13 | Historial | Hecho |
 | 14 | Acta redactada con IA (opcional) | Pendiente |
 | 15 | Pulido para la demo | Pendiente |
 
@@ -39,6 +39,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
     - `/admin/asambleas/:id/sala` abrir el registro, proyectar el QR y ver la asistencia en directo.
     - `/admin/asambleas/:id/delegaciones` registrar y anular delegaciones de voto, con el límite por representante.
     - `/admin/asambleas/:id/acta` borrador del acta generado con los datos de la sesión, edición, PDF, definitiva y rectificación.
+    - `/admin/historial` asambleas finalizadas con sus acuerdos, la asistencia y el estado del acta; filtro por año y búsqueda por título.
   - `/proyectar/:asambleaId` pantalla grande con el QR y el contador de asistentes (solo con sesión de secretaría).
   - `/a/:token` entrada del socio desde el QR, con su código personal (móvil, sin cuenta).
 - **Backend**: Supabase (Postgres, Auth, RLS y Realtime), en la región Central EU (Frankfurt). El SQL está versionado en `supabase/`. Las operaciones críticas (registrar asistencia, delegar, votar, cerrar votación) serán funciones SQL para que no se puedan saltar desde el navegador.
@@ -216,6 +217,15 @@ Hace falta la migración `20261217040000_acta.sql` (paso 8 de «Preparar la base
 5. **Marcar como definitiva** con partes pendientes da un aviso. Complétalas, **Guardar** y **Marcar como definitiva** (dos clics): queda **Definitiva**, sin editor.
 6. **Descargar PDF** › «Guardar como PDF»: solo sale el acta, en A4, sin menús ni botones. Hay un ejemplo en `docs/manual/img/hito12-acta-ejemplo.pdf`.
 7. **Crear una rectificación** (dos clics): aparece un borrador nuevo con la nota de rectificación, y la definitiva pasa a «Versiones anteriores».
+
+## Probar el hito 13
+
+No hace falta ninguna migración. Necesitas alguna asamblea finalizada (hito 12).
+
+1. En el inicio, «Mis asambleas» muestra solo las que no han terminado y enlaza al Historial. El menú tiene **Historial**.
+2. **Historial**: cada asamblea finalizada aparece con su fecha, su tipo, la convocatoria, los acuerdos («2 aprobados · 1 rechazado»), la asistencia al cerrar y el estado del acta. Los números coinciden con los del acta.
+3. El filtro **Año** y la búsqueda por título no distinguen tildes ni mayúsculas: «extraordinaria» y «EXTRAORDINÁRIA» encuentran lo mismo.
+4. **Ver acta →** abre el acta. Si se completa una rectificación y se marca como definitiva, la etiqueta pasa a «Acta rectificada». Las asambleas sin acta o con el acta en borrador salen en el aviso «Hay N asambleas con el acta sin terminar».
 
 ## Base de datos
 
