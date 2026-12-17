@@ -183,9 +183,14 @@ function FormularioAsamblea({ asambleaId }: { asambleaId: string | null }) {
         )}
       </div>
       {asambleaId && (
-        <Link to={`/admin/asambleas/${asambleaId}/censo`} className="mt-4 inline-block rounded-xl border border-verde px-4 py-2 font-semibold text-verde hover:bg-verde/5">
-          Censo y códigos personales →
-        </Link>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link to={`/admin/asambleas/${asambleaId}/censo`} className="rounded-xl border border-verde px-4 py-2 font-semibold text-verde hover:bg-verde/5">
+            Censo y códigos personales →
+          </Link>
+          <Link to={`/admin/asambleas/${asambleaId}/sala`} className="rounded-xl border border-verde px-4 py-2 font-semibold text-verde hover:bg-verde/5">
+            Sala, QR y asistencia →
+          </Link>
+        </div>
       )}
       {!editable && (
         <p className="mt-4 rounded-xl bg-ambar/15 p-4" role="note">

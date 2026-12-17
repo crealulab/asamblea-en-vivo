@@ -106,3 +106,17 @@ Registro de cada decisión importante y de cada problema resuelto, para la docum
 7. **Privacidad**: minimización (solo los datos necesarios, art. 5.1.c RGPD) y base en el art. 14 LO 1/2002 (relación de socios). Los códigos solo los ve la secretaría y se borran al cerrar.
 8. **Las tarjetas no llevan URL ni token**, solo el código: el QR está en la sala.
 9. **Pruebas**: las cinco pruebas en local salieron como se esperaba. La «Asamblea Extraordinaria de prueba (ficticia)» queda con un censo de 22 socios ficticios. El upsert añadió al censo general los socios 021 y 022, que no estaban en los datos de prueba (ahora hay 22 activos).
+
+## 2026-12-17 · Hito 8: QR de la sala y entrada del socio con código
+
+1. **El socio entra con una sesión anónima de Supabase Auth**, sin email ni contraseña: no hay cuentas de socio (minimización, art. 5.1.c RGPD).
+2. **El socio nunca escribe en las tablas**: solo llama a funciones `security definer` con `search_path` vacío (`registrar_asistencia`, `mi_asistencia`, `info_asamblea_por_token`), que comprueban el token del QR, el estado (solo convocada o en curso) y el código.
+3. **Un código vale para un solo móvil.** Si se intenta usar en otro, responde `codigo_ya_usado`, y solo la secretaría puede liberarlo.
+4. **Contra quien pruebe códigos al azar**: 5 fallos por sesión bloquean 15 minutos, más el límite de Supabase de sesiones anónimas por IP. Con 31^6 ≈ 887 millones de códigos y unos 200 intentos por hora y por IP, adivinar uno es prácticamente imposible. **Pendiente para producción**: activar CAPTCHA (Cloudflare Turnstile), que Supabase recomienda para las sesiones anónimas.
+5. **El límite de sesiones anónimas se sube de 30 a 200 por hora**, porque en la sala todos los móviles comparten la IP del wifi.
+6. **El QR contiene solo la URL con el token** (32 caracteres aleatorios) y no sirve sin el código personal: QR + tarjeta son dos factores sencillos.
+7. **La pantalla para proyectar exige sesión de secretaría.**
+8. **Los contadores se actualizan con Supabase Realtime**, que respeta RLS.
+9. **«Abrir el registro» pasa la asamblea de borrador a convocada.** El censo y el orden del día se pueden cambiar mientras nadie haya llegado.
+10. **Si el navegador tiene sesión de secretaría, la entrada del socio avisa** en vez de mezclar sesiones.
+11. **Pruebas**: las diez pruebas salieron como se esperaba. Al usar el código de Ana en otra sesión, la respuesta `codigo_ya_usado` no cuenta como intento fallido. Después, 5 códigos falsos seguidos dieron `demasiados_intentos` en el 5.º. La asamblea de prueba queda **Convocada**, con Ana (001) y Tomás (018, sin voto) registrados: 2 de 22, 1 de 19 con voto. Las comprobaciones desde Node crearon algunos usuarios anónimos de prueba en Supabase Auth.

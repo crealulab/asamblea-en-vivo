@@ -1,7 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 
 import Portada from './paginas/Portada'
-import Marcador from './paginas/Marcador'
 import NoEncontrada from './paginas/NoEncontrada'
 import RutaSecretaria from './componentes/RutaSecretaria'
 import Entrar from './paginas/admin/Entrar'
@@ -11,6 +10,9 @@ import Configuracion from './paginas/admin/Configuracion'
 import EditarAsamblea from './paginas/admin/EditarAsamblea'
 import CensoAsamblea from './paginas/admin/CensoAsamblea'
 import TarjetasCodigos from './paginas/admin/TarjetasCodigos'
+import SalaAsamblea from './paginas/admin/SalaAsamblea'
+import Proyectar from './paginas/Proyectar'
+import EntradaSocio from './paginas/socio/EntradaSocio'
 
 /**
  * Tres zonas de la app:
@@ -35,17 +37,17 @@ export const router = createBrowserRouter([
           { path: 'asambleas/:asambleaId', element: <EditarAsamblea /> },
           { path: 'asambleas/:asambleaId/censo', element: <CensoAsamblea /> },
           { path: 'asambleas/:asambleaId/tarjetas', element: <TarjetasCodigos /> },
+          { path: 'asambleas/:asambleaId/sala', element: <SalaAsamblea /> },
         ],
       },
     ],
   },
   {
-    path: '/proyectar/:asambleaId',
-    element: <Marcador zona="Panel para proyectar" descripcion="Aquí irán el QR, el quórum en tiempo real y los resultados." />,
+    // La pantalla para proyectar también exige sesión de secretaría (muestra el QR).
+    path: '/proyectar',
+    element: <RutaSecretaria />,
+    children: [{ path: ':asambleaId', element: <Proyectar /> }],
   },
-  {
-    path: '/a/:token',
-    element: <Marcador zona="Acceso del socio" descripcion="Aquí el socio escribirá su código personal para registrarse y votar." />,
-  },
+  { path: '/a/:token', element: <EntradaSocio /> },
   { path: '*', element: <NoEncontrada /> },
 ])

@@ -17,7 +17,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 | 5 | Despliegue en Netlify | Hecho |
 | 6 | Crear asamblea y orden del día | Hecho |
 | 7 | Importar censo desde CSV, códigos personales y tarjetas | Hecho |
-| 8 | QR y entrada del socio | Pendiente |
+| 8 | QR de la sala y entrada del socio con código | Hecho |
 | 9 | Panel de quórum en tiempo real | Pendiente |
 | 10 | Voto delegado con límite | Pendiente |
 | 11 | Votación en vivo | Pendiente |
@@ -36,8 +36,9 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
     - `/admin/asambleas/:id` ver y editar una asamblea (mientras esté en borrador o convocada).
     - `/admin/asambleas/:id/censo` importar el censo desde CSV (con validación) y generar los códigos personales.
     - `/admin/asambleas/:id/tarjetas` tarjetas imprimibles con el código de cada socio.
-  - `/proyectar/:asambleaId` panel para la pantalla grande.
-  - `/a/:token` entrada del socio desde el QR (móvil, mobile-first).
+    - `/admin/asambleas/:id/sala` abrir el registro, proyectar el QR y ver la asistencia en directo.
+  - `/proyectar/:asambleaId` pantalla grande con el QR y el contador de asistentes (solo con sesión de secretaría).
+  - `/a/:token` entrada del socio desde el QR, con su código personal (móvil, sin cuenta).
 - **Backend**: Supabase (Postgres, Auth, RLS y Realtime), en la región Central EU (Frankfurt). El SQL está versionado en `supabase/`. Las operaciones críticas (registrar asistencia, delegar, votar, cerrar votación) serán funciones SQL para que no se puedan saltar desde el navegador.
 - **Motor de reglas**: TypeScript puro en `src/reglas/` (quórum, mayorías, delegaciones y plazos de convocatoria), con tests de Vitest. No depende de React ni de Supabase, así se puede probar solo.
 - **Despliegue**: Netlify, sitio `asamblea-en-vivo` (plan Free). `netlify.toml` define la compilación y la redirección de todas las rutas a `index.html`.
@@ -71,7 +72,10 @@ En `.env` van tres valores, que salen de Supabase › Project Settings › API K
 1. En Supabase › **SQL Editor** › **New query**, pega el contenido de `supabase/migrations/20261216000000_esquema_inicial.sql` y pulsa **Run**. Debe responder «Success. No rows returned».
 2. En otra consulta, pega `supabase/migrations/20261216000100_permisos.sql` y pulsa **Run**. Da a los roles de la API los permisos sobre las tablas (sin ellos, todo responde «permission denied»).
 3. En otra consulta, pega `supabase/seed.sql` y pulsa **Run**. Si avisa de una «destructive operation», es normal (el archivo borra la asociación de ejemplo para poder repetirse): confirma con **Run query**. En **Table Editor** deben verse 10 tablas, y `socios` con 20 filas.
-4. Con el `.env` completo:
+4. En otra consulta, pega `supabase/migrations/20261217000000_entrada_socio.sql` y pulsa **Run** (funciones de entrada del socio, hito 8).
+5. En **Authentication › Sign In / Providers**, activa **Allow anonymous sign-ins** y guarda.
+6. En **Authentication › Rate Limits**, sube **Rate limit for anonymous users** de 30 a **200** por hora y guarda (en la sala todos los móviles comparten la IP del wifi).
+7. Con el `.env` completo:
 
 ```bash
 npm run crear-cuenta-demo    # crea la cuenta de prueba de la secretaría
@@ -147,6 +151,18 @@ CSV de ejemplo con datos ficticios en `public/ejemplos/`: `censo-ejemplo.csv` (2
 3. Sube `censo-ejemplo.csv`: 22 socios, 19 con voto, 0 errores. **Importar 22 socios y generar códigos** → tabla con 22 códigos de 6 caracteres («ABC 234», sin 0, O, 1, I ni L).
 4. Vuelve a importar: la propia página pide confirmación. **Cancelar**. Prueba **Usar el censo guardado** y confirma: los códigos cambian.
 5. **Imprimir tarjetas con los códigos**: una tarjeta por socio.
+
+## Probar el hito 8
+
+Hace falta la migración `20261217000000_entrada_socio.sql` y los dos ajustes de Supabase (pasos 4–6 de «Preparar la base de datos»). Arranca con `npm run dev -- --host`: **http://localhost:5173** hace de ordenador de la secretaría y **http://127.0.0.1:5173** de móvil del socio (es otro origen, así que no comparte la sesión).
+
+1. En la asamblea de prueba, **Sala, QR y asistencia →** › **Abrir el registro de asistencia**: pasa a Convocada.
+2. **Abrir la pantalla para proyectar ↗**: QR grande, «0 de 22 registrados» y la dirección `/a/TOKEN`.
+3. Esa dirección en localhost (con sesión de secretaría) avisa de que hay una sesión de secretaría abierta.
+4. En 127.0.0.1: `ABC230` dice que el código no lleva «0»; `AAAAAA` dice «Te quedan 4 intentos».
+5. El código del socio 001 (de la tabla del censo), en minúsculas y con espacio: «Hola, Ana Robles Prieto». Al recargar, sigue registrada.
+6. La sala y la pantalla proyectada pasan a 1 de 22 sin recargar.
+7. **Liberar código** (dos clics) devuelve a Ana a «No ha llegado»; en 127.0.0.1 vuelve a pedir el código.
 
 ## Base de datos
 
