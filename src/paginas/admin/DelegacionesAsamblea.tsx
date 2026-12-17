@@ -64,7 +64,7 @@ export default function DelegacionesAsamblea() {
     setGuardando(false)
     const respuesta = data as { ok: boolean; error?: string; max?: number } | null
     if (error || !respuesta) {
-      setMensaje({ tipo: 'error', texto: mensajeDelegacion('') })
+      setMensaje({ tipo: 'error', texto: mensajeDelegacion(error?.message.includes('votacion_abierta') ? 'votacion_abierta' : '') })
     } else if (!respuesta.ok) {
       setMensaje({ tipo: 'error', texto: mensajeDelegacion(respuesta.error ?? '', respuesta.max) })
     } else {
@@ -86,7 +86,8 @@ export default function DelegacionesAsamblea() {
     setAnulando(null)
     const { data, error } = await supabase.rpc('anular_delegacion', { p_delegacion: id, p_motivo: 'Anulada por la secretaría' })
     const respuesta = data as { ok: boolean; error?: string } | null
-    if (error || !respuesta?.ok) setMensaje({ tipo: 'error', texto: mensajeDelegacion(respuesta?.error ?? '') })
+    if (error || !respuesta?.ok)
+      setMensaje({ tipo: 'error', texto: mensajeDelegacion(error?.message.includes('votacion_abierta') ? 'votacion_abierta' : (respuesta?.error ?? '')) })
   }
 
   return (

@@ -159,3 +159,30 @@ Registro de cada decisión importante y de cada problema resuelto, para la docum
    - Cuando Elena se registró en la sala, su delegación desapareció sola. Quedaron los tres tipos de eventos.
 
    La comprobación del límite y de RLS con la secretaría se hizo desde la pestaña de localhost que ya tenía la sesión abierta, sin escribir la contraseña en ningún script. La asamblea de prueba queda **En curso**, con 5 presentes (Ana, Carmen, David, Elena y Tomás) y dos delegaciones: Ana representa a Fermín y Carmen a Gloria.
+
+## 2026-12-17 · Hito 11: votación en vivo
+
+1. **Abrir, votar y cerrar son funciones SQL que lo comprueban todo**: `abrir_votacion`, `emitir_votos` y `cerrar_votacion`.
+   - La asamblea tiene que estar en curso, y solo puede haber una votación abierta a la vez.
+   - Quien vota necesita derecho a voto y estar presente o representado.
+   - Cada persona vota una sola vez por punto.
+   - Todo o nada: si un voto del lote no vale, no se guarda ninguno.
+2. **Voto secreto real.** Mientras la votación está abierta nadie lee las opciones, ni siquiera la secretaría: la política de lectura de `votos` solo deja ver los nominales o los ya cerrados. Al cerrar se guardan los totales y se borra la opción de cada voto; solo queda quién votó.
+3. **Con la votación abierta solo se muestra la participación** («Han votado X de N»), para no influir. El resultado sale al cerrar. El contador `votos_emitidos` de `puntos_orden` permite el tiempo real sin exponer los votos.
+4. **El representante vota por defecto lo mismo por todos** (voto común) y puede votar distinto por cada representado (decisión aprobada en el plan). Siempre hay una pantalla de confirmación, y el voto no se puede cambiar.
+5. **La base de la mayoría** son los presentes y representados con voto en el momento de cerrar, más quien ya votó aunque luego se liberara su código. Es el mismo cálculo que `src/reglas/mayorias.ts`, y el resultado se guarda.
+6. **Un trigger guardián** impide cambiar el estado y los resultados fuera de esas funciones, y también editar o borrar puntos ya votados. Las funciones se identifican con una variable de la transacción (`asamblea.votacion`) que el navegador no puede poner.
+7. **Con una votación abierta no se registran ni anulan delegaciones.** Si llega el socio representado, su delegación se anula igualmente; si su representante ya había votado por él, ese voto vale.
+8. **Los puntos son secretos por defecto.** El voto nominal existe en la base de datos, pero el editor aún no tiene la casilla para elegirlo: queda pendiente para el pulido.
+9. **Quien llega con la votación abierta puede votar.**
+10. **Pruebas**: las ocho salieron como se esperaba.
+    - **Punto 1** (mayoría simple):
+      - Ana votó Sí por ella y por Fermín desde el móvil, con pantalla de confirmación.
+      - Carmen votó No por ella y Abstención por Gloria, en un solo envío. David votó Sí.
+      - Tomás (sin voto) recibió `sin_derecho_voto`. Ana, al repetir, recibió `ya_votado`, y al votar por Gloria, `no_representado`.
+      - Con la votación abierta, la secretaría leyó 0 votos de ese punto. Registrar y anular delegaciones dio `votacion_abierta`, y cambiar el estado directamente lo bloqueó el trigger.
+      - Al cerrar: Sí 3 · No 1 · Abstención 1 · Sin votar 1, sobre una base de 6. APROBADO. Los 5 votos quedaron sin opción (null).
+    - **Punto 3** (mayoría cualificada): Sí 3 · No 2 · Abstención 1, base 6. RECHAZADO, porque hacían falta 4.
+    - **Puntos ya votados**: editar el título o borrar el punto da error.
+
+    Para que votaran socios registrados antes desde scripts (sus sesiones ya no existían), se liberaron sus códigos y se volvieron a registrar con una sesión anónima nueva. La asamblea de prueba queda **En curso**, con los puntos 1 y 3 votados y el 2 pendiente.

@@ -20,7 +20,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 | 8 | QR de la sala y entrada del socio con código | Hecho |
 | 9 | Panel de quórum en tiempo real y segunda convocatoria | Hecho |
 | 10 | Voto delegado con límite | Hecho |
-| 11 | Votación en vivo | Pendiente |
+| 11 | Votación en vivo | Hecho |
 | 12 | Acta automática y PDF | Pendiente |
 | 13 | Historial | Pendiente |
 | 14 | Acta redactada con IA (opcional) | Pendiente |
@@ -76,9 +76,10 @@ En `.env` van tres valores, que salen de Supabase › Project Settings › API K
 4. En otra consulta, pega `supabase/migrations/20261217000000_entrada_socio.sql` y pulsa **Run** (funciones de entrada del socio, hito 8).
 5. En otra consulta, pega `supabase/migrations/20261217010000_quorum.sql` y pulsa **Run** (quórum, constituir la asamblea y segunda convocatoria, hito 9).
 6. En otra consulta, pega `supabase/migrations/20261217020000_delegaciones.sql` y pulsa **Run** (delegaciones de voto con límite, hito 10). Si avisa de una «destructive operation» es por el cambio de una política de seguridad: confirma con **Run query**.
-7. En **Authentication › Sign In / Providers**, activa **Allow anonymous sign-ins** y guarda.
-8. En **Authentication › Rate Limits**, sube **Rate limit for anonymous users** de 30 a **200** por hora y guarda (en la sala todos los móviles comparten la IP del wifi).
-9. Con el `.env` completo:
+7. En otra consulta, pega `supabase/migrations/20261217030000_votacion.sql` y pulsa **Run** (votación en vivo, hito 11). También avisa de una «destructive operation» (cambia la política de lectura de votos): confirma con **Run query**.
+8. En **Authentication › Sign In / Providers**, activa **Allow anonymous sign-ins** y guarda.
+9. En **Authentication › Rate Limits**, sube **Rate limit for anonymous users** de 30 a **200** por hora y guarda (en la sala todos los móviles comparten la IP del wifi).
+10. Con el `.env` completo:
 
 ```bash
 npm run crear-cuenta-demo    # crea la cuenta de prueba de la secretaría
@@ -157,7 +158,7 @@ CSV de ejemplo con datos ficticios en `public/ejemplos/`: `censo-ejemplo.csv` (2
 
 ## Probar el hito 8
 
-Hace falta la migración `20261217000000_entrada_socio.sql` y los dos ajustes de Supabase (pasos 4, 7 y 8 de «Preparar la base de datos»). Arranca con `npm run dev -- --host`: **http://localhost:5173** hace de ordenador de la secretaría y **http://127.0.0.1:5173** de móvil del socio (es otro origen, así que no comparte la sesión).
+Hace falta la migración `20261217000000_entrada_socio.sql` y los dos ajustes de Supabase (pasos 4, 8 y 9 de «Preparar la base de datos»). Arranca con `npm run dev -- --host`: **http://localhost:5173** hace de ordenador de la secretaría y **http://127.0.0.1:5173** de móvil del socio (es otro origen, así que no comparte la sesión).
 
 1. En la asamblea de prueba, **Sala, QR y asistencia →** › **Abrir el registro de asistencia**: pasa a Convocada.
 2. **Abrir la pantalla para proyectar ↗**: QR grande, «0 de 22 registrados» y la dirección `/a/TOKEN`.
@@ -190,6 +191,17 @@ Hace falta la migración `20261217020000_delegaciones.sql` (paso 6 de «Preparar
 6. **Anular** (dos clics) quita la delegación de la lista, de la barra y del móvil.
 7. Si un socio que delegó se registra en la sala, su delegación desaparece sola.
 8. En `registro_eventos` quedan `delegacion_registrada` (con la nota) y `delegacion_anulada` (con el motivo).
+
+## Probar el hito 11
+
+Hace falta la migración `20261217030000_votacion.sql` (paso 7 de «Preparar la base de datos») y la asamblea de prueba en curso, con socios presentes y alguna delegación (hitos 9 y 10). Recarga una vez las pantallas que tuvieras abiertas.
+
+1. En la sala aparece «Orden del día y votaciones». **Abrir votación** en el punto 1: la sala y la pantalla proyectada dicen «Han votado 0 de N», y el móvil del socio muestra los botones Sí, No y Abstención sin recargar. Los demás botones de abrir quedan desactivados; «Ruegos y preguntas» no tiene botón.
+2. En el móvil de un representante: «Tu voto contará por ti y por 1 representado». **Sí** › **Continuar** › revisa › **Confirmar voto**: «Voto registrado». El contador sube en la sala y en la proyección.
+3. Con «Votar distinto por cada uno» se elige una opción por persona.
+4. Con la votación abierta, la página de delegaciones dice «Hay una votación abierta…» al registrar o anular.
+5. **Cerrar votación** (dos clics): sala, proyección y móviles muestran Sí/No/Abstención, APROBADO o RECHAZADO y la explicación.
+6. En un punto de mayoría cualificada, 3 síes de 6 presentes y representados es RECHAZADO (hacen falta 4).
 
 ## Base de datos
 

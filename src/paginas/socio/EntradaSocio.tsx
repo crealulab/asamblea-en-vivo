@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
 
 import Logo from '../../componentes/Logo'
+import VotacionSocio from '../../componentes/VotacionSocio'
 import { fechaLarga, horaCorta } from '../../lib/asamblea'
 import { mensajeRegistro, problemaCodigo, type InfoAsamblea, type RespuestaRegistro } from '../../lib/entrada'
 import { useSesion } from '../../lib/sesion'
@@ -164,6 +165,8 @@ export default function EntradaSocio() {
                 )}
               </div>
             )}
+
+            {!otraCuenta && registro && <VotacionSocio token={token} />}
 
             {!otraCuenta && !registro && info.estado !== 'convocada' && info.estado !== 'en_curso' && (
               <p className="mt-8 rounded-2xl bg-ambar/15 p-5" role="note">

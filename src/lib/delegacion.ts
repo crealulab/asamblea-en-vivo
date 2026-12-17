@@ -70,6 +70,7 @@ export function mensajeDelegacion(error: string, max?: number): string {
     estado_no_valido: 'Solo se pueden registrar delegaciones con la asamblea convocada o en curso.',
     no_es_de_esta_asamblea: 'Los dos socios tienen que ser de esta asamblea.',
     sin_permiso: 'Esta cuenta no puede gestionar esta asamblea.',
+    votacion_abierta: 'Hay una votación abierta: cierra la votación antes de registrar o anular delegaciones.',
   }
   return mensajes[error] ?? 'No se ha podido guardar. Inténtalo otra vez.'
 }

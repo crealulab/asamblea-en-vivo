@@ -4,6 +4,7 @@ import { QRCodeSVG } from 'qrcode.react'
 
 import Logo from '../componentes/Logo'
 import PanelQuorum from '../componentes/PanelQuorum'
+import VotacionProyectada from '../componentes/VotacionProyectada'
 import { COLUMNAS_ASOCIACION, filaAReglas, type FilaAsociacion } from '../lib/asociacion'
 import { useAsistentes, useDelegaciones } from '../lib/asistencia'
 import { urlEntrada } from '../lib/entrada'
@@ -12,6 +13,7 @@ import { useAsambleaEnSala } from '../lib/salaAsamblea'
 import { useSesion } from '../lib/sesion'
 import { supabase } from '../lib/supabase'
 import { horaDe } from '../lib/tiempo'
+import { usePuntosVotacion } from '../lib/votacion'
 
 /** Pantalla grande de la sala: QR de entrada y quórum en tiempo real. */
 export default function Proyectar() {
@@ -20,6 +22,7 @@ export default function Proyectar() {
   const { asamblea } = useAsambleaEnSala(asambleaId)
   const asistentes = useAsistentes(asambleaId)
   const delegaciones = useDelegaciones(asambleaId)
+  const puntos = usePuntosVotacion(asambleaId)
   const [asociacion, setAsociacion] = useState<FilaAsociacion | null>(null)
 
   // Las reglas de quórum son las de la asociación de la secretaría que proyecta.
@@ -56,6 +59,11 @@ export default function Proyectar() {
               : `${asamblea.convocatoria_actual === 'primera' ? 'Primera' : 'Segunda'} convocatoria`}
           </p>
 
+          {asamblea.estado === 'en_curso' && puntos && (
+            <div className="mt-8 max-w-xl">
+              <VotacionProyectada puntos={puntos} posibles={quorum.computables} />
+            </div>
+          )}
           {abierta ? (
             <div className="mt-10 max-w-xl">
               <PanelQuorum quorum={quorum} oscuro />

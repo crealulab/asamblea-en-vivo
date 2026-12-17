@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import PanelQuorum from '../../componentes/PanelQuorum'
+import PanelVotaciones from '../../componentes/PanelVotaciones'
 import { NOMBRE_ESTADO } from '../../lib/asamblea'
 import { filaAReglas } from '../../lib/asociacion'
 import { resumirAsistencia, useAsistentes, useDelegaciones, type Asistente } from '../../lib/asistencia'
@@ -191,6 +192,21 @@ export default function SalaAsamblea() {
               {horaDe(new Date(asamblea.iniciada_en))}. Los socios que lleguen ahora también podrán votar.
             </p>
           )}
+        </section>
+      )}
+
+      {asamblea.estado === 'en_curso' && (
+        <section className="mt-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-tinta/10" aria-labelledby="titulo-votaciones">
+          <h2 id="titulo-votaciones" className="text-xl font-bold">
+            Orden del día y votaciones
+          </h2>
+          <p className="mt-1 text-sm text-tinta/70">
+            Abre la votación de cada punto cuando toque. Los socios votan desde su móvil; mientras está abierta solo se ve
+            cuántos han votado.
+          </p>
+          <div className="mt-2">
+            <PanelVotaciones asambleaId={asambleaId} posibles={quorum.computables} />
+          </div>
         </section>
       )}
 
