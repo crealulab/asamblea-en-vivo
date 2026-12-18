@@ -78,7 +78,7 @@ function FormularioAsamblea({ asambleaId }: { asambleaId: string | null }) {
       supabase.from('asambleas').select(COLUMNAS_ASAMBLEA).eq('id', asambleaId).maybeSingle<FilaAsamblea>(),
       supabase
         .from('puntos_orden')
-        .select('orden, titulo, descripcion, requiere_votacion, materia, tipo_mayoria')
+        .select('orden, titulo, descripcion, requiere_votacion, materia, tipo_mayoria, votacion_secreta')
         .eq('asamblea_id', asambleaId)
         .order('orden')
         .returns<FilaPunto[]>(),
@@ -302,6 +302,20 @@ function FormularioAsamblea({ asambleaId }: { asambleaId: string | null }) {
                         </select>
                       </Campo>
                     </div>
+                  )}
+                  {punto.requiereVotacion && (
+                    <label className="flex items-start gap-2 font-medium">
+                      <input
+                        type="checkbox"
+                        checked={!punto.votacionSecreta}
+                        onChange={(e) => cambiarPunto(punto.clave, (p) => ({ ...p, votacionSecreta: !e.target.checked }))}
+                        className="mt-0.5 h-5 w-5 accent-verde"
+                      />
+                      <span>
+                        Votación nominal
+                        <span className="block text-sm font-normal text-tinta/60">La opción de cada socio quedará registrada en el acta.</span>
+                      </span>
+                    </label>
                   )}
                 </div>
               </li>

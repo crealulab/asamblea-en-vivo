@@ -29,6 +29,9 @@ Este manual explica, paso a paso, todo lo que hemos hecho para construir la app.
 | [14. Hito 11: votación en vivo](14-hito-11.md) | Voto secreto real, todo o nada en una transacción, trigger guardián con variable de transacción y Realtime sin exponer los votos. |
 | [15. Hito 12: acta automática y PDF](15-hito-12.md) | Contenido legal del acta, libro de actas y rectificación, conservación de datos al finalizar, función pura con tests, Markdown seguro y CSS de impresión. |
 | [16. Hito 13: historial](16-hito-13.md) | Recursos anidados de PostgREST, filtrar en el navegador o en el servidor, normalizar texto con NFD y estado del acta a partir de sus versiones. |
+| [17. Hito 14: acta redactada con IA](17-hito-14.md) | Integración opcional mediante una función de Netlify, sin claves de IA en el navegador y sin enviar datos personales. |
+| [18. Hito 15: pulido y preparación de la demo](18-hito-15.md) | Votación nominal configurable, carga por rutas, navegación accesible y comprobaciones finales. |
+| [19. Hito 16: personalización por asociación](19-hito-16.md) | Logo en Supabase Storage y temas predefinidos de colores aplicados al administrador, el móvil del socio y la proyección. |
 
 Los capítulos siguientes se irán añadiendo con cada hito.
 

@@ -7,6 +7,7 @@ import { fechaLarga, horaCorta } from '../../lib/asamblea'
 import { mensajeRegistro, problemaCodigo, type InfoAsamblea, type RespuestaRegistro } from '../../lib/entrada'
 import { useSesion } from '../../lib/sesion'
 import { supabase } from '../../lib/supabase'
+import { aplicarMarca } from '../../lib/marca'
 
 interface Registro {
   nombre: string
@@ -43,6 +44,10 @@ export default function EntradaSocio() {
       .maybeSingle<InfoAsamblea>()
       .then(({ data }) => setInfo(data ?? null))
   }, [token])
+
+  useEffect(() => {
+    if (info) aplicarMarca(info.tema)
+  }, [info])
 
   // Si este móvil ya se registró antes, no se vuelve a pedir el código.
   // Y si la secretaría registra o anula una delegación suya, se entera al momento (Realtime).
@@ -105,7 +110,7 @@ export default function EntradaSocio() {
   return (
     <div className="min-h-dvh">
       <header className="bg-tinta px-4 py-4">
-        <Logo claro />
+        <Logo claro logoUrl={info?.logo_url} nombre={info?.asociacion} />
       </header>
       <main className="mx-auto max-w-md px-4 py-8">
         {(cargando || info === undefined) && (

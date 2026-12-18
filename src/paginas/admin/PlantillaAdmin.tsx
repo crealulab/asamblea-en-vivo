@@ -6,6 +6,7 @@ import { COLUMNAS_ASOCIACION, type FilaAsociacion } from '../../lib/asociacion'
 import type { ContextoAdmin } from '../../lib/contextoAdmin'
 import { useSesion } from '../../lib/sesion'
 import { supabase } from '../../lib/supabase'
+import { aplicarMarca } from '../../lib/marca'
 
 const claseEnlace = ({ isActive }: { isActive: boolean }) =>
   `rounded-lg px-3 py-2 font-medium ${isActive ? 'bg-crema text-tinta' : 'text-crema/80 hover:text-crema'}`
@@ -44,14 +45,19 @@ export default function PlantillaAdmin() {
     }
   }, [perfil])
 
+  useEffect(() => {
+    if (asociacion) aplicarMarca(asociacion.tema)
+  }, [asociacion])
+
   const contexto: ContextoAdmin | null = asociacion ? { asociacion, recargarAsociacion } : null
 
   return (
     <div className="min-h-dvh">
+      <a href="#contenido-admin" className="skip-link">Saltar al contenido</a>
       <header className="bg-tinta px-4 py-3 sm:px-8 print:hidden">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-3">
           <Link to="/admin" aria-label="Inicio de la secretaría">
-            <Logo claro />
+            <Logo claro logoUrl={asociacion?.logo_url} nombre={asociacion?.nombre} />
           </Link>
           <nav aria-label="Secretaría" className="flex gap-1">
             <NavLink to="/admin" end className={claseEnlace}>
@@ -77,7 +83,7 @@ export default function PlantillaAdmin() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8 print:max-w-none print:p-0">
+      <main id="contenido-admin" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-8 sm:px-8 print:max-w-none print:p-0">
         {error && (
           <p className="rounded-xl bg-naranja/10 p-4 font-medium text-naranja" role="alert">
             {error}

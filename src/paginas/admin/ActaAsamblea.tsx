@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 
 import TextoActa from '../../componentes/TextoActa'
 import { generarActa, leerDatosActa, quedanPendientes, textoRectificacion } from '../../lib/acta'
+import { aplicarRedaccionIA, iaDisponible, redactarDeliberacionesIA } from '../../lib/ia'
 import { useAsambleaEnSala } from '../../lib/salaAsamblea'
 import { supabase } from '../../lib/supabase'
 
@@ -32,6 +33,8 @@ export default function ActaAsamblea() {
   const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null)
   const [trabajando, setTrabajando] = useState(false)
   const [confirmar, setConfirmar] = useState<'regenerar' | 'definitiva' | 'rectificar' | null>(null)
+  const [notasIA, setNotasIA] = useState('')
+  const [redactandoIA, setRedactandoIA] = useState(false)
 
   const cargar = useCallback(
     () =>
@@ -132,6 +135,28 @@ export default function ActaAsamblea() {
     await cargar()
   }
 
+  async function redactarConIA() {
+    if (!notasIA.trim()) {
+      setAviso({ tipo: 'error', texto: 'Escribe primero las notas de las deliberaciones. No incluyas nombres ni datos personales.' })
+      return
+    }
+    setAviso(null)
+    setRedactandoIA(true)
+    const titulos = texto
+      .split('\n')
+      .filter((linea) => /^### \d+\./.test(linea))
+      .map((linea) => linea.replace(/^### \d+\.\s*/, '').slice(0, 300))
+    const puntos = titulos.map((titulo) => ({ titulo, notas: notasIA }))
+    const respuesta = await redactarDeliberacionesIA(asambleaId, puntos)
+    setRedactandoIA(false)
+    if (!respuesta.ok || !respuesta.textos) {
+      setAviso({ tipo: 'error', texto: respuesta.error ?? 'No se ha podido redactar con IA.' })
+      return
+    }
+    setTexto((actualTexto) => aplicarRedaccionIA(actualTexto, respuesta.textos ?? []))
+    setAviso({ tipo: 'ok', texto: 'Deliberaciones redactadas con IA. Revisa y corrige antes de guardar.' })
+  }
+
   return (
     <>
       <div className="print:hidden">
@@ -198,6 +223,32 @@ export default function ActaAsamblea() {
               {cambiado ? 'Hay cambios sin guardar.' : 'Todo guardado.'}{' '}
               {pendientes > 0 ? `Quedan ${pendientes} partes por completar.` : 'No queda nada por completar.'}
             </p>
+            {iaDisponible() && (
+              <section className="mt-4 rounded-xl border border-verde/20 bg-crema/50 p-4" aria-labelledby="titulo-ia">
+                <h3 id="titulo-ia" className="font-bold">Redactar deliberaciones con IA (opcional)</h3>
+                <p className="mt-1 text-sm text-tinta/70">
+                  Resume lo ocurrido en las deliberaciones. No incluyas nombres, datos personales ni información secreta.
+                  Solo se envían al proveedor los títulos de los puntos y estas notas.
+                </p>
+                <label htmlFor="notas-ia" className="mt-3 block text-sm font-semibold">Notas para la IA</label>
+                <textarea
+                  id="notas-ia"
+                  value={notasIA}
+                  onChange={(e) => setNotasIA(e.target.value)}
+                  rows={4}
+                  placeholder="Por ejemplo: Se explicó el presupuesto y se aclaró la partida de mantenimiento."
+                  className="mt-1 w-full rounded-xl border border-tinta/20 bg-white p-3 text-sm"
+                />
+                <button
+                  type="button"
+                  disabled={redactandoIA || trabajando}
+                  onClick={() => void redactarConIA()}
+                  className={`${boton} mt-3 border border-verde text-verde hover:bg-verde/5`}
+                >
+                  {redactandoIA ? 'Redactando…' : 'Completar deliberaciones con IA'}
+                </button>
+              </section>
+            )}
             <div className="mt-4 flex flex-wrap gap-3">
               <button type="button" disabled={!cambiado || trabajando} onClick={() => void guardar()} className={`${boton} bg-verde text-white hover:bg-verde/90`}>
                 Guardar

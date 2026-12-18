@@ -59,10 +59,10 @@ describe('generarActa', () => {
     expect(acta).not.toContain('Gus')
   })
   it('usa la foto del quórum al constituirse', () => {
-    expect(acta).toContain('había 1 socios presentes y 1 representados')
+    expect(acta).toContain('había 1 socio presente y 1 representado')
   })
   it('en votación secreta solo da totales, y en nominal los nombres', () => {
-    expect(acta).toContain('**Votación** (secreta, mayoría simple): 2 a favor, 1 en contra y 0 abstenciones')
+    expect(acta).toContain('**Votación** (secreta, mayoría simple): 2 votos a favor, 1 voto en contra y 0 abstenciones')
     expect(acta).toContain('**Acuerdo:** APROBADO.')
     expect(acta).toContain('(nominal, mayoría cualificada, materia: modificación de estatutos)')
     expect(acta).toContain('- A favor: Ana Ficticia')

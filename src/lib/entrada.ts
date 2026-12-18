@@ -20,6 +20,8 @@ export interface InfoAsamblea {
   hora_primera: string
   lugar: string | null
   asociacion: string
+  tema: string
+  logo_url: string | null
   estado: 'borrador' | 'convocada' | 'en_curso' | 'finalizada'
 }
 

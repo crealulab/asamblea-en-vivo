@@ -66,6 +66,10 @@ function listaNombres(personas: DatosActa['participantes']): string {
   return personas.length === 0 ? 'nadie' : personas.map((p) => (p.socios ? `${p.socios.nombre} ${p.socios.apellidos}` : '—')).join(', ')
 }
 
+function cantidad(cantidad: number, singular: string, plural = `${singular}s`): string {
+  return `${cantidad} ${cantidad === 1 ? singular : plural}`
+}
+
 /**
  * Borrador del acta en Markdown con el contenido que exige la LO 1/2002 y la práctica habitual:
  * lugar, fecha y hora, convocatoria, asistentes y representados, quórum, orden del día,
@@ -105,8 +109,9 @@ export function generarActa(d: DatosActa): string {
   const q = d.quorumInicial
   if (q) {
     l.push(
-      `Al constituirse la asamblea había ${q.presentes} socios presentes y ${q.representados} representados con derecho a voto, ` +
-        `${q.computables} en total sobre un censo de ${q.censo_con_derecho}. Hacían falta ${q.necesarios}, por lo que **hubo quórum** ` +
+      `Al constituirse la asamblea había ${cantidad(q.presentes, 'socio presente', 'socios presentes')} y ` +
+        `${cantidad(q.representados, 'representado', 'representados')} con derecho a voto, ` +
+        `${cantidad(q.computables, 'en total')} sobre un censo de ${q.censo_con_derecho}. Hacían falta ${q.necesarios}, por lo que **hubo quórum** ` +
         `en ${a.convocatoria_actual} convocatoria.`,
       '',
     )
@@ -156,9 +161,10 @@ export function generarActa(d: DatosActa): string {
     const materia = p.materia !== 'ordinaria' ? `, materia: ${NOMBRE_MATERIA[p.materia].toLowerCase()}` : ''
     l.push(
       `**Votación** (${p.votacion_secreta ? 'secreta' : 'nominal'}, ${mayoria}${materia}): ` +
-        `${p.votos_si} a favor, ${p.votos_no} en contra y ${p.votos_abstencion} abstenciones, ` +
-        `sobre ${p.base_presentes_representados} socios presentes y representados con derecho a voto` +
-        `${r.sinVotar > 0 ? ` (${r.sinVotar} no votaron)` : ''}.`,
+          `${cantidad(p.votos_si, 'voto a favor', 'votos a favor')}, ${cantidad(p.votos_no, 'voto en contra', 'votos en contra')} y ` +
+          `${cantidad(p.votos_abstencion, 'abstención', 'abstenciones')}, sobre ` +
+          `${cantidad(p.base_presentes_representados, 'socio presente y representado', 'socios presentes y representados')} con derecho a voto` +
+          `${r.sinVotar > 0 ? ` (${cantidad(r.sinVotar, 'persona no votó', 'personas no votaron')})` : ''}.`,
       '',
     )
     if (!p.votacion_secreta) {

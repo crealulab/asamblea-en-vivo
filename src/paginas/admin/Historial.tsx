@@ -103,7 +103,8 @@ export default function Historial() {
                 </p>
                 <p className="mt-1 text-sm">
                   {textoAcuerdos(a)}
-                  {a.asistencia && ` · ${a.asistencia.presentes} presentes y ${a.asistencia.representados} representados de ${a.asistencia.censo}`}
+                  {a.asistencia &&
+                    ` · ${a.asistencia.presentes} ${a.asistencia.presentes === 1 ? 'presente' : 'presentes'} y ${a.asistencia.representados} ${a.asistencia.representados === 1 ? 'representado' : 'representados'} de ${a.asistencia.censo}`}
                 </p>
               </div>
               <div className="flex items-center gap-3">

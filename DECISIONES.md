@@ -245,3 +245,28 @@ Registro de cada decisión importante y de cada problema resuelto, para la docum
    - **Rectificación**: completada y marcada como definitiva desde «Ver acta →»; la etiqueta pasa a «Acta rectificada».
    - **Seguridad**: una sesión anónima ve 0 asambleas y 0 actas.
 8. **Detalle observado**: con un número 1 sale «1 presentes». Queda para el pulido, junto con los plurales del acta.
+
+## 2026-12-17 · Hito 14: redacción opcional de deliberaciones con IA
+
+1. **La IA es una ayuda opcional y el acta sigue siendo revisable**: genera solo borradores de las deliberaciones; no marca el acta como definitiva ni altera los resultados de las votaciones.
+2. **La clave del proveedor queda en el servidor**: Netlify ejecuta `netlify/functions/redactar-acta.mjs` y lee `IA_API_KEY`, `IA_API_URL` e `IA_MODELO` como variables de entorno privadas.
+3. **La petición exige sesión de secretaría**: la función valida el token de Supabase y consulta la asamblea con RLS antes de llamar al proveedor.
+4. **Se minimiza lo enviado**: no se envían nombres, asistentes, delegaciones, votos nominales ni datos del censo. Solo los títulos de los puntos, una nota libre escrita por la secretaría y una instrucción para no inventar hechos.
+5. **Se protege la redacción**: se limita el tamaño de la petición y el proveedor debe devolver JSON con textos; si falla, el borrador conserva las marcas y el usuario puede escribirlo a mano.
+6. **Correcciones menores**: el Historial busca explícitamente el evento `asamblea_finalizada` en lugar de asumir el primer evento, y los textos de asistencia y votaciones usan concordancia en singular y plural.
+
+## 2026-12-17 · Hito 15: pulido y preparación de la demo
+
+1. **Votación nominal configurable**: el editor permite marcar un punto como nominal. Por defecto sigue siendo secreto, y el valor se guarda y se carga junto al punto.
+2. **Carga por rutas**: las pantallas administrativas y de móvil se cargan con `React.lazy`; la navegación inicial trae menos código y Vite genera varios archivos en lugar de un único bundle grande.
+3. **Accesibilidad básica**: las páginas principales tienen enlace «Saltar al contenido», el contenido puede recibir foco y los controles mantienen etiquetas visibles o equivalentes accesibles.
+4. **Comprobación final**: el script de Supabase verifica también que los puntos de la demo sean secretos por defecto.
+5. **Pendientes externos de producción**: Cloudflare Turnstile para sesiones anónimas y despliegue automático de Netlify quedan fuera del hackathon y deben configurarse por el equipo en Supabase/Netlify; no conviene guardar esos secretos en el repositorio.
+
+## 2026-12-17 · Hito 16: personalización por asociación
+
+1. **CreaLu sigue siendo el tema inicial**: el esquema y la migración dejan `crealu` por defecto para todas las asociaciones.
+2. **Temas cerrados y contrastados**: CreaLu, Bosque, Océano, Uva y Coral son paletas predefinidas, no colores libres. Así se evitan combinaciones ilegibles.
+3. **Logo en Storage**: se permite PNG, JPG/JPEG y WebP de hasta 2 MB. El bucket `logos` es público para leer las imágenes, pero solo permite subirlas, reemplazarlas o borrarlas a usuarios que sean secretaría de la asociación indicada en la carpeta.
+4. **Aplicación en toda la experiencia**: el tema se aplica al panel de administración, la entrada del socio y la pantalla proyectada. El logo reemplaza la marca de Asamblea en vivo dentro de esas superficies.
+5. **Vista previa y privacidad**: se muestra el logo sobre la cabecera oscura antes de guardar. No se permiten SVG ni datos personales en el archivo.

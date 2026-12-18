@@ -26,6 +26,7 @@ export interface FilaPunto {
   requiere_votacion: boolean
   materia: Materia
   tipo_mayoria: TipoMayoria
+  votacion_secreta: boolean
 }
 
 /** Lo que se escribe en el formulario (todo texto, tal y como lo teclea la persona). */
@@ -49,6 +50,7 @@ export interface BorradorPunto {
   requiereVotacion: boolean
   materia: Materia
   tipoMayoria: TipoMayoria
+  votacionSecreta: boolean
 }
 
 export const NOMBRE_MATERIA: Record<Materia, string> = {
@@ -92,7 +94,7 @@ export function borradorVacio(): BorradorAsamblea {
 }
 
 export function puntoVacio(): BorradorPunto {
-  return { clave: nuevaClave(), titulo: '', descripcion: '', requiereVotacion: true, materia: 'ordinaria', tipoMayoria: 'simple' }
+  return { clave: nuevaClave(), titulo: '', descripcion: '', requiereVotacion: true, materia: 'ordinaria', tipoMayoria: 'simple', votacionSecreta: true }
 }
 
 /** Al cambiar la materia, la app propone la mayoría que pide la ley (la secretaría puede cambiarla). */
@@ -248,6 +250,7 @@ export function puntosAFilas(asambleaId: string, puntos: BorradorPunto[]) {
     materia: p.materia,
     // Si no se vota, la mayoría no importa: se guarda la simple.
     tipo_mayoria: p.requiereVotacion ? p.tipoMayoria : ('simple' as TipoMayoria),
+    votacion_secreta: p.requiereVotacion ? p.votacionSecreta : true,
   }))
 }
 
@@ -259,6 +262,7 @@ export function filaAPunto(fila: FilaPunto): BorradorPunto {
     requiereVotacion: fila.requiere_votacion,
     materia: fila.materia,
     tipoMayoria: fila.tipo_mayoria,
+    votacionSecreta: fila.votacion_secreta,
   }
 }
 

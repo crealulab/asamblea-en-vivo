@@ -23,8 +23,9 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 | 11 | Votación en vivo | Hecho |
 | 12 | Acta automática y PDF | Hecho |
 | 13 | Historial | Hecho |
-| 14 | Acta redactada con IA (opcional) | Pendiente |
-| 15 | Pulido para la demo | Pendiente |
+| 14 | Acta redactada con IA (opcional) | Hecho |
+| 15 | Pulido para la demo | Hecho |
+| 16 | Personalización por asociación: logo y temática | Hecho |
 
 ## Arquitectura
 
@@ -69,6 +70,9 @@ En `.env` van tres valores, que salen de Supabase › Project Settings › API K
 | `VITE_SUPABASE_URL` | Dirección del proyecto (`https://….supabase.co`) | Sí |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Clave publicable (`sb_publishable_…`) | Sí, es pública por diseño |
 | `SUPABASE_SECRET_KEY` | Clave secreta (`sb_secret_…`), solo para los scripts | No. Nunca con prefijo `VITE_` |
+
+Para activar la redacción opcional con IA, consulta el [hito 14](docs/manual/17-hito-14.md). Configura los secretos
+`IA_API_KEY`, `IA_API_URL` e `IA_MODELO` solo en Netlify y activa `VITE_IA_ACTIVA=1`. La clave de IA nunca llega al navegador.
 
 ### Preparar la base de datos (una vez por proyecto)
 

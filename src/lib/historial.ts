@@ -9,7 +9,10 @@ export interface FilaHistorial {
   convocatoria_actual: 'primera' | 'segunda'
   puntos_orden: { requiere_votacion: boolean; estado: 'pendiente' | 'votando' | 'cerrado'; aprobado: boolean | null }[]
   actas: { id: string; estado: 'borrador' | 'definitiva'; rectifica_a: string | null; creada_en: string }[]
-  registro_eventos: { detalle: { presentes?: number; representados?: number; censo_con_derecho?: number } }[]
+  registro_eventos: {
+    tipo: string
+    detalle: { presentes?: number; representados?: number; censo_con_derecho?: number }
+  }[]
 }
 
 export type EstadoActa = 'sin_acta' | 'borrador' | 'definitiva' | 'rectificacion_en_borrador' | 'rectificada'
@@ -48,7 +51,7 @@ export function estadoActa(actas: FilaHistorial['actas']): EstadoActa {
 
 export function resumirHistorial(fila: FilaHistorial): ResumenHistorial {
   const conVotacion = fila.puntos_orden.filter((p) => p.requiere_votacion)
-  const cierre = fila.registro_eventos[0]?.detalle
+  const cierre = fila.registro_eventos.find((evento) => evento.tipo === 'asamblea_finalizada')?.detalle
   return {
     id: fila.id,
     titulo: fila.titulo,
@@ -101,11 +104,10 @@ export async function leerHistorial(asociacionId: string): Promise<ResumenHistor
   const { data, error } = await supabase
     .from('asambleas')
     .select(
-      'id, titulo, tipo, fecha, convocatoria_actual, puntos_orden(requiere_votacion, estado, aprobado), actas(id, estado, rectifica_a, creada_en), registro_eventos(detalle)',
+      'id, titulo, tipo, fecha, convocatoria_actual, puntos_orden(requiere_votacion, estado, aprobado), actas(id, estado, rectifica_a, creada_en), registro_eventos(tipo, detalle)',
     )
     .eq('asociacion_id', asociacionId)
     .eq('estado', 'finalizada')
-    .eq('registro_eventos.tipo', 'asamblea_finalizada')
     .order('fecha', { ascending: false })
     .returns<FilaHistorial[]>()
   if (error) return null

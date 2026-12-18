@@ -109,9 +109,11 @@ describe('orden del día', () => {
   })
 
   it('numera los puntos por su posición y guarda simple si no se vota', () => {
-    const filas = puntosAFilas('id', [punto({ titulo: 'A' }), punto({ titulo: 'B', requiereVotacion: false, tipoMayoria: 'cualificada' })])
+    const filas = puntosAFilas('id', [punto({ titulo: 'A', votacionSecreta: false }), punto({ titulo: 'B', requiereVotacion: false, tipoMayoria: 'cualificada' })])
     expect(filas.map((f) => f.orden)).toEqual([1, 2])
     expect(filas[1].tipo_mayoria).toBe('simple')
+    expect(filas[0].votacion_secreta).toBe(false)
+    expect(filas[1].votacion_secreta).toBe(true)
   })
 })
 

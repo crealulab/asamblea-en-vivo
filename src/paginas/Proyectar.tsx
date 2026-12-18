@@ -14,6 +14,7 @@ import { useSesion } from '../lib/sesion'
 import { supabase } from '../lib/supabase'
 import { horaDe } from '../lib/tiempo'
 import { usePuntosVotacion } from '../lib/votacion'
+import { aplicarMarca } from '../lib/marca'
 
 /** Pantalla grande de la sala: QR de entrada y quórum en tiempo real. */
 export default function Proyectar() {
@@ -36,6 +37,10 @@ export default function Proyectar() {
       .then(({ data }) => setAsociacion(data))
   }, [perfil])
 
+  useEffect(() => {
+    if (asociacion) aplicarMarca(asociacion.tema)
+  }, [asociacion])
+
   if (asamblea === null) return <p className="p-8">No se encuentra la asamblea o no es de tu asociación.</p>
   if (!asamblea || !asistentes || !delegaciones || !asociacion) return <p className="p-8 text-tinta/70">Cargando…</p>
 
@@ -47,7 +52,7 @@ export default function Proyectar() {
   return (
     <div className="flex min-h-dvh flex-col bg-tinta text-crema">
       <header className="flex items-center justify-between px-8 py-5">
-        <Logo claro />
+        <Logo claro logoUrl={asociacion?.logo_url} nombre={asociacion?.nombre} />
         <p className="text-lg text-crema/70">{asociacion.nombre}</p>
       </header>
       <main className="grid flex-1 items-center gap-10 px-8 pb-10 lg:grid-cols-2">

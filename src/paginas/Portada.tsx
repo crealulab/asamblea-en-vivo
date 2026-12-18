@@ -26,11 +26,12 @@ const zonas = [
 export default function Portada() {
   return (
     <div className="min-h-dvh">
+      <a href="#contenido" className="skip-link">Saltar al contenido</a>
       <header className="bg-tinta px-4 py-4 sm:px-8">
         <Logo claro />
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-8 sm:py-16">
+      <main id="contenido" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-10 sm:px-8 sm:py-16">
         <h1 className="text-3xl font-extrabold leading-tight sm:text-5xl">
           Asambleas sin cuentas a mano ni actas eternas.
         </h1>

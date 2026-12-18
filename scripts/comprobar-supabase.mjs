@@ -39,11 +39,15 @@ if (!login.error) {
   const conVoto = socios.data?.filter((s) => s.derecho_voto).length ?? 0
   comprobar('Ve los 20 socios de la asociación de ejemplo', total === 20, `${total} socios, ${conVoto} con derecho a voto`)
 
-  const puntos = await secretaria.from('puntos_orden').select('orden, tipo_mayoria').order('orden')
+  const puntos = await secretaria.from('puntos_orden').select('orden, tipo_mayoria, votacion_secreta').order('orden')
   comprobar('Ve los 4 puntos del orden del día de ejemplo', puntos.data?.length === 4)
   comprobar(
     'El punto de estatutos es de mayoría cualificada',
     puntos.data?.find((p) => p.orden === 3)?.tipo_mayoria === 'cualificada',
+  )
+  comprobar(
+    'Los puntos de ejemplo son secretos por defecto',
+    Boolean(puntos.data?.every((punto) => punto.votacion_secreta)),
   )
 
   const intrusion = await anonimo.from('socios').insert({

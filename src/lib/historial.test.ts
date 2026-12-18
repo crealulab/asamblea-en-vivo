@@ -16,7 +16,7 @@ const fila = (over: Partial<FilaHistorial> = {}): FilaHistorial => ({
     { requiere_votacion: false, estado: 'pendiente', aprobado: null },
   ],
   actas: [],
-  registro_eventos: [{ detalle: { presentes: 5, representados: 2, censo_con_derecho: 19 } }],
+  registro_eventos: [{ tipo: 'asamblea_finalizada', detalle: { presentes: 5, representados: 2, censo_con_derecho: 19 } }],
   ...over,
 })
 
@@ -28,6 +28,15 @@ describe('resumirHistorial', () => {
   })
   it('sin el evento de cierre no inventa la asistencia', () => {
     expect(resumirHistorial(fila({ registro_eventos: [] })).asistencia).toBeNull()
+  })
+  it('busca el evento de cierre aunque haya otros eventos antes', () => {
+    const r = resumirHistorial(fila({
+      registro_eventos: [
+        { tipo: 'acta_borrador_creado', detalle: {} },
+        { tipo: 'asamblea_finalizada', detalle: { presentes: 3, representados: 1, censo_con_derecho: 19 } },
+      ],
+    }))
+    expect(r.asistencia).toEqual({ presentes: 3, representados: 1, censo: 19 })
   })
 })
 

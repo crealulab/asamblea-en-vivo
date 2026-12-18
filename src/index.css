@@ -15,6 +15,14 @@ html {
   @apply bg-crema text-tinta antialiased;
 }
 
+.skip-link {
+  @apply fixed left-4 top-3 z-50 -translate-y-20 rounded-lg bg-white px-4 py-2 font-bold text-verde ring-2 ring-verde;
+}
+
+.skip-link:focus {
+  @apply translate-y-0;
+}
+
 /* Acta en PDF: A4 con márgenes de documento y fondo blanco. */
 @page {
   size: A4;

@@ -7,6 +7,8 @@ const fila: FilaAsociacion = {
   id: '00000000-0000-4000-8000-000000000001',
   nombre: 'Asociación Vecinal El Olivar (ficticia)',
   cif: 'G00000000',
+  tema: 'crealu',
+  logo_url: null,
   quorum_primera_num: 1,
   quorum_primera_den: 3,
   quorum_segunda_minimo: 1,

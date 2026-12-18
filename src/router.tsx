@@ -1,21 +1,27 @@
 import { createBrowserRouter } from 'react-router'
+import type { ReactNode } from 'react'
 
 import Portada from './paginas/Portada'
 import NoEncontrada from './paginas/NoEncontrada'
 import RutaSecretaria from './componentes/RutaSecretaria'
-import Entrar from './paginas/admin/Entrar'
 import PlantillaAdmin from './paginas/admin/PlantillaAdmin'
-import InicioAdmin from './paginas/admin/InicioAdmin'
-import Configuracion from './paginas/admin/Configuracion'
-import EditarAsamblea from './paginas/admin/EditarAsamblea'
-import CensoAsamblea from './paginas/admin/CensoAsamblea'
-import TarjetasCodigos from './paginas/admin/TarjetasCodigos'
-import SalaAsamblea from './paginas/admin/SalaAsamblea'
-import DelegacionesAsamblea from './paginas/admin/DelegacionesAsamblea'
-import ActaAsamblea from './paginas/admin/ActaAsamblea'
-import Historial from './paginas/admin/Historial'
-import Proyectar from './paginas/Proyectar'
-import EntradaSocio from './paginas/socio/EntradaSocio'
+import {
+  ActaAsamblea,
+  CargaPagina,
+  CensoAsamblea,
+  Configuracion,
+  DelegacionesAsamblea,
+  EditarAsamblea,
+  EntradaSocio,
+  Entrar,
+  Historial,
+  InicioAdmin,
+  Proyectar,
+  SalaAsamblea,
+  TarjetasCodigos,
+} from './rutasDiferidas'
+
+const carga = (pagina: ReactNode) => <CargaPagina>{pagina}</CargaPagina>
 
 /**
  * Tres zonas de la app:
@@ -25,7 +31,7 @@ import EntradaSocio from './paginas/socio/EntradaSocio'
  */
 export const router = createBrowserRouter([
   { path: '/', element: <Portada /> },
-  { path: '/admin/entrar', element: <Entrar /> },
+  { path: '/admin/entrar', element: carga(<Entrar />) },
   {
     // Todo lo que cuelga de aquí exige sesión de secretaría.
     path: '/admin',
@@ -34,16 +40,16 @@ export const router = createBrowserRouter([
       {
         element: <PlantillaAdmin />,
         children: [
-          { index: true, element: <InicioAdmin /> },
-          { path: 'configuracion', element: <Configuracion /> },
-          { path: 'historial', element: <Historial /> },
-          { path: 'asambleas/nueva', element: <EditarAsamblea /> },
-          { path: 'asambleas/:asambleaId', element: <EditarAsamblea /> },
-          { path: 'asambleas/:asambleaId/censo', element: <CensoAsamblea /> },
-          { path: 'asambleas/:asambleaId/tarjetas', element: <TarjetasCodigos /> },
-          { path: 'asambleas/:asambleaId/sala', element: <SalaAsamblea /> },
-          { path: 'asambleas/:asambleaId/delegaciones', element: <DelegacionesAsamblea /> },
-          { path: 'asambleas/:asambleaId/acta', element: <ActaAsamblea /> },
+          { index: true, element: carga(<InicioAdmin />) },
+          { path: 'configuracion', element: carga(<Configuracion />) },
+          { path: 'historial', element: carga(<Historial />) },
+          { path: 'asambleas/nueva', element: carga(<EditarAsamblea />) },
+          { path: 'asambleas/:asambleaId', element: carga(<EditarAsamblea />) },
+          { path: 'asambleas/:asambleaId/censo', element: carga(<CensoAsamblea />) },
+          { path: 'asambleas/:asambleaId/tarjetas', element: carga(<TarjetasCodigos />) },
+          { path: 'asambleas/:asambleaId/sala', element: carga(<SalaAsamblea />) },
+          { path: 'asambleas/:asambleaId/delegaciones', element: carga(<DelegacionesAsamblea />) },
+          { path: 'asambleas/:asambleaId/acta', element: carga(<ActaAsamblea />) },
         ],
       },
     ],
@@ -52,8 +58,8 @@ export const router = createBrowserRouter([
     // La pantalla para proyectar también exige sesión de secretaría (muestra el QR).
     path: '/proyectar',
     element: <RutaSecretaria />,
-    children: [{ path: ':asambleaId', element: <Proyectar /> }],
+    children: [{ path: ':asambleaId', element: carga(<Proyectar />) }],
   },
-  { path: '/a/:token', element: <EntradaSocio /> },
+  { path: '/a/:token', element: carga(<EntradaSocio />) },
   { path: '*', element: <NoEncontrada /> },
 ])
