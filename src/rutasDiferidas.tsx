@@ -13,6 +13,12 @@ export const Historial = lazy(() => import('./paginas/admin/Historial'))
 export const Proyectar = lazy(() => import('./paginas/Proyectar'))
 export const EntradaSocio = lazy(() => import('./paginas/socio/EntradaSocio'))
 export const Privacidad = lazy(() => import('./paginas/Privacidad'))
+export const Condiciones = lazy(() => import('./paginas/Condiciones'))
+export const Alta = lazy(() => import('./paginas/cuenta/Alta'))
+export const RecuperarContrasena = lazy(() => import('./paginas/cuenta/RecuperarContrasena'))
+export const NuevaContrasena = lazy(() => import('./paginas/cuenta/NuevaContrasena'))
+export const Bienvenida = lazy(() => import('./paginas/admin/Bienvenida'))
+export const PaginaPrimerosPasos = lazy(() => import('./paginas/admin/PaginaPrimerosPasos'))
 
 export function CargaPagina({ children }: { children: ReactNode }) {
   return <Suspense fallback={<p className="text-tinta/70" role="status">Cargando…</p>}>{children}</Suspense>

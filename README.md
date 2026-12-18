@@ -26,6 +26,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 | 14 | Acta redactada con IA (opcional) | Hecho |
 | 15 | Pulido para la demo | Hecho |
 | 16 | Personalización por asociación: logo y temática | Hecho |
+| 17 | Alta autónoma de asociaciones y app instalable | Hecho |
 
 ## Arquitectura
 
@@ -86,9 +87,11 @@ Para activar la redacción opcional con IA, consulta el [hito 14](docs/manual/17
 8. En otra consulta, pega `supabase/migrations/20261217040000_acta.sql` y pulsa **Run** (finalizar la asamblea y acta, hito 12).
 9. En otra consulta, pega `supabase/migrations/20261217120000_marca_asociacion.sql` y pulsa **Run** (tema y logo de cada asociación, hito 16). Avisa de una «destructive operation» porque vuelve a crear `info_asamblea_por_token`: confirma con **Run query**.
 10. En otra consulta, pega `supabase/migrations/20261218090000_privacidad_y_pulido.sql` y pulsa **Run** (límite de la IA, exportar y anonimizar socios, reiniciar la demo). También avisa de una «destructive operation» (quita una política de los logos): confirma con **Run query**.
-11. En **Authentication › Sign In / Providers**, activa **Allow anonymous sign-ins** y guarda.
-12. En **Authentication › Rate Limits**, sube **Rate limit for anonymous users** de 30 a **200** por hora y guarda (en la sala todos los móviles comparten la IP del wifi).
-13. Con el `.env` completo:
+11. En otra consulta, pega `supabase/migrations/20261218120000_alta_asociaciones.sql` y pulsa **Run** (alta autónoma de asociaciones, hito 17). Si al repetirla dice `relation "aceptaciones_condiciones" already exists`, es que ya estaba aplicada: no hace falta nada más.
+12. En **Authentication › Sign In / Providers**, activa **Allow anonymous sign-ins** y guarda. En **Email**, deja activado **Confirm email**.
+13. En **Authentication › Rate Limits**, sube **Rate limit for anonymous users** de 30 a **200** por hora y guarda (en la sala todos los móviles comparten la IP del wifi).
+14. En **Authentication › URL Configuration**, pon como **Site URL** la dirección publicada (`https://asamblea-en-vivo.netlify.app`) y añade en **Redirect URLs** `https://asamblea-en-vivo.netlify.app/**` y `http://localhost:5173/**`. Así los enlaces de confirmación y de recuperar la contraseña vuelven a la app.
+15. Con el `.env` completo:
 
 ```bash
 npm run crear-cuenta-demo    # crea la cuenta de prueba de la secretaría
@@ -103,6 +106,7 @@ npm run lint     # revisa el código con oxlint
 npm test         # ejecuta los tests una vez
 npm run test:watch  # repite los tests al guardar cambios
 npm run capturas # con la app arrancada, regenera las capturas del manual
+npm run iconos   # regenera los iconos PNG de la app instalable desde public/iconos/*.svg
 ```
 
 ## Cuentas de prueba
@@ -112,6 +116,8 @@ npm run capturas # con la app arrancada, regenera las capturas del manual
 | Secretaría | secretaria@example.com | Demo-Asamblea-2026 | Asociación Vecinal El Olivar (ficticia) |
 
 Los socios no tienen cuenta: entran con el QR y un código personal que se genera en cada asamblea.
+
+Una asociación nueva no necesita esta cuenta ni ningún script: la secretaría se da de alta sola en `/alta` (hito 17).
 
 ## Probar el hito 4
 
@@ -167,7 +173,7 @@ CSV de ejemplo con datos ficticios en `public/ejemplos/`: `censo-ejemplo.csv` (2
 
 ## Probar el hito 8
 
-Hace falta la migración `20261217000000_entrada_socio.sql` y los dos ajustes de Supabase (pasos 4, 11 y 12 de «Preparar la base de datos»). Arranca con `npm run dev -- --host`: **http://localhost:5173** hace de ordenador de la secretaría y **http://127.0.0.1:5173** de móvil del socio (es otro origen, así que no comparte la sesión).
+Hace falta la migración `20261217000000_entrada_socio.sql` y los dos ajustes de Supabase (pasos 4, 12 y 13 de «Preparar la base de datos»). Arranca con `npm run dev -- --host`: **http://localhost:5173** hace de ordenador de la secretaría y **http://127.0.0.1:5173** de móvil del socio (es otro origen, así que no comparte la sesión).
 
 1. En la asamblea de prueba, **Sala, QR y asistencia →** › **Abrir el registro de asistencia**: pasa a Convocada.
 2. **Abrir la pantalla para proyectar ↗**: QR grande, «0 de 22 registrados» y la dirección `/a/TOKEN`.
@@ -263,6 +269,21 @@ Hace falta la migración del paso 9.
 2. Sube un logo PNG, JPG o WebP de menos de 2 MB. Un SVG o un archivo de más de 2 MB da un error. Sin logo, la vista previa dice «Sin logo propio» (y la cabecera usa la marca de Asamblea en vivo).
 3. **Guardar identidad**: el logo y el tema salen en la cabecera de la secretaría, en la entrada del socio y en la proyección.
 
+## Probar el hito 17
+
+Hace falta la migración del paso 11 y la configuración del paso 14. Para la confirmación basta un email real tuyo: Supabase envía el correo con su servidor de pruebas (pocos correos por hora). Para asociaciones reales, configura un SMTP propio en **Authentication › Emails › SMTP Settings**.
+
+1. **Entrar** (`/admin/entrar`) tiene ahora «¿Olvidaste tu contraseña?» y «¿Tu asociación aún no usa la app? Date de alta».
+2. **Alta** (`/alta`): nombre, email, contraseña (al menos 10 caracteres, con medidor de seguridad) y la casilla de las condiciones, que enlaza a `/condiciones` y `/privacidad`. Sin la casilla no deja seguir. Al enviar: «Revisa tu correo». No revela si el email ya tenía cuenta.
+3. El enlace del correo lleva a **Bienvenida** (`/admin/bienvenida`): se escribe el nombre de la asociación y **Crear mi asociación**. La base de datos comprueba que el email está confirmado, que la cuenta no tiene ya asociación y el nombre, y guarda la aceptación de las condiciones con su versión.
+4. **Primeros pasos** (`/admin/primeros-pasos`, y resumido en el inicio): Identidad, Reglas, Primera asamblea y Censo, cada uno con su botón. Se marcan solos: el logo o un tema distinto de CreaLu; abrir **Configuración**; crear una asamblea; tener socios en el censo. En la asociación de demostración no se muestra en el inicio.
+5. **Recuperar la contraseña**: `/recuperar-contrasena` envía un enlace que lleva a `/nueva-contrasena`.
+6. **App instalable** (solo en la web publicada, con HTTPS): en Chrome o Edge aparece **Instalar la app** en la cabecera de la secretaría; en iPhone, el mismo botón explica «Compartir › Añadir a pantalla de inicio». Instalada, abre en `/admin` en su propia ventana y el botón desaparece.
+7. **Sin conexión**: con el modo avión, la app muestra «Sin conexión» (pantalla propia al navegar y aviso naranja dentro de la app). El service worker guarda solo la estructura de la app; nunca las respuestas de Supabase ni de la función de IA.
+8. **Versión nueva**: tras publicar, las pantallas abiertas muestran «Hay una versión nueva · Recargar».
+
+Para probar el service worker en local: `npm run build` y `npx vite preview` (en `npm run dev` no se registra).
+
 ## Base de datos
 
 | Tabla | Qué guarda |
@@ -277,6 +298,7 @@ Hace falta la migración del paso 9.
 | `votos` | Votos emitidos. En votación secreta, al cerrar se borra la opción y solo queda constancia de que votó. |
 | `actas` | Libro de actas. Un acta definitiva no se puede modificar: se rectifica con otra. |
 | `registro_eventos` | Lo que ocurre durante la sesión, para justificar el acta. |
+| `aceptaciones_condiciones` | Qué versión de las condiciones aceptó cada cuenta de secretaría y cuándo. |
 | `usos_ia` | Cuántas veces se ha usado la IA por asamblea, para el límite de 10 por hora. Sin acceso directo desde la app. |
 
 Todas las tablas tienen seguridad por filas (RLS): sin sesión no se ve nada, la secretaría solo ve su asociación y cada socio solo su fila.
@@ -284,6 +306,7 @@ Todas las tablas tienen seguridad por filas (RLS): sin sesión no se ve nada, la
 ## Privacidad
 
 - Solo datos ficticios en el repositorio y en la demo.
+- **Condiciones de uso** (`/condiciones`): también plantilla, con el contrato de encargado del tratamiento (art. 28 RGPD), los subencargados (Supabase en la UE, Netlify y la IA opcional), las medidas de seguridad y la devolución y borrado de datos. Cada aceptación se guarda con la versión (`VERSION_CONDICIONES` en `src/lib/alta.ts`); si cambia el texto, sube la versión.
 - **Página de privacidad** (`/privacidad`): es una **plantilla**. Antes de usar la app con socios reales, la asociación debe completar las partes «[Completa aquí…]» (nombre, CIF, dirección, email de contacto y plazo de conservación de las actas).
 - **Categorías especiales de datos** (art. 9 RGPD): no metas en el censo ni en las notas del acta datos de salud, ideología, religión, afiliación sindical, origen étnico, vida sexual ni nada parecido. Si la asociación es religiosa, política o sindical, el simple hecho de pertenecer a ella ya es una categoría especial (art. 9.2.d RGPD): extrema el cuidado con el censo y con quién accede a la secretaría.
 - **IA opcional y apagada por defecto**: si se activa (`VITE_IA_ACTIVA=1` y las variables privadas en Netlify), las notas de las deliberaciones y los títulos de los puntos se envían al proveedor (por defecto OpenAI, en EE. UU.): es una transferencia internacional que debe constar en la información de privacidad. Nunca se envían nombres de socios.

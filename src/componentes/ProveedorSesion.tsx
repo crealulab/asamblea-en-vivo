@@ -13,6 +13,9 @@ export default function ProveedorSesion({ children }: { children: ReactNode }) {
   const [sesion, setSesion] = useState<Session | null>(null)
   const [perfil, setPerfil] = useState<PerfilSecretaria | null>(null)
   const [cargando, setCargando] = useState(true)
+  // Usuario para el que ya se ha leído el perfil: mientras no coincida con la sesión, se sigue «cargando»
+  // (así una cuenta de secretaría no se manda un instante a /admin/bienvenida por no tener aún el perfil).
+  const [perfilDe, setPerfilDe] = useState<string | null>(null)
 
   useEffect(() => {
     let activo = true
@@ -28,7 +31,10 @@ export default function ProveedorSesion({ children }: { children: ReactNode }) {
         .select('user_id, asociacion_id, nombre')
         .eq('user_id', nueva.user.id)
         .maybeSingle()
-      if (activo) setPerfil(data)
+      if (activo) {
+        setPerfil(data)
+        setPerfilDe(nueva.user.id)
+      }
     }
 
     supabase.auth.getSession().then(async ({ data }) => {
@@ -63,7 +69,20 @@ export default function ProveedorSesion({ children }: { children: ReactNode }) {
       .maybeSingle()
     setSesion(data.session)
     setPerfil(fila)
+    setPerfilDe(data.user.id)
     return null
+  }
+
+  async function recargarPerfil() {
+    const { data } = await supabase.auth.getSession()
+    if (!data.session) return
+    const { data: fila } = await supabase
+      .from('perfiles_secretaria')
+      .select('user_id, asociacion_id, nombre')
+      .eq('user_id', data.session.user.id)
+      .maybeSingle()
+    setPerfil(fila)
+    setPerfilDe(data.session.user.id)
   }
 
   async function salir() {
@@ -73,6 +92,6 @@ export default function ProveedorSesion({ children }: { children: ReactNode }) {
   }
 
   return (
-    <ContextoSesion.Provider value={{ cargando, sesion, perfil, entrar, salir }}>{children}</ContextoSesion.Provider>
+    <ContextoSesion.Provider value={{ cargando: cargando || (sesion !== null && perfilDe !== sesion.user.id), sesion, perfil, entrar, salir, recargarPerfil }}>{children}</ContextoSesion.Provider>
   )
 }

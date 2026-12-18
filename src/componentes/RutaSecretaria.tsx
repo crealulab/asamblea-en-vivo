@@ -18,12 +18,16 @@ export default function RutaSecretaria() {
   if (!sesion) {
     return <Navigate to="/admin/entrar" replace state={{ desde: ubicacion.pathname }} />
   }
-  if (!perfil) {
+  // Cuenta de secretaría recién registrada (no anónima) y sin asociación: a crearla.
+  if (!perfil && !sesion.user.is_anonymous && ubicacion.pathname !== '/admin/bienvenida') {
+    return <Navigate to="/admin/bienvenida" replace />
+  }
+  if (!perfil && sesion.user.is_anonymous) {
     return (
       <main className="mx-auto max-w-md px-4 py-16">
         <h1 className="text-2xl font-extrabold">Esta cuenta no es de secretaría</h1>
         <p className="mt-3 text-tinta/80">
-          Has iniciado sesión, pero esta cuenta no está asociada a ninguna asociación como secretaría.
+          En este navegador hay abierta la sesión de un socio (la del móvil). Para entrar como secretaría, ciérrala primero.
         </p>
         <button
           type="button"

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 
 import ReiniciarDemo from '../../componentes/ReiniciarDemo'
+import { claveReglasRevisadas } from '../../lib/alta'
 import { filaAReglas, reglasAFila } from '../../lib/asociacion'
 import { useContextoAdmin } from '../../lib/contextoAdmin'
 import { supabase } from '../../lib/supabase'
@@ -107,6 +108,11 @@ export default function Configuracion() {
       .eq('activo', true)
       .eq('derecho_voto', true)
       .then(({ count }) => setCensoConDerecho(count ?? null))
+  }, [asociacion.id])
+
+  // Abrir esta pantalla cuenta como «reglas revisadas» en los primeros pasos (las de la ley ya son válidas).
+  useEffect(() => {
+    localStorage.setItem(claveReglasRevisadas(asociacion.id), 'si')
   }, [asociacion.id])
 
   useEffect(() => {

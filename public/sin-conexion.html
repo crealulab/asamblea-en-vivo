@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1F1F1F" />
+    <title>Sin conexión · Asamblea en vivo</title>
+    <style>
+      body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #f6f1e7; color: #1f1f1f;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 1.5rem; box-sizing: border-box; }
+      main { max-width: 26rem; text-align: center; }
+      img { width: 72px; height: 72px; }
+      h1 { font-size: 1.75rem; margin: 1rem 0 0.5rem; }
+      p { color: rgba(31, 31, 31, 0.8); line-height: 1.5; }
+      button { margin-top: 1rem; border: 0; border-radius: 0.75rem; background: #27935f; color: #fff; font: inherit;
+        font-weight: 600; padding: 0.75rem 1.25rem; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/iconos/icono-192.png" alt="" />
+      <h1>Sin conexión</h1>
+      <p>Asamblea en vivo necesita internet: el quórum y las votaciones se muestran siempre en directo, nunca guardados.</p>
+      <p>Comprueba el wifi o los datos del móvil y vuelve a intentarlo.</p>
+      <button type="button" onclick="location.reload()">Reintentar</button>
+    </main>
+  </body>
+</html>

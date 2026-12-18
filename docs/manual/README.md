@@ -33,6 +33,7 @@ Este manual explica, paso a paso, todo lo que hemos hecho para construir la app.
 | [18. Hito 15: pulido y preparación de la demo](18-hito-15.md) | Votación nominal configurable, carga por rutas, navegación accesible y comprobaciones finales. |
 | [19. Hito 16: personalización por asociación](19-hito-16.md) | Logo en Supabase Storage y temas predefinidos de colores aplicados al administrador, el móvil del socio y la proyección. |
 | [20. Revisión final: privacidad, derechos y demo](20-revision-final.md) | Revisar trabajo ajeno, arreglar la IA, límite de uso en la base de datos, información RGPD, exportar y anonimizar socios y reiniciar la demo sin romper la inmutabilidad. |
+| [21. Hito 17: alta de asociaciones y app instalable](21-hito-17.md) | Alta con email confirmado, creación de la asociación en la base de datos, condiciones y encargo del tratamiento, asistente de primeros pasos y PWA que nunca guarda datos en directo. |
 
 Los capítulos siguientes se irán añadiendo con cada hito.
 

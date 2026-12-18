@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 
 import ListaAsambleas from '../../componentes/ListaAsambleas'
+import PrimerosPasos from '../../componentes/PrimerosPasos'
 import { filaAReglas } from '../../lib/asociacion'
 import { useContextoAdmin } from '../../lib/contextoAdmin'
 import { useSesion } from '../../lib/sesion'
@@ -24,6 +25,12 @@ export default function InicioAdmin() {
       <p className="text-sm font-semibold uppercase tracking-wide text-verde">Secretaría</p>
       <h1 className="mt-1 text-3xl font-extrabold">Hola, {perfil?.nombre}</h1>
       <p className="mt-2 text-lg text-tinta/80">{asociacion.nombre}</p>
+
+      {!asociacion.es_demo && (
+        <div className="mt-6">
+          <PrimerosPasos compacto />
+        </div>
+      )}
 
       <ListaAsambleas asociacionId={asociacion.id} />
 

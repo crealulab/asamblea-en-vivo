@@ -7,6 +7,12 @@ import RutaSecretaria from './componentes/RutaSecretaria'
 import PlantillaAdmin from './paginas/admin/PlantillaAdmin'
 import {
   ActaAsamblea,
+  Alta,
+  Bienvenida,
+  Condiciones,
+  NuevaContrasena,
+  PaginaPrimerosPasos,
+  RecuperarContrasena,
   CargaPagina,
   CensoAsamblea,
   Configuracion,
@@ -33,15 +39,22 @@ const carga = (pagina: ReactNode) => <CargaPagina>{pagina}</CargaPagina>
 export const router = createBrowserRouter([
   { path: '/', element: <Portada /> },
   { path: '/admin/entrar', element: carga(<Entrar />) },
+  { path: '/alta', element: carga(<Alta />) },
+  { path: '/recuperar-contrasena', element: carga(<RecuperarContrasena />) },
+  { path: '/nueva-contrasena', element: carga(<NuevaContrasena />) },
+  { path: '/condiciones', element: carga(<Condiciones />) },
   {
     // Todo lo que cuelga de aquí exige sesión de secretaría.
     path: '/admin',
     element: <RutaSecretaria />,
     children: [
+      // Cuenta confirmada que aún no tiene asociación: aquí la crea (sin la plantilla, que necesita la asociación).
+      { path: 'bienvenida', element: carga(<Bienvenida />) },
       {
         element: <PlantillaAdmin />,
         children: [
           { index: true, element: carga(<InicioAdmin />) },
+          { path: 'primeros-pasos', element: carga(<PaginaPrimerosPasos />) },
           { path: 'configuracion', element: carga(<Configuracion />) },
           { path: 'historial', element: carga(<Historial />) },
           { path: 'asambleas/nueva', element: carga(<EditarAsamblea />) },

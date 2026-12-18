@@ -90,7 +90,19 @@ export default function Entrar() {
           >
             {enviando ? 'Entrando…' : 'Entrar'}
           </button>
+          <p className="text-center text-sm">
+            <Link to="/recuperar-contrasena" className="font-semibold text-verde underline">
+              ¿Olvidaste tu contraseña?
+            </Link>
+          </p>
         </form>
+
+        <p className="mt-6 rounded-2xl bg-white p-4 text-center ring-1 ring-tinta/10">
+          ¿Tu asociación aún no usa la app?{' '}
+          <Link to="/alta" className="font-semibold text-verde underline">
+            Date de alta
+          </Link>
+        </p>
 
         {import.meta.env.DEV && (
           <p className="mt-6 text-sm text-tinta/60">

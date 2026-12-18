@@ -16,6 +16,8 @@ export interface EstadoSesion {
   perfil: PerfilSecretaria | null
   entrar: (email: string, contrasena: string) => Promise<string | null>
   salir: () => Promise<void>
+  /** Vuelve a leer el perfil (por ejemplo, después de crear la asociación). */
+  recargarPerfil: () => Promise<void>
 }
 
 export const ContextoSesion = createContext<EstadoSesion | null>(null)

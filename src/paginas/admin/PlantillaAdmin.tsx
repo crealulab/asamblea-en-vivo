@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 
+import BotonInstalar from '../../componentes/BotonInstalar'
 import Logo from '../../componentes/Logo'
 import { COLUMNAS_ASOCIACION, type FilaAsociacion } from '../../lib/asociacion'
 import type { ContextoAdmin } from '../../lib/contextoAdmin'
@@ -72,6 +73,7 @@ export default function PlantillaAdmin() {
           </nav>
           <div className="ml-auto flex items-center gap-3 text-sm text-crema/80">
             <span className="hidden sm:inline">{perfil?.nombre}</span>
+            <BotonInstalar />
             <button
               type="button"
               onClick={() => void salir()}
