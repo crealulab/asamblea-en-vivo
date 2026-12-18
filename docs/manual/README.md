@@ -32,6 +32,7 @@ Este manual explica, paso a paso, todo lo que hemos hecho para construir la app.
 | [17. Hito 14: acta redactada con IA](17-hito-14.md) | Integración opcional mediante una función de Netlify, sin claves de IA en el navegador y sin enviar datos personales. |
 | [18. Hito 15: pulido y preparación de la demo](18-hito-15.md) | Votación nominal configurable, carga por rutas, navegación accesible y comprobaciones finales. |
 | [19. Hito 16: personalización por asociación](19-hito-16.md) | Logo en Supabase Storage y temas predefinidos de colores aplicados al administrador, el móvil del socio y la proyección. |
+| [20. Revisión final: privacidad, derechos y demo](20-revision-final.md) | Revisar trabajo ajeno, arreglar la IA, límite de uso en la base de datos, información RGPD, exportar y anonimizar socios y reiniciar la demo sin romper la inmutabilidad. |
 
 Los capítulos siguientes se irán añadiendo con cada hito.
 

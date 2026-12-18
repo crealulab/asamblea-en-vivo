@@ -292,7 +292,7 @@ export default function Configuracion() {
                   className="max-h-16 max-w-full rounded-md object-contain"
                 />
               ) : (
-                <span className="text-center text-sm font-semibold text-crema">Sin logo personalizado: se verá la marca de Asamblea en vivo</span>
+                <span className="text-center text-sm font-semibold text-crema">Sin logo propio</span>
               )}
             </div>
           </div>

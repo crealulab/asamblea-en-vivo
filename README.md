@@ -260,7 +260,7 @@ Hace falta la migración del paso 10.
 Hace falta la migración del paso 9.
 
 1. **Configuración › Identidad**: elige un tema (CreaLu, Bosque, Océano, Uva o Coral). La app cambia de color al momento.
-2. Sube un logo PNG, JPG o WebP de menos de 2 MB. Un SVG o un archivo de más de 2 MB da un error. Sin logo, la vista previa dice «Sin logo personalizado…».
+2. Sube un logo PNG, JPG o WebP de menos de 2 MB. Un SVG o un archivo de más de 2 MB da un error. Sin logo, la vista previa dice «Sin logo propio» (y la cabecera usa la marca de Asamblea en vivo).
 3. **Guardar identidad**: el logo y el tema salen en la cabecera de la secretaría, en la entrada del socio y en la proyección.
 
 ## Base de datos
