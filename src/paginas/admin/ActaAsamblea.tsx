@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { QRCodeSVG } from 'qrcode.react'
 
 import TextoActa from '../../componentes/TextoActa'
 import { generarActa, leerDatosActa, quedanPendientes, textoRectificacion } from '../../lib/acta'
 import { aplicarRedaccionIA, deliberacionesPendientes, iaDisponible, redactarDeliberacionesIA } from '../../lib/ia'
 import { useAsambleaEnSala } from '../../lib/salaAsamblea'
 import { supabase } from '../../lib/supabase'
+import { formatearCodigo, urlVerificacion } from '../../lib/verificacion'
 
 interface Acta {
   id: string
@@ -14,6 +16,9 @@ interface Acta {
   rectifica_a: string | null
   creada_en: string
   actualizada_en: string
+  hash_sha256: string | null
+  codigo_verificacion: string | null
+  definitiva_en: string | null
 }
 
 const fechaHoraLarga = (t: string) =>
@@ -40,7 +45,7 @@ export default function ActaAsamblea() {
     () =>
       supabase
         .from('actas')
-        .select('id, contenido, estado, rectifica_a, creada_en, actualizada_en')
+        .select('id, contenido, estado, rectifica_a, creada_en, actualizada_en, hash_sha256, codigo_verificacion, definitiva_en')
         .eq('asamblea_id', asambleaId)
         .order('creada_en')
         .returns<Acta[]>()
@@ -113,14 +118,19 @@ export default function ActaAsamblea() {
     setConfirmar(null)
     if (cambiado && !(await guardar())) return
     const { data, error } = await supabase.rpc('marcar_acta_definitiva', { p_acta: actual.id })
-    const respuesta = data as { ok: boolean; error?: string } | null
+    const respuesta = data as { ok: boolean; error?: string; codigo?: string } | null
     if (error || !respuesta?.ok) {
       setAviso({
         tipo: 'error',
         texto: respuesta?.error === 'acta_vacia' ? 'El acta está casi vacía.' : 'No se ha podido marcar como definitiva.',
       })
     } else {
-      setAviso({ tipo: 'ok', texto: 'El acta es definitiva. Ya no se puede modificar; si hay que corregirla, crea una rectificación.' })
+      setAviso({
+        tipo: 'ok',
+        texto:
+          'El acta es definitiva. Ya no se puede modificar; si hay que corregirla, crea una rectificación.' +
+          (respuesta.codigo ? ` Su código de verificación es ${formatearCodigo(respuesta.codigo)}: va con un QR al pie del PDF.` : ''),
+      })
     }
     await cargar()
   }
@@ -302,12 +312,43 @@ export default function ActaAsamblea() {
         <article className="mt-6 rounded-2xl bg-white p-8 shadow-sm ring-1 ring-tinta/10 print:mt-0 print:rounded-none print:p-0 print:shadow-none print:ring-0" aria-label="Vista previa del acta">
           {actual.estado === 'borrador' && (
             <p className="mb-4 rounded-lg bg-ambar/20 px-3 py-1 text-center text-sm font-bold tracking-widest uppercase print:border print:border-tinta">
-              Borrador · sin validez hasta que sea definitiva
+              BORRADOR, sin validez
             </p>
           )}
           <TextoActa markdown={texto} />
           {actual.estado === 'definitiva' && (
-            <p className="mt-8 text-xs text-tinta/60">Acta definitiva desde el {fechaHoraLarga(actual.actualizada_en)}.</p>
+            <footer className="mt-10 flex items-center gap-5 border-t border-tinta/15 pt-5 break-inside-avoid">
+              {actual.codigo_verificacion && (
+                <QRCodeSVG
+                  value={urlVerificacion(actual.codigo_verificacion)}
+                  size={96}
+                  level="M"
+                  marginSize={0}
+                  title="Código QR para verificar el acta"
+                  className="shrink-0"
+                />
+              )}
+              <div className="text-xs leading-relaxed text-tinta/70">
+                <p>Acta definitiva desde el {fechaHoraLarga(actual.definitiva_en ?? actual.actualizada_en)}.</p>
+                {actual.codigo_verificacion && actual.hash_sha256 && (
+                  <>
+                    <p>
+                      Código de verificación: <strong className="font-mono text-tinta">{formatearCodigo(actual.codigo_verificacion)}</strong> ·
+                      Huella SHA-256: <span className="font-mono">{actual.hash_sha256.slice(0, 16)}…</span>
+                    </p>
+                    <p>
+                      Comprueba su autenticidad escaneando el QR o en{' '}
+                      <span className="font-mono">{urlVerificacion(actual.codigo_verificacion).replace('https://', '')}</span>
+                    </p>
+                  </>
+                )}
+              </div>
+            </footer>
+          )}
+          {actual.estado === 'borrador' && (
+            <p className="mt-10 hidden border-t border-tinta/30 pt-3 text-center text-xs font-bold uppercase tracking-widest print:block">
+              BORRADOR, sin validez
+            </p>
           )}
         </article>
       )}

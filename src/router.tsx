@@ -13,6 +13,7 @@ import {
   NuevaContrasena,
   PaginaPrimerosPasos,
   RecuperarContrasena,
+  Verificar,
   CargaPagina,
   CensoAsamblea,
   Configuracion,
@@ -43,6 +44,8 @@ export const router = createBrowserRouter([
   { path: '/recuperar-contrasena', element: carga(<RecuperarContrasena />) },
   { path: '/nueva-contrasena', element: carga(<NuevaContrasena />) },
   { path: '/condiciones', element: carga(<Condiciones />) },
+  { path: '/verificar', element: carga(<Verificar />) },
+  { path: '/verificar/:codigo', element: carga(<Verificar />) },
   {
     // Todo lo que cuelga de aquí exige sesión de secretaría.
     path: '/admin',

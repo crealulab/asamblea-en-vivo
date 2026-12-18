@@ -104,6 +104,14 @@ export default function Privacidad() {
           </ul>
         </Apartado>
 
+        <Apartado titulo="Verificación pública de las actas">
+          <p>
+            Cada acta definitiva lleva un código y un QR para comprobar que es auténtica en <strong>/verificar</strong>. Esa página
+            pública solo muestra el nombre de la asociación, el título y la fecha de la asamblea, la fecha del acta y su huella
+            digital: <strong>nunca el texto del acta ni ningún dato personal</strong>.
+          </p>
+        </Apartado>
+
         <Apartado titulo="Tus derechos">
           <p>
             Puedes pedir el acceso a tus datos, su rectificación, supresión, oposición, limitación y portabilidad escribiendo a la
