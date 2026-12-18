@@ -10,6 +10,7 @@ const persona = (id: string, derecho_voto: boolean, presente: boolean): Asistent
   presente,
   llegada_en: null,
   auth_uid: null,
+  simulado: false,
   socios: { numero_socio: id, nombre: 'Socio', apellidos: id },
 })
 const delega = (representado: string, representante: string): Delegacion => ({

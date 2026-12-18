@@ -8,6 +8,7 @@ const persona = (derecho_voto: boolean, presente: boolean): Asistente => ({
   presente,
   llegada_en: null,
   auth_uid: null,
+  simulado: false,
   socios: null,
 })
 

@@ -11,6 +11,7 @@ const socio = (derecho_voto: boolean, presente: boolean): Asistente => ({
   presente,
   llegada_en: null,
   auth_uid: null,
+  simulado: false,
   socios: null,
 })
 const delega = (representado: Asistente, representante: Asistente): Delegacion => ({

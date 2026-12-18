@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { supabase } from './supabase'
+import { nombreCanal } from './canal'
 
 /** Participante tal y como lo ve la secretaría en la sala. */
 export interface Asistente {
@@ -9,6 +10,8 @@ export interface Asistente {
   presente: boolean
   llegada_en: string | null
   auth_uid: string | null
+  /** Llegada simulada en el modo ensayo (solo en la asociación de demostración). */
+  simulado: boolean
   socios: { numero_socio: string; nombre: string; apellidos: string } | null
 }
 
@@ -38,7 +41,7 @@ export function resumirAsistencia(lista: Asistente[]): ResumenAsistencia {
 function leerAsistentes(asambleaId: string) {
   return supabase
     .from('participantes')
-    .select('id, derecho_voto, presente, llegada_en, auth_uid, socios(numero_socio, nombre, apellidos)')
+    .select('id, derecho_voto, presente, llegada_en, auth_uid, simulado, socios(numero_socio, nombre, apellidos)')
     .eq('asamblea_id', asambleaId)
     .returns<Asistente[]>()
     .then(({ data }) =>
@@ -63,7 +66,7 @@ export function useAsistentes(asambleaId: string) {
       })
     recargar()
     const canal = supabase
-      .channel(`asistencia-${asambleaId}`)
+      .channel(nombreCanal(`asistencia-${asambleaId}`))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'participantes', filter: `asamblea_id=eq.${asambleaId}` }, () => {
         void recargar()
       })
@@ -94,7 +97,7 @@ export function useDelegaciones(asambleaId: string) {
         })
     recargar()
     const canal = supabase
-      .channel(`delegaciones-${asambleaId}`)
+      .channel(nombreCanal(`delegaciones-${asambleaId}`))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'delegaciones', filter: `asamblea_id=eq.${asambleaId}` }, () => {
         void recargar()
       })
