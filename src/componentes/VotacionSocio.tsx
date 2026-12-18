@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { supabase } from '../lib/supabase'
+import { nombreCanal } from '../lib/canal'
 import {
   eleccionComun,
   mensajeVotacion,
@@ -51,7 +52,7 @@ export default function VotacionSocio({ token }: { token: string }) {
   useEffect(() => {
     void leer()
     const canal = supabase
-      .channel(`mi-votacion-${token}`)
+      .channel(nombreCanal(`mi-votacion-${token}`))
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'puntos_orden' }, () => {
         void leer()
       })

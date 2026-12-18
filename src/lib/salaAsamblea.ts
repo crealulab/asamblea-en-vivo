@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { EstadoAsamblea } from './asamblea'
 import type { Convocatoria } from '../reglas'
 import { supabase } from './supabase'
+import { nombreCanal } from './canal'
 
 /** Datos de la asamblea que necesitan la sala y la pantalla para proyectar. */
 export interface AsambleaEnSala {
@@ -36,7 +37,7 @@ export function useAsambleaEnSala(asambleaId: string) {
   useEffect(() => {
     recargar()
     const canal = supabase
-      .channel(`asamblea-${asambleaId}`)
+      .channel(nombreCanal(`asamblea-${asambleaId}`))
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'asambleas', filter: `id=eq.${asambleaId}` }, () => {
         void recargar()
       })

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { resolverVotacion, type ResultadoVotacion, type TipoMayoria } from '../reglas'
 import { supabase } from './supabase'
+import { nombreCanal } from './canal'
 
 export type Opcion = 'si' | 'no' | 'abstencion'
 export type EstadoPunto = 'pendiente' | 'votando' | 'cerrado'
@@ -55,7 +56,7 @@ export function usePuntosVotacion(asambleaId: string) {
         })
     recargar()
     const canal = supabase
-      .channel(`votaciones-${asambleaId}`)
+      .channel(nombreCanal(`votaciones-${asambleaId}`))
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'puntos_orden', filter: `asamblea_id=eq.${asambleaId}` }, () => {
         void recargar()
       })
