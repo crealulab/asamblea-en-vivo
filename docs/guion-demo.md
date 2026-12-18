@@ -7,7 +7,8 @@
 1. En el portátil, entra en **Configuración** y pulsa **Reiniciar demostración** (dos clics). La asociación queda como recién creada.
 2. Abre la «Asamblea General Ordinaria 2027» y cambia la **fecha a hoy**, la **primera convocatoria a hace una hora** y la **segunda a hace media hora**. Así se puede constituir ya, y en segunda convocatoria basta con un socio. Guarda.
 3. **Censo y códigos** › **Usar el censo guardado** › genera los códigos. Deja abiertas las **tarjetas** en otra pestaña: necesitarás el código de Ana (socia 001).
-4. En la **Sala**, pulsa **Abrir el registro de asistencia** y después **Abrir la pantalla para proyectar ↗**. Pon esa ventana en el proyector.
+4. En la **Sala**, pulsa **Abrir el registro de asistencia** y después **Abrir la pantalla para proyectar ↗**. Pon esa ventana en el proyector (en el mismo navegador que la sala, para que funcione «Repetir animación»).
+5. En la Sala, abre **Modo ensayo › Mostrar** y deja escrito **8** en «Socios que llegan».
 
 ---
 
@@ -28,32 +29,45 @@ Señala el cálculo de ejemplo del quórum.
 
 > «Sin apps ni cuentas: el socio escanea, escribe el código de su tarjeta y ya cuenta. Mirad el proyector.»
 
-El contador de presentes y la barra de quórum suben al momento. En la sala, pulsa **Pasar a segunda convocatoria** y **Constituir e iniciar la asamblea**.
+El contador de presentes y la barra de quórum suben al momento.
+
+> «Y como hoy no tenemos 20 socios en la sala, vamos a ensayar.»
+
+Pulsa **Simular llegadas**: la proyección se llena sola, uno a uno, con el distintivo «MODO ENSAYO · DATOS SIMULADOS». En la sala, pulsa **Constituir e iniciar la asamblea**.
 
 > «Al constituirse, la app guarda la foto del quórum para el acta.»
 
 ## 2:00 · Delegación (30 s) — Sala › Delegaciones de voto
 
-Registra que Ana representa a Fermín.
+Registra que Ana representa a Fermín y pulsa **Simular delegaciones**.
 
-> «Las delegaciones respetan el máximo de los estatutos. Y si Fermín llega, su delegación se anula sola.»
+> «Las delegaciones respetan el máximo de los estatutos, también en el ensayo: usa las mismas reglas. Y si Fermín llega, su delegación se anula sola.»
 
-## 2:30 · Votación (60 s) — Sala + móvil + proyección
+## 2:30 · Votación (45 s) — Sala + móvil + proyección
 
 1. Abre la votación del punto 2 (cuentas).
-2. En el móvil, Ana vota por ella y por Fermín.
-3. Cierra la votación.
+2. En el móvil, Ana vota por ella y por Fermín. Pulsa **Simular votos**: el «Han votado» de la proyección sube.
+3. Cierra la votación. En la proyección, las barras crecen, las cifras cuentan y cae el sello **APROBADO**.
 
 > «Voto secreto de verdad: al cerrar, la base de datos borra qué votó cada uno y solo queda que votó. El resultado aplica la mayoría que toca.»
+
+Si alguien se lo perdió: **Repetir animación del resultado en la pantalla**.
+
+## 3:15 · Turno de palabra (15 s) — móvil + proyección
+
+En el móvil de Ana, **✋ Pedir la palabra** («Vas en el puesto 1»). En la sala, **Dar la palabra**: la proyección muestra «Ana (n.º 001)» y el cronómetro.
+
+> «Se acabó apuntar en un papel quién pidió la palabra. Y el cronómetro avisa en ámbar en el último minuto.»
 
 ## 3:30 · Acta (60 s) — Sala › Finalizar › Acta
 
 1. En la sala, **Finalizar la asamblea** (dos clics) › **Ir al acta →** › **Generar el borrador del acta**.
 2. Señala lugar, convocatoria, asistentes, quórum y resultados.
 3. Si la IA está activada, escribe una nota corta en un punto y pulsa **Completar deliberaciones con IA**.
-4. Pulsa **Descargar PDF**.
+4. Pulsa **Marcar como definitiva** (dos clics) y **Descargar PDF**: al pie, un QR.
+5. Escanea el QR con el móvil: «✓ Acta auténtica».
 
-> «El acta sale sola con todo lo que exige la ley. La IA solo redacta las deliberaciones a partir de tus notas, sin nombres, y tú revisas.»
+> «El acta sale sola con todo lo que exige la ley. Y lleva un QR: cualquiera puede comprobar que es auténtica y que nadie la ha tocado, sin ver ningún dato personal.»
 
 ## 4:30 · Historial y privacidad (30 s) — Historial, Privacidad
 
@@ -73,3 +87,5 @@ Registra que Ana representa a Fermín.
 | El QR no se lee | Lee el enlace que aparece bajo el QR o ábrelo en el móvil a mano. |
 | La IA no responde | Di que es opcional y escribe la deliberación a mano: el acta sigue funcionando. |
 | Datos de una prueba anterior | Configuración › Reiniciar demostración. |
+| El QR del acta abre la web publicada y no la local | Es a propósito: el QR debe funcionar en papel. En local, abre `/verificar` y escribe el código. |
+| No aparece «Modo ensayo» | Solo sale en la asociación de demostración y con el registro abierto. |

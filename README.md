@@ -27,6 +27,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 | 15 | Pulido para la demo | Hecho |
 | 16 | Personalización por asociación: logo y temática | Hecho |
 | 17 | Alta autónoma de asociaciones y app instalable | Hecho |
+| 18 | Modo ensayo, turno de palabra, resultados animados y acta verificable con QR | Hecho |
 
 ## Arquitectura
 
@@ -87,7 +88,7 @@ Para activar la redacción opcional con IA, consulta el [hito 14](docs/manual/17
 8. En otra consulta, pega `supabase/migrations/20261217040000_acta.sql` y pulsa **Run** (finalizar la asamblea y acta, hito 12).
 9. En otra consulta, pega `supabase/migrations/20261217120000_marca_asociacion.sql` y pulsa **Run** (tema y logo de cada asociación, hito 16). Avisa de una «destructive operation» porque vuelve a crear `info_asamblea_por_token`: confirma con **Run query**.
 10. En otra consulta, pega `supabase/migrations/20261218090000_privacidad_y_pulido.sql` y pulsa **Run** (límite de la IA, exportar y anonimizar socios, reiniciar la demo). También avisa de una «destructive operation» (quita una política de los logos): confirma con **Run query**.
-11. En otra consulta, pega `supabase/migrations/20261218120000_alta_asociaciones.sql` y pulsa **Run** (alta autónoma de asociaciones, hito 17). Si al repetirla dice `relation "aceptaciones_condiciones" already exists`, es que ya estaba aplicada: no hace falta nada más. Después, en otra consulta, pega `supabase/migrations/20261218130000_logos_lectura_propia.sql` y pulsa **Run** (permite a cada secretaría guardar el logo de su asociación).
+11. En otra consulta, pega `supabase/migrations/20261218120000_alta_asociaciones.sql` y pulsa **Run** (alta autónoma de asociaciones, hito 17). Si al repetirla dice `relation "aceptaciones_condiciones" already exists`, es que ya estaba aplicada: no hace falta nada más. Después, en otra consulta, pega `supabase/migrations/20261218130000_logos_lectura_propia.sql` y pulsa **Run** (permite a cada secretaría guardar el logo de su asociación). Por último, pega `supabase/migrations/20261218140000_mejoras_hackathon.sql` y pulsa **Run** (modo ensayo, turno de palabra y acta verificable, hito 18).
 12. En **Authentication › Sign In / Providers**, activa **Allow anonymous sign-ins** y guarda. En **Email**, deja activado **Confirm email**.
 13. En **Authentication › Rate Limits**, sube **Rate limit for anonymous users** de 30 a **200** por hora y guarda (en la sala todos los móviles comparten la IP del wifi).
 14. En **Authentication › URL Configuration**, pon como **Site URL** la dirección publicada (`https://asamblea-en-vivo.netlify.app`) y añade en **Redirect URLs** `https://asamblea-en-vivo.netlify.app/**` y `http://localhost:5173/**`. Así los enlaces de confirmación y de recuperar la contraseña vuelven a la app.
@@ -284,6 +285,16 @@ Hace falta la migración del paso 11 y la configuración del paso 14. Para la co
 
 Para probar el service worker en local: `npm run build` y `npx vite preview` (en `npm run dev` no se registra).
 
+## Probar el hito 18
+
+Hace falta la última migración del paso 11. Todo se prueba con la asociación de demostración.
+
+1. **Modo ensayo**: en la **Sala** de una asamblea con el registro abierto aparece **Modo ensayo › Mostrar** (solo si la asociación es de demostración; lo comprueba la base de datos). **Simular llegadas** (cuántos), **Simular delegaciones**, **Simular votos** (con una votación abierta) y **Simular peticiones de palabra** hacen los pasos uno a uno, cada 1 o 2 segundos, con las mismas reglas que los móviles. La sala y la proyección muestran «MODO ENSAYO · DATOS SIMULADOS». **Configuración › Reiniciar demostración** lo borra todo.
+2. **Turno de palabra**: el socio pulsa **✋ Pedir la palabra** en su móvil y ve su puesto en la cola; puede **Retirar mi petición**. En la sala: **Dar la palabra**, **Saltar** y **Terminar intervención**, con cronómetro. En la proyección: nombre de pila y número, cronómetro (ámbar en el último minuto, naranja al pasarse) y los tres siguientes. Los minutos se cambian en **Configuración › Turno de palabra** (por defecto 3). El acta dice cuántos socios intervinieron, sin nombres.
+3. **Resultados animados**: al cerrar una votación, en la proyección las barras crecen, las cifras cuentan y aparece el sello **APROBADO** (con confeti) o **RECHAZADO**. **Repetir animación del resultado en la pantalla** (en la sala) la repite si la proyección está abierta en el mismo navegador. Con «reducir movimiento» activado en el sistema, el resultado sale directamente.
+4. **Acta con QR**: al marcar un acta como definitiva se guarda su huella SHA-256 y un código de 10 caracteres. El PDF lleva al pie un QR a `/verificar/CÓDIGO`, el código y el principio de la huella. Los borradores imprimen «BORRADOR, sin validez».
+5. **Verificar** (`/verificar`, sin sesión): con el código muestra «Acta auténtica», la asociación, la asamblea y las fechas, pero nunca el texto. Si se pega el texto del acta, el navegador calcula su huella y dice si coincide.
+
 ## Base de datos
 
 | Tabla | Qué guarda |
@@ -298,6 +309,7 @@ Para probar el service worker en local: `npm run build` y `npx vite preview` (en
 | `votos` | Votos emitidos. En votación secreta, al cerrar se borra la opción y solo queda constancia de que votó. |
 | `actas` | Libro de actas. Un acta definitiva no se puede modificar: se rectifica con otra. |
 | `registro_eventos` | Lo que ocurre durante la sesión, para justificar el acta. |
+| `turnos_palabra` | Quién pide la palabra y cuándo habla. Cada turno cambia de estado (pedido, hablando, terminado, retirado, saltado); nunca se borra. |
 | `aceptaciones_condiciones` | Qué versión de las condiciones aceptó cada cuenta de secretaría y cuándo. |
 | `usos_ia` | Cuántas veces se ha usado la IA por asamblea, para el límite de 10 por hora. Sin acceso directo desde la app. |
 

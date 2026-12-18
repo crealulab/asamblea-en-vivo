@@ -1,5 +1,7 @@
 // Comprueba que la base de datos está bien montada y que las reglas de seguridad funcionan.
 // Uso: npm run comprobar-supabase   (lee .env; solo usa la clave publicable, como el navegador)
+import { createHash } from 'node:crypto'
+
 import { createClient } from '@supabase/supabase-js'
 
 import { SECRETARIA_DEMO } from './datos-demo.mjs'
@@ -39,7 +41,11 @@ if (!login.error) {
   const conVoto = socios.data?.filter((s) => s.derecho_voto).length ?? 0
   comprobar('Ve los 20 socios de la asociación de ejemplo', total === 20, `${total} socios, ${conVoto} con derecho a voto`)
 
-  const puntos = await secretaria.from('puntos_orden').select('orden, tipo_mayoria, votacion_secreta').order('orden')
+  const puntos = await secretaria
+    .from('puntos_orden')
+    .select('orden, tipo_mayoria, votacion_secreta')
+    .eq('asamblea_id', '00000000-0000-4000-8000-000000000101') // la asamblea de ejemplo (puede haber otras de prueba)
+    .order('orden')
   comprobar('Ve los 4 puntos del orden del día de ejemplo', puntos.data?.length === 4)
   comprobar(
     'El punto de estatutos es de mayoría cualificada',
@@ -75,6 +81,53 @@ if (!login.error) {
   comprobar('No puede subir logos en la carpeta de otra asociación', Boolean(ajena.error))
   const listadoAnonimo = await anonimo.storage.from('logos').list(ID_DEMO)
   comprobar('Sin sesión no se pueden listar los logos', (listadoAnonimo.data?.length ?? 0) === 0)
+
+  // Hito 18 · Modo ensayo: solo la secretaría de una asociación de demostración.
+  const asambleaInventada = '00000000-0000-4000-8000-0000000000aa'
+  const ensayoSinSesion = await anonimo.rpc('simular_llegada', { p_asamblea: asambleaInventada })
+  comprobar('Sin sesión no se puede simular nada', Boolean(ensayoSinSesion.error) || ensayoSinSesion.data?.ok === false)
+  const ensayoAjeno = await secretaria.rpc('simular_llegada', { p_asamblea: asambleaInventada })
+  comprobar('No se simula en una asamblea que no es de tu asociación de demostración', ensayoAjeno.data?.ok === false, JSON.stringify(ensayoAjeno.data ?? ensayoAjeno.error?.message))
+  const socioMovil = createClient(url, clavePublicable, opciones)
+  const anonimaMovil = await socioMovil.auth.signInAnonymously()
+  if (!anonimaMovil.error) {
+    const ensayoSocio = await socioMovil.rpc('simular_voto', { p_punto: asambleaInventada })
+    comprobar('Un móvil de socio no puede simular votos', Boolean(ensayoSocio.error) || ensayoSocio.data?.ok === false)
+    // Turno de palabra: nadie escribe directamente en la tabla, y solo la secretaría da la palabra.
+    const turnoDirecto = await socioMovil.from('turnos_palabra').insert({ asamblea_id: asambleaInventada, participante_id: asambleaInventada })
+    comprobar('Nadie puede escribir turnos de palabra directamente', Boolean(turnoDirecto.error))
+    const darPalabra = await socioMovil.rpc('dar_palabra', { p_turno: asambleaInventada })
+    comprobar('Un móvil de socio no puede dar la palabra', Boolean(darPalabra.error) || darPalabra.data?.ok === false)
+    const turnosAjenos = await socioMovil.from('turnos_palabra').select('id')
+    comprobar('Un móvil sin registro no ve turnos de nadie', (turnosAjenos.data?.length ?? 0) === 0)
+    const pedirFalso = await socioMovil.rpc('pedir_palabra', { p_token: 'token-inventado' })
+    comprobar('No se puede pedir la palabra con un enlace falso', pedirFalso.data?.ok === false || Boolean(pedirFalso.error))
+    await socioMovil.auth.signOut()
+  }
+  const turnosSinSesion = await anonimo.from('turnos_palabra').select('id')
+  comprobar('Sin sesión no se leen los turnos de palabra', Boolean(turnosSinSesion.error) || (turnosSinSesion.data?.length ?? 0) === 0)
+
+  // Hito 18 · Acta con QR: misma huella en la base de datos y en el navegador; la verificación pública no da el texto.
+  const textoPrueba = 'Acta de prueba\r\nLínea con espacios   \n\n'
+  const normalizado = textoPrueba.replace(/\r\n?/g, '\n').replace(/[ \t]+(?=\n|$)/g, '').replace(/\n+$/, '')
+  const huellaLocal = createHash('sha256').update(normalizado, 'utf8').digest('hex')
+  const huellaBD = await secretaria.rpc('huella_acta', { p_texto: textoPrueba })
+  comprobar('La huella SHA-256 del acta es igual en la base de datos y en el navegador', huellaBD.data === huellaLocal, huellaBD.error?.message)
+  const codigoFalso = await anonimo.rpc('verificar_acta', { p_codigo: 'ZZZZZZZZZZ' })
+  comprobar('Verificar un código inexistente dice que no existe', codigoFalso.data?.ok === false, JSON.stringify(codigoFalso.data ?? codigoFalso.error?.message))
+  const definitiva = await secretaria.from('actas').select('codigo_verificacion').eq('estado', 'definitiva').not('codigo_verificacion', 'is', null).limit(1).maybeSingle()
+  if (definitiva.data?.codigo_verificacion) {
+    const verificada = await anonimo.rpc('verificar_acta', { p_codigo: definitiva.data.codigo_verificacion })
+    const claves = Object.keys(verificada.data ?? {})
+    comprobar('Cualquiera verifica un acta definitiva con su código', verificada.data?.ok === true)
+    comprobar(
+      'La verificación pública no devuelve el texto del acta',
+      !claves.some((c) => ['contenido', 'texto', 'socios', 'participantes'].includes(c)),
+      claves.join(', '),
+    )
+  }
+  const actasSinSesion = await anonimo.from('actas').select('id')
+  comprobar('Sin sesión no se leen las actas', Boolean(actasSinSesion.error) || (actasSinSesion.data?.length ?? 0) === 0)
 }
 
 console.log(fallos === 0 ? '\nTodo correcto.' : `\n${fallos} comprobación(es) fallida(s).`)
