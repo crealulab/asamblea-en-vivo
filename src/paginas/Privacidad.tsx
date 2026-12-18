@@ -27,7 +27,7 @@ export default function Privacidad() {
       <a href="#contenido" className="skip-link">
         Saltar al contenido
       </a>
-      <header className="bg-tinta px-4 py-4 sm:px-8">
+      <header className="fondo-oscuro bg-tinta px-4 py-4 sm:px-8">
         <Link to="/" aria-label="Ir a la portada">
           <Logo claro />
         </Link>

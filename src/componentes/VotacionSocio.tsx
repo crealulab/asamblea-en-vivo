@@ -105,7 +105,7 @@ export default function VotacionSocio({ token }: { token: string }) {
           <p className="font-semibold">Ahora no hay ninguna votación abierta.</p>
           {ultimo && resultado && (
             <div className="mt-3">
-              <p className="text-sm text-tinta/60">Último resultado</p>
+              <p className="text-sm text-tinta/70">Último resultado</p>
               <p className="font-semibold">
                 {ultimo.orden}. {ultimo.titulo}
               </p>
@@ -125,7 +125,7 @@ export default function VotacionSocio({ token }: { token: string }) {
             {punto.orden}. {punto.titulo}
           </h2>
           {punto.descripcion && <p className="mt-1 text-tinta/80">{punto.descripcion}</p>}
-          <p className="mt-2 text-sm text-tinta/60">
+          <p className="mt-2 text-sm text-tinta/70">
             {nombreMayoria(punto.tipo_mayoria)} · {punto.secreta ? 'voto secreto' : 'voto nominal'}
           </p>
 

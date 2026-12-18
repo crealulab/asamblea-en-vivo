@@ -10,7 +10,7 @@ export default function PaginaSimple({ children, ancho = 'max-w-md' }: { childre
       <a href="#contenido" className="skip-link">
         Saltar al contenido
       </a>
-      <header className="bg-tinta px-4 py-4 sm:px-8">
+      <header className="fondo-oscuro bg-tinta px-4 py-4 sm:px-8">
         <Link to="/" aria-label="Ir a la portada">
           <Logo claro />
         </Link>
@@ -18,7 +18,7 @@ export default function PaginaSimple({ children, ancho = 'max-w-md' }: { childre
       <main id="contenido" tabIndex={-1} className={`mx-auto ${ancho} px-4 py-10`}>
         {children}
       </main>
-      <footer className={`mx-auto ${ancho} px-4 pb-8 text-sm text-tinta/60`}>
+      <footer className={`mx-auto ${ancho} px-4 pb-8 text-sm text-tinta/70`}>
         <Link to="/condiciones" className="underline hover:text-tinta">
           Condiciones de uso
         </Link>{' '}

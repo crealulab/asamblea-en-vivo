@@ -114,7 +114,7 @@ export default function EntradaSocio() {
       <a href="#contenido" className="skip-link">
         Saltar al contenido
       </a>
-      <header className="bg-tinta px-4 py-4">
+      <header className="fondo-oscuro bg-tinta px-4 py-4">
         <Logo claro logoUrl={info?.logo_url} nombre={info?.asociacion} />
       </header>
       <main id="contenido" tabIndex={-1} className="mx-auto max-w-md px-4 py-8">
@@ -133,7 +133,7 @@ export default function EntradaSocio() {
 
         {info && !cargando && (
           <>
-            <p className="text-sm font-semibold uppercase tracking-wide text-tinta/60">{info.asociacion}</p>
+            <p className="text-sm font-semibold uppercase tracking-wide text-tinta/70">{info.asociacion}</p>
             <h1 className="mt-1 text-2xl font-extrabold">{info.titulo}</h1>
             <p className="mt-1 text-tinta/70">
               {fechaLarga(info.fecha)}, {horaCorta(info.hora_primera)} h{info.lugar ? ` · ${info.lugar}` : ''}
@@ -222,7 +222,7 @@ export default function EntradaSocio() {
                 <button type="submit" disabled={enviando} className="mt-5 w-full rounded-xl bg-verde px-5 py-4 text-lg font-bold text-white disabled:opacity-50">
                   {enviando ? 'Comprobando…' : 'Registrar mi asistencia'}
                 </button>
-                <p className="mt-6 text-xs text-tinta/60">
+                <p className="mt-6 text-xs text-tinta/70">
                   Para identificarte, este móvil abre una sesión anónima que solo sirve para esta asamblea: no guardamos tu
                   teléfono ni datos del dispositivo. Tu voto será secreto cuando la votación lo sea.
                 </p>

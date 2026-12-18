@@ -267,7 +267,7 @@ export default function Configuracion() {
                   </span>
                   <span className="font-bold">{tema.nombre}</span>
                 </span>
-                <span className="mt-2 block text-xs text-tinta/65">{tema.descripcion}</span>
+                <span className="mt-2 block text-xs text-tinta/70">{tema.descripcion}</span>
               </label>
             ))}
           </div>
@@ -290,8 +290,8 @@ export default function Configuracion() {
             {errorLogo && <p id="logo-error" className="mt-2 text-sm font-medium text-naranja" role="alert">{errorLogo}</p>}
           </div>
           <div className="min-w-0 rounded-xl border border-tinta/10 bg-crema p-3">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-tinta/60">Vista previa</p>
-            <div className="flex h-20 items-center justify-center rounded-lg bg-tinta px-3 text-crema">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-tinta/70">Vista previa</p>
+            <div className="fondo-oscuro flex h-20 items-center justify-center rounded-lg bg-tinta px-3 text-crema">
               {urlVistaPrevia || asociacion.logo_url ? (
                 <img
                   src={urlVistaPrevia || asociacion.logo_url || undefined}
@@ -341,7 +341,7 @@ export default function Configuracion() {
                 error={errores.quorumPrimeraNumerador}
                 alCambiar={cambiar}
               />
-              <span className="text-2xl text-tinta/50" aria-hidden="true">/</span>
+              <span className="text-2xl text-tinta/70" aria-hidden="true">/</span>
               <Casilla
                 campo="quorumPrimeraDenominador"
                 etiqueta="Quórum en primera convocatoria: total"

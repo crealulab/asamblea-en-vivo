@@ -46,7 +46,7 @@ export default function PanelVotaciones({ asambleaId, posibles }: { asambleaId: 
           {aviso}
         </p>
       )}
-      {puntos.length === 0 && <p className="text-tinta/60">El orden del día está vacío.</p>}
+      {puntos.length === 0 && <p className="text-tinta/70">El orden del día está vacío.</p>}
       <ol className="divide-y divide-tinta/10">
         {puntos.map((p) => {
           const resultado = resultadoDe(p)
@@ -57,7 +57,7 @@ export default function PanelVotaciones({ asambleaId, posibles }: { asambleaId: 
                   <p className="font-semibold">
                     {p.orden}. {p.titulo}
                   </p>
-                  <p className="text-sm text-tinta/60">
+                  <p className="text-sm text-tinta/70">
                     {p.requiere_votacion
                       ? `${nombreMayoria(p.tipo_mayoria)} · ${p.votacion_secreta ? 'voto secreto' : 'voto nominal'}`
                       : 'Sin votación'}

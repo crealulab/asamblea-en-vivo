@@ -303,7 +303,7 @@ export default function SalaAsamblea() {
           </p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-tinta/15 text-tinta/60">
+              <thead className="border-b border-tinta/15 text-tinta/70">
                 <tr>
                   <th className="py-2 pr-3">Nº</th>
                   <th className="py-2 pr-3">Socio</th>
@@ -316,7 +316,7 @@ export default function SalaAsamblea() {
               </thead>
               <tbody className="divide-y divide-tinta/10">
                 {asistentes.map((a) => (
-                  <tr key={a.id} className={a.presente ? '' : 'text-tinta/50'}>
+                  <tr key={a.id} className={a.presente ? '' : 'text-tinta/70'}>
                     <td className="py-2 pr-3 tabular-nums">{a.socios?.numero_socio}</td>
                     <td className="py-2 pr-3">
                       {a.socios?.nombre} {a.socios?.apellidos}
@@ -339,7 +339,7 @@ export default function SalaAsamblea() {
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-xs text-tinta/60">
+          <p className="mt-4 text-xs text-tinta/70">
             «Liberar código» desvincula el móvil que lo usó, por ejemplo si un socio cambia de teléfono o alguien lo usó por
             error. El socio podrá volver a entrar con el mismo código.
           </p>

@@ -69,7 +69,7 @@ export default function TarjetasCodigos() {
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 print:mt-0 print:grid-cols-2 print:gap-2">
         {tarjetas.map((t) => (
           <li key={t.id} className="break-inside-avoid rounded-2xl border-2 border-dashed border-tinta/30 bg-white p-5 print:rounded-none">
-            <p className="text-xs uppercase tracking-wide text-tinta/60">{asociacion.nombre}</p>
+            <p className="text-xs uppercase tracking-wide text-tinta/70">{asociacion.nombre}</p>
             <p className="font-bold">{asamblea.titulo}</p>
             <p className="text-sm text-tinta/70">
               {fechaLarga(asamblea.fecha)}, {horaCorta(asamblea.hora_primera)} h{asamblea.lugar ? ` · ${asamblea.lugar}` : ''}
@@ -84,7 +84,7 @@ export default function TarjetasCodigos() {
             <p className="font-mono text-3xl font-extrabold tracking-widest text-verde">
               {t.codigo_acceso ? codigoLegible(t.codigo_acceso) : '—'}
             </p>
-            <p className="mt-2 text-xs text-tinta/60">
+            <p className="mt-2 text-xs text-tinta/70">
               En la sala, escanea el QR con el móvil y escribe este código. No lo compartas.
             </p>
           </li>

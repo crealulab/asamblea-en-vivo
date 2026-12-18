@@ -56,9 +56,9 @@ export default function ListaAsambleas({ asociacionId }: { asociacionId: string 
           No se han podido cargar las asambleas. Recarga la página.
         </p>
       )}
-      {!error && asambleas === null && <p className="mt-4 text-tinta/60" role="status">Cargando…</p>}
+      {!error && asambleas === null && <p className="mt-4 text-tinta/70" role="status">Cargando…</p>}
       {asambleas?.length === 0 && (
-        <p className="mt-4 text-tinta/60">No hay asambleas pendientes. Crea una con «Nueva asamblea».</p>
+        <p className="mt-4 text-tinta/70">No hay asambleas pendientes. Crea una con «Nueva asamblea».</p>
       )}
       {asambleas && asambleas.length > 0 && (
         <ul className="mt-4 divide-y divide-tinta/10">
@@ -70,7 +70,7 @@ export default function ListaAsambleas({ asociacionId }: { asociacionId: string 
               >
                 <span>
                   <span className="block font-semibold">{a.titulo}</span>
-                  <span className="text-sm text-tinta/60">
+                  <span className="text-sm text-tinta/70">
                     {fechaLarga(a.fecha)}, {horaCorta(a.hora_primera)} h
                   </span>
                 </span>

@@ -30,7 +30,7 @@ export default function Entrar() {
 
   return (
     <div className="min-h-dvh">
-      <header className="bg-tinta px-4 py-4 sm:px-8">
+      <header className="fondo-oscuro bg-tinta px-4 py-4 sm:px-8">
         <Link to="/" aria-label="Volver a la portada">
           <Logo claro />
         </Link>
@@ -105,7 +105,7 @@ export default function Entrar() {
         </p>
 
         {import.meta.env.DEV && (
-          <p className="mt-6 text-sm text-tinta/60">
+          <p className="mt-6 text-sm text-tinta/70">
             Solo en desarrollo: la cuenta de prueba es <strong>secretaria@example.com</strong> y su contraseña está en el
             README (apartado «Cuentas de prueba»).
           </p>

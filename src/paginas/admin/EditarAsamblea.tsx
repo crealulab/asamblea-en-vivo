@@ -35,7 +35,7 @@ function Campo({ id, etiqueta, ayuda, error, children }: { id: string; etiqueta:
       <label htmlFor={id} className="block font-semibold">
         {etiqueta}
       </label>
-      {ayuda && <p className="text-sm text-tinta/60">{ayuda}</p>}
+      {ayuda && <p className="text-sm text-tinta/70">{ayuda}</p>}
       {children}
       {error && (
         <p id={`${id}-error`} className="mt-1 text-sm font-medium text-naranja">
@@ -313,7 +313,7 @@ function FormularioAsamblea({ asambleaId }: { asambleaId: string | null }) {
                       />
                       <span>
                         Votación nominal
-                        <span className="block text-sm font-normal text-tinta/60">La opción de cada socio quedará registrada en el acta.</span>
+                        <span className="block text-sm font-normal text-tinta/70">La opción de cada socio quedará registrada en el acta.</span>
                       </span>
                     </label>
                   )}

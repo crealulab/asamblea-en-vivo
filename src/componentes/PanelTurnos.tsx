@@ -38,12 +38,12 @@ export default function PanelTurnos({ turnos, minutos }: { turnos: Turno[]; minu
         </p>
       )}
       <div className="rounded-xl bg-crema/60 p-4">
-        <p className="text-sm font-semibold uppercase tracking-wide text-tinta/60">Tiene la palabra</p>
+        <p className="text-sm font-semibold uppercase tracking-wide text-tinta/70">Tiene la palabra</p>
         {hablando && reloj ? (
           <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
             <p className="text-lg font-bold">{nombreCompleto(hablando)}</p>
             <p className={`text-3xl font-extrabold tabular-nums ${COLOR_FASE[reloj.fase]}`} aria-label={`Tiempo de intervención ${reloj.texto}`}>
-              {reloj.texto} <span className="text-base font-semibold text-tinta/50">/ {minutos}:00</span>
+              {reloj.texto} <span className="text-base font-semibold text-tinta/70">/ {minutos}:00</span>
             </p>
             <button
               type="button"
@@ -61,15 +61,15 @@ export default function PanelTurnos({ turnos, minutos }: { turnos: Turno[]; minu
 
       <h3 className="mt-4 font-bold">Cola ({cola.length})</h3>
       {cola.length === 0 ? (
-        <p className="mt-1 text-sm text-tinta/60">Nadie ha pedido la palabra. Los socios la piden desde su móvil.</p>
+        <p className="mt-1 text-sm text-tinta/70">Nadie ha pedido la palabra. Los socios la piden desde su móvil.</p>
       ) : (
         <ol className="mt-2 divide-y divide-tinta/10">
           {cola.map((t, i) => (
             <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span>
-                <span className="mr-2 font-bold tabular-nums text-tinta/50">{i + 1}.</span>
+                <span className="mr-2 font-bold tabular-nums text-tinta/70">{i + 1}.</span>
                 {nombreCompleto(t)}
-                <span className="ml-2 text-xs text-tinta/50">
+                <span className="ml-2 text-xs text-tinta/70">
                   {new Date(t.pedido_en).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </span>
@@ -95,7 +95,7 @@ export default function PanelTurnos({ turnos, minutos }: { turnos: Turno[]; minu
           ))}
         </ol>
       )}
-      <p className="mt-3 text-xs text-tinta/60">
+      <p className="mt-3 text-xs text-tinta/70">
         {intervenciones} {intervenciones === 1 ? 'intervención' : 'intervenciones'} hasta ahora. Cada intervención tiene {minutos}{' '}
         {minutos === 1 ? 'minuto' : 'minutos'} (se cambia en Configuración): el cronómetro se pone ámbar en el último minuto y
         naranja al pasarse.

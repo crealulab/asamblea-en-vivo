@@ -165,7 +165,7 @@ export default function DelegacionesAsamblea() {
         <h2 id="titulo-lista" className="text-xl font-bold">
           Delegaciones registradas ({delegaciones.length})
         </h2>
-        {delegaciones.length === 0 && <p className="mt-2 text-tinta/60">Todavía no hay ninguna.</p>}
+        {delegaciones.length === 0 && <p className="mt-2 text-tinta/70">Todavía no hay ninguna.</p>}
         {delegaciones.length > 0 && (
           <ul className="mt-3 divide-y divide-tinta/10">
             {delegaciones.map((d) => {

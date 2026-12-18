@@ -61,7 +61,7 @@ export default function Bienvenida() {
             placeholder="Por ejemplo: Asociación Cultural La Encina"
             className={claseCampo}
           />
-          <p className="mt-1 text-sm text-tinta/60">Tal y como aparecerá en las convocatorias y en las actas.</p>
+          <p className="mt-1 text-sm text-tinta/70">Tal y como aparecerá en las convocatorias y en las actas.</p>
         </div>
         {!yaAcepto && (
           <label className="flex items-start gap-3">

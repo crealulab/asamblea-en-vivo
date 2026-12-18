@@ -318,3 +318,11 @@ Migración `20261218140000_mejoras_hackathon.sql`.
 6. **Canales de Realtime con nombre único**: con la sala, el modo ensayo y los turnos, dos componentes se suscribían a la misma tabla con el mismo nombre de canal y Supabase fallaba («cannot add postgres_changes callbacks … after subscribe()»). `nombreCanal()` añade un contador.
 7. **Acta verificable**: `marcar_acta_definitiva` guarda la huella SHA-256 del texto normalizado (saltos de línea LF, sin espacios al final de línea ni líneas vacías al final), con `pgcrypto` del esquema `extensions`, y un código de 10 caracteres sin letras ni números ambiguos (sin 0, O, 1, I ni L). El navegador normaliza igual (`normalizarActa`, con test), y `comprobar-supabase` comprueba que las dos huellas coinciden. Un disparador impide cambiar la huella, el código o la fecha. Las definitivas anteriores recibieron su huella al aplicar la migración.
 8. **Verificación pública sin datos personales**: `verificar_acta` (accesible sin sesión) devuelve solo el nombre de la asociación, el título y la fecha de la asamblea, la fecha del acta, la huella y si está rectificada (con el código de la rectificación). Nunca el texto, que contiene nombres. Quien tenga el texto puede pegarlo en `/verificar` y su navegador calcula la huella sin enviarlo a ningún sitio. El QR lleva la URL publicada (`URL_PUBLICA`), también en local, porque es la que debe funcionar en papel.
+
+### Contraste AA en toda la app
+
+Lighthouse marcaba textos grises (`text-tinta/50` y `/60`) por debajo de 4,5:1. Además, el verde, el naranja y el ámbar de marca no llegaban a 4,5:1 sobre crema en texto pequeño (el naranja CreaLu daba 3,1:1). Cambios:
+
+- Todos los grises de texto suben a `text-tinta/70` (5:1 o más en los 5 temas).
+- Cada tema tiene dos juegos de colores. `colores`, más oscuros, para fondo claro: cumplen 4,5:1 sobre crema, sobre blanco y sobre su propio fondo al 10 % (avisos). `vivos`, los de marca tal cual, para fondo oscuro: la clase `.fondo-oscuro` (cabeceras y proyección) los recupera, porque ahí los oscuros perderían contraste.
+- Resultado en Lighthouse móvil: Accesibilidad 100 en la portada y en la entrada del socio.

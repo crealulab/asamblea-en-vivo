@@ -55,7 +55,7 @@ export default function Proyectar() {
   const registrados = asistentes.filter((a) => a.presente).length
 
   return (
-    <div className="flex min-h-dvh flex-col bg-tinta text-crema">
+    <div className="fondo-oscuro flex min-h-dvh flex-col bg-tinta text-crema">
       <a href="#contenido" className="skip-link">
         Saltar al contenido
       </a>

@@ -88,17 +88,17 @@ export default function Historial() {
         <h2 id="titulo-lista" className="sr-only">
           Asambleas finalizadas
         </h2>
-        <p className="text-sm text-tinta/60" aria-live="polite">
+        <p className="text-sm text-tinta/70" aria-live="polite">
           {visibles.length} de {lista.length} {lista.length === 1 ? 'asamblea' : 'asambleas'}
         </p>
-        {lista.length === 0 && <p className="mt-3 text-tinta/60">Todavía no hay ninguna asamblea finalizada.</p>}
-        {lista.length > 0 && visibles.length === 0 && <p className="mt-3 text-tinta/60">Ninguna asamblea coincide con la búsqueda.</p>}
+        {lista.length === 0 && <p className="mt-3 text-tinta/70">Todavía no hay ninguna asamblea finalizada.</p>}
+        {lista.length > 0 && visibles.length === 0 && <p className="mt-3 text-tinta/70">Ninguna asamblea coincide con la búsqueda.</p>}
         <ul className="mt-2 divide-y divide-tinta/10">
           {visibles.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
               <div>
                 <p className="font-semibold">{a.titulo}</p>
-                <p className="text-sm text-tinta/60">
+                <p className="text-sm text-tinta/70">
                   {fechaLarga(a.fecha)} · {a.tipo === 'extraordinaria' ? 'extraordinaria' : 'ordinaria'} · {a.convocatoria} convocatoria
                 </p>
                 <p className="mt-1 text-sm">

@@ -27,7 +27,7 @@ export default function Portada() {
   return (
     <div className="min-h-dvh">
       <a href="#contenido" className="skip-link">Saltar al contenido</a>
-      <header className="bg-tinta px-4 py-4 sm:px-8">
+      <header className="fondo-oscuro bg-tinta px-4 py-4 sm:px-8">
         <Logo claro />
       </header>
 
@@ -54,7 +54,7 @@ export default function Portada() {
         </div>
       </main>
 
-      <footer className="mx-auto max-w-5xl px-4 pb-8 text-sm text-tinta/60 sm:px-8">
+      <footer className="mx-auto max-w-5xl px-4 pb-8 text-sm text-tinta/70 sm:px-8">
         Proyecto de hackathon. Todos los datos de la demo son ficticios. ·{' '}
         <Link to="/privacidad" className="font-semibold underline hover:text-tinta">
           Privacidad

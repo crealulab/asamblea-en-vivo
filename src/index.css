@@ -6,9 +6,22 @@
 
   --color-tinta: #1f1f1f;
   --color-crema: #f6f1e7;
-  --color-verde: #27935f;
-  --color-naranja: #e85d0c;
-  --color-ambar: #eba000;
+  --color-verde: #1e734a;
+  --color-naranja: #ac4509;
+  --color-ambar: #885d00;
+}
+
+/* Colores de marca vivos para fondos oscuros; en fondo claro se usan los de arriba, que cumplen AA (4,5:1). */
+:root {
+  --vivo-verde: #27935f;
+  --vivo-naranja: #e85d0c;
+  --vivo-ambar: #eba000;
+}
+
+.fondo-oscuro {
+  --color-verde: var(--vivo-verde);
+  --color-naranja: var(--vivo-naranja);
+  --color-ambar: var(--vivo-ambar);
 }
 
 html {

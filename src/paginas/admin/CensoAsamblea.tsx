@@ -271,7 +271,7 @@ export default function CensoAsamblea() {
             </Link>
           )}
         </div>
-        {!hayCenso && <p className="mt-3 text-tinta/60">Todavía no hay censo. Súbelo arriba.</p>}
+        {!hayCenso && <p className="mt-3 text-tinta/70">Todavía no hay censo. Súbelo arriba.</p>}
         {hayCenso && (
           <>
             <p className="mt-2 text-tinta/70">
@@ -286,7 +286,7 @@ export default function CensoAsamblea() {
             </p>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-tinta/15 text-tinta/60">
+                <thead className="border-b border-tinta/15 text-tinta/70">
                   <tr>
                     <th className="py-2 pr-3">Nº</th>
                     <th className="py-2 pr-3">Socio</th>
@@ -302,7 +302,7 @@ export default function CensoAsamblea() {
                       <td className="py-2 pr-3">
                         {p.socios?.nombre} {p.socios?.apellidos}
                       </td>
-                      <td className="py-2 pr-3">{p.derecho_voto ? 'Sí' : <span className="text-tinta/50">No</span>}</td>
+                      <td className="py-2 pr-3">{p.derecho_voto ? 'Sí' : <span className="text-tinta/70">No</span>}</td>
                       <td className="py-2 pr-3 font-mono font-semibold tracking-wider">{p.codigo_acceso ? codigoLegible(p.codigo_acceso) : '—'}</td>
                       <td className="py-2">
                         {p.socios && (
