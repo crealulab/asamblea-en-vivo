@@ -62,6 +62,19 @@ if (!login.error) {
   comprobar('Sin sesión no se puede reiniciar la demostración', Boolean(sinPermisoReinicio.error))
   const sinPermisoExportar = await anonimo.rpc('exportar_datos_socio', { p_socio: '00000000-0000-4000-8000-000000000001' })
   comprobar('Sin sesión no se pueden exportar datos de socios', Boolean(sinPermisoExportar.error))
+
+  // Logos: la secretaría sube y reemplaza (upsert) en su carpeta; nadie lista carpetas ajenas.
+  const ID_DEMO = '00000000-0000-4000-8000-000000000001'
+  const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64')
+  const rutaPrueba = `${ID_DEMO}/comprobacion.png`
+  const subida = await secretaria.storage.from('logos').upload(rutaPrueba, pixel, { contentType: 'image/png', upsert: true })
+  comprobar('La secretaría sube y reemplaza el logo de su asociación', !subida.error, subida.error?.message)
+  const borrado = await secretaria.storage.from('logos').remove([rutaPrueba])
+  comprobar('La secretaría borra archivos de su carpeta de logos', borrado.data?.length === 1, borrado.error?.message)
+  const ajena = await secretaria.storage.from('logos').upload('00000000-0000-4000-8000-0000000000ff/intruso.png', pixel, { contentType: 'image/png' })
+  comprobar('No puede subir logos en la carpeta de otra asociación', Boolean(ajena.error))
+  const listadoAnonimo = await anonimo.storage.from('logos').list(ID_DEMO)
+  comprobar('Sin sesión no se pueden listar los logos', (listadoAnonimo.data?.length ?? 0) === 0)
 }
 
 console.log(fallos === 0 ? '\nTodo correcto.' : `\n${fallos} comprobación(es) fallida(s).`)

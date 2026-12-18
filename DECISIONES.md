@@ -301,3 +301,7 @@ Migración `20261218120000_alta_asociaciones.sql`. Hasta ahora una secretaría s
 10. **Pendiente, a propósito**:
     - **CAPTCHA (Cloudflare Turnstile)** en el alta. Supabase lo admite en **Authentication › Attack Protection**: hace falta la clave del sitio en la app y la secreta en Supabase. Por ahora basta con los límites de Supabase, que permiten pocos correos por hora.
     - **SMTP propio** (Resend, Brevo…): el servidor de pruebas de Supabase envía muy pocos correos y solo a los miembros del equipo del proyecto. Antes de abrir el alta al público, hay que configurarlo en **Authentication › Emails**.
+
+### Arreglo: no se podía guardar el logo
+
+Al quitar la lectura pública del bucket `logos` (revisión de esta mañana, punto 4), Storage dejó de poder subir con `upsert` y de borrar, porque ambas cosas necesitan SELECT. No lo detectó ninguna prueba. Migración `20261218130000_logos_lectura_propia.sql`: cada secretaría puede leer **solo la carpeta de su asociación**. Las URL públicas siguen funcionando porque el bucket es público, y nadie puede listar carpetas ajenas. `comprobar-supabase` sube, reemplaza y borra ahora un logo de prueba, y comprueba que no se puede subir a otra carpeta ni listar sin sesión.
