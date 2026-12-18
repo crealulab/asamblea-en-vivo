@@ -34,3 +34,23 @@ html {
     @apply bg-white;
   }
 }
+
+/* Resultados animados en la proyección (hito 18). Sin animación si la persona lo pide al sistema. */
+@keyframes sello {
+  0% { opacity: 0; transform: scale(2.4) rotate(-14deg); }
+  60% { opacity: 1; transform: scale(0.92) rotate(-6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+}
+
+.sello-resultado {
+  animation: sello 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.barra-resultado {
+  transition: width 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sello-resultado { animation: none; transform: rotate(-6deg); }
+  .barra-resultado { transition: none; }
+}

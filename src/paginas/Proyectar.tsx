@@ -2,11 +2,15 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { QRCodeSVG } from 'qrcode.react'
 
+import DistintivoEnsayo from '../componentes/DistintivoEnsayo'
 import Logo from '../componentes/Logo'
 import PanelQuorum from '../componentes/PanelQuorum'
+import TurnosProyectados from '../componentes/TurnosProyectados'
 import VotacionProyectada from '../componentes/VotacionProyectada'
 import { COLUMNAS_ASOCIACION, filaAReglas, type FilaAsociacion } from '../lib/asociacion'
 import { useAsistentes, useDelegaciones } from '../lib/asistencia'
+import { hayEnsayo } from '../lib/ensayo'
+import { useTurnos } from '../lib/turnos'
 import { urlEntrada } from '../lib/entrada'
 import { quorumDeLaSala } from '../lib/quorumSala'
 import { useAsambleaEnSala } from '../lib/salaAsamblea'
@@ -24,6 +28,7 @@ export default function Proyectar() {
   const asistentes = useAsistentes(asambleaId)
   const delegaciones = useDelegaciones(asambleaId)
   const puntos = usePuntosVotacion(asambleaId)
+  const turnos = useTurnos(asambleaId)
   const [asociacion, setAsociacion] = useState<FilaAsociacion | null>(null)
 
   // Las reglas de quórum son las de la asociación de la secretaría que proyecta.
@@ -56,7 +61,10 @@ export default function Proyectar() {
       </a>
       <header className="flex items-center justify-between px-8 py-5">
         <Logo claro logoUrl={asociacion?.logo_url} nombre={asociacion?.nombre} />
-        <p className="text-lg text-crema/70">{asociacion.nombre}</p>
+        <div className="flex items-center gap-4">
+          {hayEnsayo(asistentes) && <DistintivoEnsayo grande />}
+          <p className="text-lg text-crema/70">{asociacion.nombre}</p>
+        </div>
       </header>
       <main id="contenido" tabIndex={-1} className="grid flex-1 items-center gap-10 px-8 pb-10 lg:grid-cols-2">
         <div>
@@ -69,7 +77,12 @@ export default function Proyectar() {
 
           {asamblea.estado === 'en_curso' && puntos && (
             <div className="mt-8 max-w-xl">
-              <VotacionProyectada puntos={puntos} posibles={quorum.computables} />
+              <VotacionProyectada puntos={puntos} posibles={quorum.computables} asambleaId={asambleaId} />
+            </div>
+          )}
+          {asamblea.estado === 'en_curso' && turnos && (
+            <div className="mt-6 max-w-xl">
+              <TurnosProyectados turnos={turnos} minutos={asociacion.minutos_intervencion} />
             </div>
           )}
           {abierta ? (

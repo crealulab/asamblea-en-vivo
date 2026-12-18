@@ -1,16 +1,23 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 
+import DistintivoEnsayo from '../../componentes/DistintivoEnsayo'
+import ModoEnsayo from '../../componentes/ModoEnsayo'
 import PanelQuorum from '../../componentes/PanelQuorum'
+import PanelTurnos from '../../componentes/PanelTurnos'
 import PanelVotaciones from '../../componentes/PanelVotaciones'
+import { CANAL_PROYECCION, type MensajeProyeccion } from '../../lib/animacion'
 import { NOMBRE_ESTADO } from '../../lib/asamblea'
 import { filaAReglas } from '../../lib/asociacion'
 import { resumirAsistencia, useAsistentes, useDelegaciones, type Asistente } from '../../lib/asistencia'
 import { useContextoAdmin } from '../../lib/contextoAdmin'
+import { hayEnsayo } from '../../lib/ensayo'
 import { fechaHora, horaSegundaEfectiva, quorumDeLaSala } from '../../lib/quorumSala'
 import { mensajeConstitucion, useAsambleaEnSala } from '../../lib/salaAsamblea'
 import { supabase } from '../../lib/supabase'
 import { horaDe, useAhora } from '../../lib/tiempo'
+import { useTurnos } from '../../lib/turnos'
+import { puntoAbierto, ultimoCerrado, usePuntosVotacion } from '../../lib/votacion'
 
 /**
  * Sala de la asamblea (para la secretaría): abrir el registro, proyectar el QR
@@ -22,6 +29,8 @@ export default function SalaAsamblea() {
   const { asamblea, recargar } = useAsambleaEnSala(asambleaId)
   const asistentes = useAsistentes(asambleaId)
   const delegaciones = useDelegaciones(asambleaId)
+  const puntos = usePuntosVotacion(asambleaId)
+  const turnos = useTurnos(asambleaId)
   const ahora = useAhora()
   const [aviso, setAviso] = useState<string | null>(null)
   const [liberando, setLiberando] = useState<string | null>(null)
@@ -40,6 +49,13 @@ export default function SalaAsamblea() {
   const horaActual = asamblea.convocatoria_actual === 'primera' ? horaPrimera : horaSegunda
   const esHora = ahora >= horaActual
   const puedeSegunda = asamblea.estado === 'convocada' && asamblea.convocatoria_actual === 'primera' && ahora >= horaSegunda
+
+  /** Pide a la pantalla proyectada (otra pestaña de este navegador) que repita la animación del último resultado. */
+  function repetirAnimacion() {
+    const canal = new BroadcastChannel(CANAL_PROYECCION)
+    canal.postMessage({ tipo: 'repetir-animacion', asambleaId } satisfies MensajeProyeccion)
+    canal.close()
+  }
 
   async function abrirRegistro() {
     setAviso(null)
@@ -111,6 +127,7 @@ export default function SalaAsamblea() {
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-extrabold">Sala y registro</h1>
         <span className="rounded-full bg-tinta/10 px-3 py-1 text-sm font-semibold">{NOMBRE_ESTADO[asamblea.estado]}</span>
+        {hayEnsayo(asistentes) && <DistintivoEnsayo />}
       </div>
 
       {aviso && (
@@ -233,7 +250,31 @@ export default function SalaAsamblea() {
           <div className="mt-2">
             <PanelVotaciones asambleaId={asambleaId} posibles={quorum.computables} />
           </div>
+          {puntos && ultimoCerrado(puntos) && !puntoAbierto(puntos) && (
+            <button type="button" onClick={repetirAnimacion} className="mt-3 rounded-xl border border-tinta/20 px-4 py-2 text-sm font-semibold hover:bg-crema">
+              Repetir animación del resultado en la pantalla
+            </button>
+          )}
         </section>
+      )}
+
+      {asamblea.estado === 'en_curso' && turnos && (
+        <section className="mt-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-tinta/10" aria-labelledby="titulo-turnos">
+          <h2 id="titulo-turnos" className="text-xl font-bold">
+            Turno de palabra
+          </h2>
+          <div className="mt-3">
+            <PanelTurnos turnos={turnos} minutos={asociacion.minutos_intervencion} />
+          </div>
+        </section>
+      )}
+
+      {asociacion.es_demo && abierta && (
+        <ModoEnsayo
+          asambleaId={asambleaId}
+          puntoAbiertoId={puntos ? (puntoAbierto(puntos)?.id ?? null) : null}
+          enCurso={asamblea.estado === 'en_curso'}
+        />
       )}
 
       {asamblea.estado === 'en_curso' && (
