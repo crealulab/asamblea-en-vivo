@@ -49,6 +49,8 @@ export interface DatosActa {
   quorumInicial: { censo_con_derecho: number; presentes: number; representados: number; computables: number; necesarios: number } | null
   /** Solo en votaciones nominales: quién votó qué. */
   votosNominales: { punto_id: string; participante_id: string; opcion: 'si' | 'no' | 'abstencion' | null }[]
+  /** Socios distintos que hablaron en el turno de palabra (hito 18). Sin nombres: si quiere, los escribe la secretaría. */
+  intervenciones?: number
 }
 
 /** «18:05» en hora de España, sea cual sea la zona del ordenador. */
@@ -175,6 +177,15 @@ export function generarActa(d: DatosActa): string {
     l.push(`**Acuerdo:** ${r.aprobado ? 'APROBADO' : 'RECHAZADO'}. ${r.explicacion}`, '')
   }
 
+  if (d.intervenciones && d.intervenciones > 0) {
+    l.push(`## Turno de palabra`, '')
+    l.push(
+      `${d.intervenciones === 1 ? 'Intervino' : 'Intervinieron'} ${cantidad(d.intervenciones, 'socio', 'socios')} en el turno de palabra. ` +
+        `${MARCA_PENDIENTE}, si se desea, quién intervino y un resumen.]`,
+      '',
+    )
+  }
+
   // Cierre y firmas
   l.push('## Cierre', '')
   l.push(
@@ -203,7 +214,7 @@ export function quedanPendientes(texto: string): number {
 
 /** Lee de Supabase todo lo necesario para el acta (con la sesión de la secretaría). */
 export async function leerDatosActa(asambleaId: string): Promise<DatosActa | null> {
-  const [asamblea, participantes, delegaciones, puntos, inicio] = await Promise.all([
+  const [asamblea, participantes, delegaciones, puntos, inicio, turnos] = await Promise.all([
     supabase
       .from('asambleas')
       .select('titulo, tipo, lugar, fecha, hora_primera, hora_segunda, convocada_en, presidente, secretario, convocatoria_actual, iniciada_en, finalizada_en, asociaciones(nombre, cif)')
@@ -229,6 +240,12 @@ export async function leerDatosActa(asambleaId: string): Promise<DatosActa | nul
       .order('id', { ascending: false })
       .limit(1)
       .maybeSingle<{ detalle: DatosActa['quorumInicial'] }>(),
+    supabase
+      .from('turnos_palabra')
+      .select('participante_id')
+      .eq('asamblea_id', asambleaId)
+      .in('estado', ['terminado', 'hablando'])
+      .returns<{ participante_id: string }[]>(),
   ])
   if (!asamblea.data || !asamblea.data.asociaciones) return null
   const { asociaciones, ...datosAsamblea } = asamblea.data
@@ -247,5 +264,6 @@ export async function leerDatosActa(asambleaId: string): Promise<DatosActa | nul
     puntos: puntos.data ?? [],
     quorumInicial: inicio.data?.detalle ?? null,
     votosNominales: votos.data ?? [],
+    intervenciones: new Set((turnos.data ?? []).map((t) => t.participante_id)).size,
   }
 }

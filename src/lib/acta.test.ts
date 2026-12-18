@@ -80,6 +80,13 @@ describe('generarActa', () => {
     expect(acta).toContain('Firma de la secretaría: ______________________ (Sergio Secretario)')
     expect(acta).toContain('Vº Bº de la presidencia')
   })
+
+  it('cuenta las intervenciones del turno de palabra sin nombres, solo si las hubo', () => {
+    expect(generarActa(datos)).not.toContain('Turno de palabra')
+    const conTurnos = generarActa({ ...datos, intervenciones: 3 })
+    expect(conTurnos).toContain('Intervinieron 3 socios en el turno de palabra.')
+    expect(generarActa({ ...datos, intervenciones: 1 })).toContain('Intervino 1 socio en')
+  })
 })
 
 describe('utilidades del acta', () => {

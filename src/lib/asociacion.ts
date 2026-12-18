@@ -17,11 +17,13 @@ export interface FilaAsociacion {
   max_delegaciones: number
   dias_antelacion: number
   minutos_entre_convocatorias: number
+  /** Minutos por intervención en el turno de palabra (hito 18). */
+  minutos_intervencion: number
 }
 
 /** Columnas que pedimos a Supabase (evita traer de más). */
 export const COLUMNAS_ASOCIACION =
-  'id, nombre, cif, tema, logo_url, es_demo, quorum_primera_num, quorum_primera_den, quorum_segunda_minimo, max_delegaciones, dias_antelacion, minutos_entre_convocatorias'
+  'id, nombre, cif, tema, logo_url, es_demo, quorum_primera_num, quorum_primera_den, quorum_segunda_minimo, max_delegaciones, dias_antelacion, minutos_entre_convocatorias, minutos_intervencion'
 
 /** De la fila de la base de datos al formato del motor de reglas. */
 export function filaAReglas(fila: FilaAsociacion): ReglasAsociacion {

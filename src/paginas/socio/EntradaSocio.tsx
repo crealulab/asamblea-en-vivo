@@ -2,12 +2,14 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 
 import Logo from '../../componentes/Logo'
+import TurnoSocio from '../../componentes/TurnoSocio'
 import VotacionSocio from '../../componentes/VotacionSocio'
 import { fechaLarga, horaCorta } from '../../lib/asamblea'
 import { mensajeRegistro, problemaCodigo, type InfoAsamblea, type RespuestaRegistro } from '../../lib/entrada'
 import { useSesion } from '../../lib/sesion'
 import { supabase } from '../../lib/supabase'
 import { aplicarMarca } from '../../lib/marca'
+import { nombreCanal } from '../../lib/canal'
 
 interface Registro {
   nombre: string
@@ -60,7 +62,7 @@ export default function EntradaSocio() {
       })
     refrescar()
     const canal = supabase
-      .channel(`mis-delegaciones-${token}`)
+      .channel(nombreCanal(`mis-delegaciones-${token}`))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'delegaciones' }, () => {
         void refrescar()
       })
@@ -175,6 +177,7 @@ export default function EntradaSocio() {
             )}
 
             {!otraCuenta && registro && <VotacionSocio token={token} />}
+            {!otraCuenta && registro && info.estado !== 'finalizada' && <TurnoSocio token={token} />}
 
             {!otraCuenta && !registro && info.estado !== 'convocada' && info.estado !== 'en_curso' && (
               <p className="mt-8 rounded-2xl bg-ambar/15 p-5" role="note">
