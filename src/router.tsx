@@ -16,6 +16,7 @@ import {
   Entrar,
   Historial,
   InicioAdmin,
+  Privacidad,
   Proyectar,
   SalaAsamblea,
   TarjetasCodigos,
@@ -61,5 +62,6 @@ export const router = createBrowserRouter([
     children: [{ path: ':asambleaId', element: carga(<Proyectar />) }],
   },
   { path: '/a/:token', element: carga(<EntradaSocio />) },
+  { path: '/privacidad', element: carga(<Privacidad />) },
   { path: '*', element: <NoEncontrada /> },
 ])

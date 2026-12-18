@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 
+import ReiniciarDemo from '../../componentes/ReiniciarDemo'
 import { filaAReglas, reglasAFila } from '../../lib/asociacion'
 import { useContextoAdmin } from '../../lib/contextoAdmin'
 import { supabase } from '../../lib/supabase'
@@ -291,7 +292,7 @@ export default function Configuracion() {
                   className="max-h-16 max-w-full rounded-md object-contain"
                 />
               ) : (
-                <span className="text-center text-sm font-semibold text-tinta/50">Sin logo personalizado</span>
+                <span className="text-center text-sm font-semibold text-crema">Sin logo personalizado: se verá la marca de Asamblea en vivo</span>
               )}
             </div>
           </div>
@@ -462,6 +463,8 @@ export default function Configuracion() {
           </button>
         </div>
       </form>
+
+      <ReiniciarDemo />
     </>
   )
 }

@@ -9,6 +9,7 @@ const fila: FilaAsociacion = {
   cif: 'G00000000',
   tema: 'crealu',
   logo_url: null,
+  es_demo: true,
   quorum_primera_num: 1,
   quorum_primera_den: 3,
   quorum_segunda_minimo: 1,

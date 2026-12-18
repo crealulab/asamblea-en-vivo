@@ -55,7 +55,10 @@ export default function Portada() {
       </main>
 
       <footer className="mx-auto max-w-5xl px-4 pb-8 text-sm text-tinta/60 sm:px-8">
-        Proyecto de hackathon. Todos los datos de la demo son ficticios.
+        Proyecto de hackathon. Todos los datos de la demo son ficticios. ·{' '}
+        <Link to="/privacidad" className="font-semibold underline hover:text-tinta">
+          Privacidad
+        </Link>
       </footer>
     </div>
   )

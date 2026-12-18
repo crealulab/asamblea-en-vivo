@@ -51,11 +51,14 @@ export default function Proyectar() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-tinta text-crema">
+      <a href="#contenido" className="skip-link">
+        Saltar al contenido
+      </a>
       <header className="flex items-center justify-between px-8 py-5">
         <Logo claro logoUrl={asociacion?.logo_url} nombre={asociacion?.nombre} />
         <p className="text-lg text-crema/70">{asociacion.nombre}</p>
       </header>
-      <main className="grid flex-1 items-center gap-10 px-8 pb-10 lg:grid-cols-2">
+      <main id="contenido" tabIndex={-1} className="grid flex-1 items-center gap-10 px-8 pb-10 lg:grid-cols-2">
         <div>
           <h1 className="text-4xl font-extrabold lg:text-5xl">{asamblea.titulo}</h1>
           <p className="mt-3 text-2xl text-crema/80">

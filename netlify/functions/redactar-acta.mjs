@@ -25,8 +25,8 @@ export default async (request) => {
     return json(400, { ok: false, error: 'La petición no es JSON válido.' })
   }
 
-  const asambleaId = typeof cuerpo.asambleaId === 'string' ? cuerpo.asambleaId : ''
-  const puntos = Array.isArray(cuerpo.puntos)
+  const asambleaId = typeof cuerpo?.asambleaId === 'string' ? cuerpo.asambleaId : ''
+  const puntos = Array.isArray(cuerpo?.puntos)
     ? cuerpo.puntos
         .filter((punto) => punto && typeof punto.titulo === 'string')
         .slice(0, 30)
@@ -54,6 +54,15 @@ export default async (request) => {
     .maybeSingle()
   if (errorAsamblea || !asamblea) return json(403, { ok: false, error: 'No tienes permiso para esta asamblea.' })
 
+  // Límite de gasto: como mucho 10 usos por hora y asamblea (lo cuenta la base de datos).
+  const { data: uso, error: errorUso } = await supabase.rpc('registrar_uso_ia', { p_asamblea: asambleaId })
+  if (errorUso) return json(500, { ok: false, error: 'No se ha podido comprobar el límite de uso de la IA.' })
+  if (!uso?.ok) {
+    return uso?.error === 'limite_ia'
+      ? json(429, { ok: false, error: 'Has usado la IA 10 veces en la última hora para esta asamblea. Espera un poco.' })
+      : json(403, { ok: false, error: 'No tienes permiso para esta asamblea.' })
+  }
+
   const prompt = [
     'Eres una asistente administrativa que redacta deliberaciones de actas en español formal.',
     'No inventes hechos ni cifras.',
@@ -63,25 +72,34 @@ export default async (request) => {
     'Da una deliberación breve de una a tres frases por punto.',
   ].join('\n')
 
-  const respuesta = await fetch(apiUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({
-      model: process.env.IA_MODELO || 'gpt-4o-mini',
-      temperature: 0.2,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: prompt },
-        { role: 'user', content: JSON.stringify(puntos) },
-      ],
-    }),
-  })
+  let respuesta
+  try {
+    respuesta = await fetch(apiUrl, {
+      method: 'POST',
+      signal: AbortSignal.timeout(20_000),
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model: process.env.IA_MODELO || 'gpt-4o-mini',
+        temperature: 0.2,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: prompt },
+          { role: 'user', content: JSON.stringify(puntos) },
+        ],
+      }),
+    })
+  } catch (error) {
+    if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
+      return json(504, { ok: false, error: 'El proveedor de IA ha tardado demasiado. Inténtalo otra vez.' })
+    }
+    return json(502, { ok: false, error: 'No se ha podido conectar con el proveedor de IA.' })
+  }
 
   if (!respuesta.ok) return json(502, { ok: false, error: 'El proveedor de IA no ha respondido correctamente.' })
 
-  const resultado = await respuesta.json()
-  const contenido = resultado.choices?.[0]?.message?.content
   try {
+    const resultado = await respuesta.json()
+    const contenido = resultado.choices?.[0]?.message?.content
     const parsed = typeof contenido === 'string' ? JSON.parse(contenido) : contenido
     const textos = Array.isArray(parsed?.textos)
       ? parsed.textos.filter((texto) => typeof texto === 'string').slice(0, puntos.length)

@@ -84,9 +84,11 @@ Para activar la redacción opcional con IA, consulta el [hito 14](docs/manual/17
 6. En otra consulta, pega `supabase/migrations/20261217020000_delegaciones.sql` y pulsa **Run** (delegaciones de voto con límite, hito 10). Si avisa de una «destructive operation» es por el cambio de una política de seguridad: confirma con **Run query**.
 7. En otra consulta, pega `supabase/migrations/20261217030000_votacion.sql` y pulsa **Run** (votación en vivo, hito 11). También avisa de una «destructive operation» (cambia la política de lectura de votos): confirma con **Run query**.
 8. En otra consulta, pega `supabase/migrations/20261217040000_acta.sql` y pulsa **Run** (finalizar la asamblea y acta, hito 12).
-9. En **Authentication › Sign In / Providers**, activa **Allow anonymous sign-ins** y guarda.
-10. En **Authentication › Rate Limits**, sube **Rate limit for anonymous users** de 30 a **200** por hora y guarda (en la sala todos los móviles comparten la IP del wifi).
-11. Con el `.env` completo:
+9. En otra consulta, pega `supabase/migrations/20261217120000_marca_asociacion.sql` y pulsa **Run** (tema y logo de cada asociación, hito 16). Avisa de una «destructive operation» porque vuelve a crear `info_asamblea_por_token`: confirma con **Run query**.
+10. En otra consulta, pega `supabase/migrations/20261218090000_privacidad_y_pulido.sql` y pulsa **Run** (límite de la IA, exportar y anonimizar socios, reiniciar la demo). También avisa de una «destructive operation» (quita una política de los logos): confirma con **Run query**.
+11. En **Authentication › Sign In / Providers**, activa **Allow anonymous sign-ins** y guarda.
+12. En **Authentication › Rate Limits**, sube **Rate limit for anonymous users** de 30 a **200** por hora y guarda (en la sala todos los móviles comparten la IP del wifi).
+13. Con el `.env` completo:
 
 ```bash
 npm run crear-cuenta-demo    # crea la cuenta de prueba de la secretaría
@@ -165,7 +167,7 @@ CSV de ejemplo con datos ficticios en `public/ejemplos/`: `censo-ejemplo.csv` (2
 
 ## Probar el hito 8
 
-Hace falta la migración `20261217000000_entrada_socio.sql` y los dos ajustes de Supabase (pasos 4, 9 y 10 de «Preparar la base de datos»). Arranca con `npm run dev -- --host`: **http://localhost:5173** hace de ordenador de la secretaría y **http://127.0.0.1:5173** de móvil del socio (es otro origen, así que no comparte la sesión).
+Hace falta la migración `20261217000000_entrada_socio.sql` y los dos ajustes de Supabase (pasos 4, 11 y 12 de «Preparar la base de datos»). Arranca con `npm run dev -- --host`: **http://localhost:5173** hace de ordenador de la secretaría y **http://127.0.0.1:5173** de móvil del socio (es otro origen, así que no comparte la sesión).
 
 1. En la asamblea de prueba, **Sala, QR y asistencia →** › **Abrir el registro de asistencia**: pasa a Convocada.
 2. **Abrir la pantalla para proyectar ↗**: QR grande, «0 de 22 registrados» y la dirección `/a/TOKEN`.
@@ -231,6 +233,36 @@ No hace falta ninguna migración. Necesitas alguna asamblea finalizada (hito 12)
 3. El filtro **Año** y la búsqueda por título no distinguen tildes ni mayúsculas: «extraordinaria» y «EXTRAORDINÁRIA» encuentran lo mismo.
 4. **Ver acta →** abre el acta. Si se completa una rectificación y se marca como definitiva, la etiqueta pasa a «Acta rectificada». Las asambleas sin acta o con el acta en borrador salen en el aviso «Hay N asambleas con el acta sin terminar».
 
+## Probar el hito 14
+
+No hace falta ninguna migración propia, pero sí la del paso 10 (límite de uso). Para ver el bloque de IA, pon `VITE_IA_ACTIVA=1` en `.env` y reinicia `npm run dev`. La función de Netlify solo responde con `npx --yes netlify-cli@latest dev` o en la web publicada; las variables privadas se explican en el [capítulo 17 del manual](docs/manual/17-hito-14.md).
+
+1. Sin `VITE_IA_ACTIVA=1`, el acta no muestra nada de IA.
+2. Con ella, el borrador muestra **Redactar deliberaciones con IA (opcional)** con un campo de notas **por cada punto cuya deliberación sigue pendiente**. Si escribes a mano la deliberación de un punto, su campo desaparece.
+3. Sin las variables privadas en Netlify, al pulsar **Completar deliberaciones con IA** sale «El servicio de IA no está configurado.».
+4. Con el proveedor configurado, cada texto va a la línea «*Deliberaciones:*» de su punto. Las marcas de **Presidencia** y **Secretaría** no se tocan.
+5. La undécima petición en una hora para la misma asamblea responde «Has usado la IA 10 veces en la última hora…».
+
+## Probar el hito 15 y el pulido final
+
+Hace falta la migración del paso 10.
+
+1. **Votación nominal**: en el editor de la asamblea, cada punto que se vota tiene la casilla **Votación nominal** (desmarcada = secreta, por defecto).
+2. **Plurales**: con un solo socio, el acta dice «1 socio presente y 1 representado», «1 voto en contra», «1 abstención» y «2 en total»; el historial, «1 presente».
+3. **Accesibilidad**: con el tabulador, la primera parada de la portada, la secretaría, la entrada del socio, la proyección y la privacidad es «Saltar al contenido».
+4. **Privacidad**: el pie de la portada y de la secretaría enlaza a `/privacidad`. La entrada del socio muestra un aviso breve con el nombre de la asociación y «Más información».
+5. **Derechos de los socios**: en **Censo y códigos**, cada socio tiene **Exportar sus datos** (descarga `datos-socio-NNN-fecha.json` con su ficha, asistencias, delegaciones y votos nominales) y **Anonimizar** (dos clics). Tras anonimizar sale como «Socio anonimizado NNN», sin email y dado de baja; las actas definitivas no cambian. Con la asamblea en curso responde que hay que esperar a que termine.
+6. **Reiniciar demostración**: solo en la asociación de ejemplo, al final de **Configuración** (dos clics). Borra sus asambleas y deja el censo de 20 socios y la asamblea de 2027 como en `seed.sql`. En una asociación real el botón no aparece y la función responde `sin_permiso`.
+7. **Guion**: [docs/guion-demo.md](docs/guion-demo.md), 5 minutos con portátil y móvil.
+
+## Probar el hito 16
+
+Hace falta la migración del paso 9.
+
+1. **Configuración › Identidad**: elige un tema (CreaLu, Bosque, Océano, Uva o Coral). La app cambia de color al momento.
+2. Sube un logo PNG, JPG o WebP de menos de 2 MB. Un SVG o un archivo de más de 2 MB da un error. Sin logo, la vista previa dice «Sin logo personalizado…».
+3. **Guardar identidad**: el logo y el tema salen en la cabecera de la secretaría, en la entrada del socio y en la proyección.
+
 ## Base de datos
 
 | Tabla | Qué guarda |
@@ -245,11 +277,17 @@ No hace falta ninguna migración. Necesitas alguna asamblea finalizada (hito 12)
 | `votos` | Votos emitidos. En votación secreta, al cerrar se borra la opción y solo queda constancia de que votó. |
 | `actas` | Libro de actas. Un acta definitiva no se puede modificar: se rectifica con otra. |
 | `registro_eventos` | Lo que ocurre durante la sesión, para justificar el acta. |
+| `usos_ia` | Cuántas veces se ha usado la IA por asamblea, para el límite de 10 por hora. Sin acceso directo desde la app. |
 
 Todas las tablas tienen seguridad por filas (RLS): sin sesión no se ve nada, la secretaría solo ve su asociación y cada socio solo su fila.
 
 ## Privacidad
 
 - Solo datos ficticios en el repositorio y en la demo.
+- **Página de privacidad** (`/privacidad`): es una **plantilla**. Antes de usar la app con socios reales, la asociación debe completar las partes «[Completa aquí…]» (nombre, CIF, dirección, email de contacto y plazo de conservación de las actas).
+- **Categorías especiales de datos** (art. 9 RGPD): no metas en el censo ni en las notas del acta datos de salud, ideología, religión, afiliación sindical, origen étnico, vida sexual ni nada parecido. Si la asociación es religiosa, política o sindical, el simple hecho de pertenecer a ella ya es una categoría especial (art. 9.2.d RGPD): extrema el cuidado con el censo y con quién accede a la secretaría.
+- **IA opcional y apagada por defecto**: si se activa (`VITE_IA_ACTIVA=1` y las variables privadas en Netlify), las notas de las deliberaciones y los títulos de los puntos se envían al proveedor (por defecto OpenAI, en EE. UU.): es una transferencia internacional que debe constar en la información de privacidad. Nunca se envían nombres de socios.
+- **Derechos**: la secretaría puede exportar los datos de un socio (acceso y portabilidad) o anonimizarlo (supresión) desde **Censo y códigos**. Las actas definitivas se conservan (art. 17.3.b RGPD).
 - Las claves van en `.env` (ignorado por Git) y en las variables de entorno de Netlify.
+- Si vuelves a ejecutar `supabase/seed.sql`, la asociación de ejemplo pierde la marca de demostración. Para dejarla como al principio, usa mejor **Configuración › Reiniciar demostración**.
 - La tipografía Inter se sirve desde la propia app, sin pedirla a Google Fonts, para no enviar la IP de los socios a terceros.

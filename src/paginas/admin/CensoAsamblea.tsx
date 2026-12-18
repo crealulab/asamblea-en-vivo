@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import { NOMBRE_ESTADO, sePuedeEditar, type EstadoAsamblea } from '../../lib/asamblea'
 import { codigoLegible, generarCodigos, leerCenso, type ResultadoCenso, type SocioCsv } from '../../lib/censo'
 import { useContextoAdmin } from '../../lib/contextoAdmin'
+import { anonimizarSocio, estaAnonimizado, exportarDatosSocio, mensajeDerechos } from '../../lib/derechos'
 import { supabase } from '../../lib/supabase'
 
 /** Participante con los datos de su socio (Supabase une las dos tablas por socio_id). */
@@ -12,7 +13,7 @@ interface Participante {
   derecho_voto: boolean
   codigo_acceso: string | null
   presente: boolean
-  socios: { numero_socio: string; nombre: string; apellidos: string } | null
+  socios: { id: string; numero_socio: string; nombre: string; apellidos: string } | null
 }
 
 const claseBoton = 'rounded-xl px-5 py-3 font-semibold disabled:opacity-50'
@@ -30,13 +31,15 @@ export default function CensoAsamblea() {
   const [origenPendiente, setOrigenPendiente] = useState<'csv' | 'censo_guardado' | null>(null)
   const [trabajando, setTrabajando] = useState(false)
   const [mensaje, setMensaje] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null)
+  const [confirmarAnonimizar, setConfirmarAnonimizar] = useState<string | null>(null)
+  const [trabajandoSocio, setTrabajandoSocio] = useState<string | null>(null)
 
   const cargar = useCallback(async () => {
     const [a, p, s] = await Promise.all([
       supabase.from('asambleas').select('titulo, estado').eq('id', asambleaId).maybeSingle(),
       supabase
         .from('participantes')
-        .select('id, derecho_voto, codigo_acceso, presente, socios(numero_socio, nombre, apellidos)')
+        .select('id, derecho_voto, codigo_acceso, presente, socios(id, numero_socio, nombre, apellidos)')
         .eq('asamblea_id', asambleaId)
         .returns<Participante[]>(),
       supabase
@@ -47,6 +50,36 @@ export default function CensoAsamblea() {
     ])
     return { asamblea: a.data, participantes: p.data ?? [], socios: s.count }
   }, [asambleaId, asociacion.id])
+
+  async function exportar(socio: NonNullable<Participante['socios']>) {
+    setMensaje(null)
+    setTrabajandoSocio(socio.id)
+    const r = await exportarDatosSocio(socio.id, socio.numero_socio)
+    setTrabajandoSocio(null)
+    setMensaje(
+      r.ok
+        ? { tipo: 'ok', texto: `Descargados los datos del socio nº ${socio.numero_socio}. Entrégaselos por un canal seguro.` }
+        : { tipo: 'error', texto: mensajeDerechos(r.error) },
+    )
+  }
+
+  async function anonimizar(socio: NonNullable<Participante['socios']>) {
+    if (confirmarAnonimizar !== socio.id) {
+      setConfirmarAnonimizar(socio.id)
+      return
+    }
+    setConfirmarAnonimizar(null)
+    setMensaje(null)
+    setTrabajandoSocio(socio.id)
+    const r = await anonimizarSocio(socio.id)
+    setTrabajandoSocio(null)
+    if (!r.ok) {
+      setMensaje({ tipo: 'error', texto: mensajeDerechos(r.error) })
+      return
+    }
+    setMensaje({ tipo: 'ok', texto: `Socio nº ${socio.numero_socio} anonimizado. Las actas definitivas no cambian.` })
+    aplicar(await cargar())
+  }
 
   function aplicar(datos: Awaited<ReturnType<typeof cargar>>) {
     setAsamblea(datos.asamblea)
@@ -158,7 +191,11 @@ export default function CensoAsamblea() {
         <strong>Protección de datos.</strong> Solo se guardan el número de socio, el nombre, los apellidos, el email (opcional)
         y si tiene derecho a voto: nada de DNI, teléfono ni dirección. La asociación los trata para llevar su relación de
         socios y celebrar sus asambleas (art. 14 de la Ley Orgánica 1/2002). Los códigos personales solo los ve la
-        secretaría y se borran al terminar la asamblea.
+        secretaría y se borran al terminar la asamblea. No añadas columnas con datos de salud, ideología, religión,
+        afiliación sindical u otras categorías especiales.{' '}
+        <Link to="/privacidad" className="font-semibold text-verde underline">
+          Más información
+        </Link>
       </p>
 
       {mensaje && (
@@ -241,6 +278,12 @@ export default function CensoAsamblea() {
               {participantes.length} socios · <strong>{conVoto} con derecho a voto</strong> · {participantes.length - conVoto} sin
               derecho a voto (pueden asistir, pero no cuentan para el quórum ni votan)
             </p>
+            <p className="mt-3 max-w-3xl text-sm text-tinta/70">
+              <strong>Derechos de los socios.</strong> «Exportar sus datos» descarga un archivo con su ficha, asistencias,
+              delegaciones y votos nominales (acceso y portabilidad). «Anonimizar» borra su nombre, apellidos y email y le da de baja:
+              no se puede deshacer. Los recuentos y las actas definitivas no cambian, porque la asociación debe conservarlos
+              (art. 17.3.b RGPD).
+            </p>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-tinta/15 text-tinta/60">
@@ -248,7 +291,8 @@ export default function CensoAsamblea() {
                     <th className="py-2 pr-3">Nº</th>
                     <th className="py-2 pr-3">Socio</th>
                     <th className="py-2 pr-3">Voto</th>
-                    <th className="py-2">Código</th>
+                    <th className="py-2 pr-3">Código</th>
+                    <th className="py-2">Derechos RGPD</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-tinta/10">
@@ -259,7 +303,37 @@ export default function CensoAsamblea() {
                         {p.socios?.nombre} {p.socios?.apellidos}
                       </td>
                       <td className="py-2 pr-3">{p.derecho_voto ? 'Sí' : <span className="text-tinta/50">No</span>}</td>
-                      <td className="py-2 font-mono font-semibold tracking-wider">{p.codigo_acceso ? codigoLegible(p.codigo_acceso) : '—'}</td>
+                      <td className="py-2 pr-3 font-mono font-semibold tracking-wider">{p.codigo_acceso ? codigoLegible(p.codigo_acceso) : '—'}</td>
+                      <td className="py-2">
+                        {p.socios && (
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              disabled={trabajandoSocio !== null}
+                              onClick={() => p.socios && void exportar(p.socios)}
+                              aria-label={`Exportar los datos del socio nº ${p.socios.numero_socio}`}
+                              className="rounded-lg border border-tinta/20 px-2 py-1 text-xs font-semibold hover:bg-crema disabled:opacity-50"
+                            >
+                              Exportar sus datos
+                            </button>
+                            {!estaAnonimizado(p.socios.nombre) && (
+                              <button
+                                type="button"
+                                disabled={trabajandoSocio !== null}
+                                onClick={() => p.socios && void anonimizar(p.socios)}
+                                aria-label={`Anonimizar al socio nº ${p.socios.numero_socio}`}
+                                className={`rounded-lg px-2 py-1 text-xs font-semibold disabled:opacity-50 ${
+                                  confirmarAnonimizar === p.socios.id
+                                    ? 'bg-naranja text-white'
+                                    : 'border border-naranja/40 text-naranja hover:bg-naranja/5'
+                                }`}
+                              >
+                                {confirmarAnonimizar === p.socios.id ? 'No se puede deshacer. ¿Seguro?' : 'Anonimizar'}
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

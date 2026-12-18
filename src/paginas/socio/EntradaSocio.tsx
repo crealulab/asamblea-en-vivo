@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 
 import Logo from '../../componentes/Logo'
 import VotacionSocio from '../../componentes/VotacionSocio'
@@ -109,10 +109,13 @@ export default function EntradaSocio() {
 
   return (
     <div className="min-h-dvh">
+      <a href="#contenido" className="skip-link">
+        Saltar al contenido
+      </a>
       <header className="bg-tinta px-4 py-4">
         <Logo claro logoUrl={info?.logo_url} nombre={info?.asociacion} />
       </header>
-      <main className="mx-auto max-w-md px-4 py-8">
+      <main id="contenido" tabIndex={-1} className="mx-auto max-w-md px-4 py-8">
         {(cargando || info === undefined) && (
           <p role="status" className="text-tinta/70">
             Cargando…
@@ -181,6 +184,13 @@ export default function EntradaSocio() {
 
             {!otraCuenta && !registro && (info.estado === 'convocada' || info.estado === 'en_curso') && (
               <form onSubmit={enviar} className="mt-8" noValidate>
+                <p className="mb-6 rounded-xl bg-white p-4 text-sm text-tinta/80 ring-1 ring-tinta/10">
+                  <strong>Protección de datos.</strong> {info.asociacion} trata tu nombre, tu asistencia, tus delegaciones y
+                  tu voto para celebrar esta asamblea y redactar el acta.{' '}
+                  <Link to="/privacidad" className="font-semibold text-verde underline">
+                    Más información
+                  </Link>
+                </p>
                 <label htmlFor="codigo" className="block text-lg font-bold">
                   Escribe el código de tu tarjeta
                 </label>

@@ -54,6 +54,14 @@ if (!login.error) {
     asociacion_id: '00000000-0000-4000-8000-000000000001', numero_socio: '999', nombre: 'Intruso', apellidos: 'Prueba',
   })
   comprobar('Sin sesión no se puede añadir un socio', Boolean(intrusion.error))
+
+  const demo = await secretaria.from('asociaciones').select('es_demo').maybeSingle()
+  comprobar('La asociación de ejemplo está marcada como demostración', demo.data?.es_demo === true)
+
+  const sinPermisoReinicio = await anonimo.rpc('reiniciar_demo')
+  comprobar('Sin sesión no se puede reiniciar la demostración', Boolean(sinPermisoReinicio.error))
+  const sinPermisoExportar = await anonimo.rpc('exportar_datos_socio', { p_socio: '00000000-0000-4000-8000-000000000001' })
+  comprobar('Sin sesión no se pueden exportar datos de socios', Boolean(sinPermisoExportar.error))
 }
 
 console.log(fallos === 0 ? '\nTodo correcto.' : `\n${fallos} comprobación(es) fallida(s).`)

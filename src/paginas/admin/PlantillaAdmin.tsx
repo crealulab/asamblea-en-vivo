@@ -92,6 +92,11 @@ export default function PlantillaAdmin() {
         {!error && !contexto && <p role="status" className="text-tinta/70">Cargando la asociación…</p>}
         {contexto && <Outlet context={contexto} />}
       </main>
+      <footer className="mx-auto max-w-5xl px-4 pb-8 text-sm text-tinta/60 sm:px-8 print:hidden">
+        <Link to="/privacidad" className="font-semibold underline hover:text-tinta">
+          Privacidad y protección de datos
+        </Link>
+      </footer>
     </div>
   )
 }

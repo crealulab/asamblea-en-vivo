@@ -10,6 +10,7 @@ export interface FilaAsociacion {
   cif: string | null
   tema: string
   logo_url: string | null
+  es_demo: boolean
   quorum_primera_num: number
   quorum_primera_den: number
   quorum_segunda_minimo: number
@@ -20,7 +21,7 @@ export interface FilaAsociacion {
 
 /** Columnas que pedimos a Supabase (evita traer de más). */
 export const COLUMNAS_ASOCIACION =
-  'id, nombre, cif, tema, logo_url, quorum_primera_num, quorum_primera_den, quorum_segunda_minimo, max_delegaciones, dias_antelacion, minutos_entre_convocatorias'
+  'id, nombre, cif, tema, logo_url, es_demo, quorum_primera_num, quorum_primera_den, quorum_segunda_minimo, max_delegaciones, dias_antelacion, minutos_entre_convocatorias'
 
 /** De la fila de la base de datos al formato del motor de reglas. */
 export function filaAReglas(fila: FilaAsociacion): ReglasAsociacion {

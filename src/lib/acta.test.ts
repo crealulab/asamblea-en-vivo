@@ -60,6 +60,8 @@ describe('generarActa', () => {
   })
   it('usa la foto del quórum al constituirse', () => {
     expect(acta).toContain('había 1 socio presente y 1 representado')
+    expect(acta).toContain('2 en total sobre un censo de 4')
+    expect(acta).not.toContain('en totals')
   })
   it('en votación secreta solo da totales, y en nominal los nombres', () => {
     expect(acta).toContain('**Votación** (secreta, mayoría simple): 2 votos a favor, 1 voto en contra y 0 abstenciones')

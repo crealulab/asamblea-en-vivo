@@ -111,7 +111,7 @@ export function generarActa(d: DatosActa): string {
     l.push(
       `Al constituirse la asamblea había ${cantidad(q.presentes, 'socio presente', 'socios presentes')} y ` +
         `${cantidad(q.representados, 'representado', 'representados')} con derecho a voto, ` +
-        `${cantidad(q.computables, 'en total')} sobre un censo de ${q.censo_con_derecho}. Hacían falta ${q.necesarios}, por lo que **hubo quórum** ` +
+        `${q.computables} en total sobre un censo de ${q.censo_con_derecho}. Hacían falta ${q.necesarios}, por lo que **hubo quórum** ` +
         `en ${a.convocatoria_actual} convocatoria.`,
       '',
     )
