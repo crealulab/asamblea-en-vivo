@@ -381,3 +381,10 @@ Migración `20261222090000_delegacion_movil.sql`. Pedido tras ver el primer víd
 3. **Problema: WebCodecs exige un contexto seguro**: el montaje se sirve en `localhost:59999` (interceptado por Playwright), no en un dominio inventado.
 4. **Segunda versión, más clara**, tras ver la primera: escena del código (tarjeta y email), delegación desde el móvil paso a paso, el acta explicada («se escribe con lo registrado; no graba la sesión») y el QR siempre entero, arreglado en la propia app (ver hito 19).
 5. **Entrega**: README final con arquitectura (Mermaid), migraciones en orden y variables de entorno; pruebas por hito en `docs/PRUEBAS.md`; memoria para el jurado en `docs/DOCUMENTACION_FINAL.md` y PDF; escaneo de secretos en todo el historial de git; etiqueta `v1.0.0`.
+6. **Primera prueba real del correo (v1.0.1 y v1.0.2)**: tres fallos de configuración, ninguno de código.
+   - Brevo bloquea por defecto las IP desconocidas, y Netlify envía desde IP que cambian: se desactivó el bloqueo para claves API.
+   - `REMITENTE_EMAIL` tenía una errata. Brevo acepta el encargo y lo rechaza un segundo después, así que la app decía «enviado»: se ve en Brevo › Transaccional › Registros.
+   - La clave API se pegó por error en un chat: se borró y se generó otra al momento.
+   - Decisión: la función ya no se traga el error. `explicarErrorBrevo` traduce el estado y el mensaje de Brevo a una causa concreta (IP, clave, remitente, cuenta), y la función lo anota en el registro de Netlify, nunca la clave.
+7. **Recuperar la contraseña**: esos correos los envía Supabase Auth, no la app. El correo de serie de Supabase es de pruebas (unos 2 por hora), así que en producción se conecta Supabase al SMTP de Brevo, con una clave **SMTP** distinta de la clave API. Documentado en el README y en el capítulo 23 del manual.
+8. **Vídeo regrabado** (2:37) con el paso «Marcar como convocada» antes de enviar la convocatoria, y **música de fondo original generada por código** (`scripts/musica-fondo.mjs`, 92 BPM, mezclada a -20 LUFS) para no depender de pistas con licencias dudosas. Se entrega también sin música. Etiqueta `v1.0.2`.

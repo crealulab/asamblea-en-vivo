@@ -31,7 +31,7 @@ const ASAMBLEA = '00000000-0000-4000-8000-000000000101'
 /** Escenas: qué pantallas salen y el subtítulo. Las horas de inicio y fin se apuntan al grabar. */
 const ESCENAS = [
   { id: 'portada', capas: ['sala'], texto: 'Asambleas de asociaciones: contar asistentes, delegaciones y votos a mano lleva horas.' },
-  { id: 'codigo', capas: ['sala'], texto: 'Cada socio tiene un código personal para esta asamblea: en una tarjeta impresa o por email con la convocatoria.' },
+  { id: 'codigo', capas: ['sala'], texto: 'Cada socio tiene un código personal: en una tarjeta impresa o por email. La secretaría marca la asamblea como convocada y envía la convocatoria.' },
   { id: 'delegar', capas: ['ana'], texto: 'Ana no puede ir: desde su móvil escribe su código, elige a Fermín y le autoriza a votar por ella.' },
   { id: 'entrada', capas: ['proy', 'movil'], texto: 'Fermín llega, escanea el QR de la pantalla y escribe su código: ya sabe que representa a Ana.' },
   { id: 'ensayo', capas: ['proy'], texto: 'Modo ensayo: llegan socios simulados con las reglas reales y el quórum sube en directo.' },
@@ -170,7 +170,8 @@ async function grabar({ reiniciar, reiniciarAlFinal }) {
     const p = await supabase.from('participantes').insert(socios.data.map((s, i) => ({ asamblea_id: asamblea, socio_id: s.id, derecho_voto: s.derecho_voto, codigo_acceso: codigos[i] }))).select('codigo_acceso, socio_id')
     if (p.error) return { error: p.error.message }
     const codigoDe = (numero) => p.data.find((x) => x.socio_id === socios.data.find((s) => s.numero_socio === numero).id).codigo_acceso
-    await supabase.from('asambleas').update({ estado: 'convocada' }).eq('id', asamblea)
+    // Se queda en borrador: en el vídeo la secretaría la marca como convocada desde «Censo y códigos».
+    await supabase.from('asambleas').update({ estado: 'borrador', registro_abierto_en: null }).eq('id', asamblea)
     const t = await supabase.from('asambleas').select('token_qr').eq('id', asamblea).single()
     return { token: t.data.token_qr, codigoAna: codigoDe('001'), codigoFermin: codigoDe('006') }
   }, { asamblea: ASAMBLEA, asociacion: ASOCIACION })
@@ -182,12 +183,16 @@ async function grabar({ reiniciar, reiniciarAlFinal }) {
   await ana.goto(`${MOVIL}/a/${prep.token}`)
   const movil = await movilCtx.newPage()
   await movil.goto(`${MOVIL}/a/${prep.token}`)
-  for (const m of [ana, movil]) {
-    try {
-      await m.getByRole('textbox').first().waitFor({ timeout: 60000 })
-    } catch {
+  // En borrador los móviles aún no ven el formulario: se recargan cuando la asamblea queda convocada.
+  async function prepararMoviles() {
+    for (const m of [ana, movil]) {
       await m.reload()
-      await m.getByRole('textbox').first().waitFor({ timeout: 60000 })
+      try {
+        await m.getByRole('textbox').first().waitFor({ timeout: 60000 })
+      } catch {
+        await m.reload()
+        await m.getByRole('textbox').first().waitFor({ timeout: 60000 })
+      }
     }
   }
   await esperar(1500)
@@ -217,6 +222,14 @@ async function grabar({ reiniciar, reiniciarAlFinal }) {
     await esperar(5000)
     await sala.goto(`${APP}/admin/asambleas/${ASAMBLEA}/censo`)
     await esperar(1500)
+    const marcar = sala.getByRole('button', { name: 'Marcar como convocada' })
+    await marcar.scrollIntoViewIfNeeded()
+    await esperar(2500)
+    await marcar.click()
+    await esperar(900)
+    await clic(sala, 'Pulsa otra vez para marcarla')
+    await marcar.waitFor({ state: 'detached' })
+    await esperar(1200)
     const enviar = sala.getByRole('button', { name: /Enviar la convocatoria a/ })
     await enviar.scrollIntoViewIfNeeded()
     await esperar(1000)
@@ -232,6 +245,7 @@ async function grabar({ reiniciar, reiniciarAlFinal }) {
     }
     await esperar(3500)
   })
+  await prepararMoviles() // fuera de escena: no sale en el vídeo
 
   await escena('delegar', async () => {
     await esperar(1500)

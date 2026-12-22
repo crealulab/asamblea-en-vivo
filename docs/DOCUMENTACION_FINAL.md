@@ -37,7 +37,7 @@ La secretaría gestiona el **censo permanente** en **Socios**. Puede importar un
 
 ![Página Socios](manual/img/hito19-4-socios.png)
 
-Al convocar, la app genera un **código personal** para cada socio. Se entrega en tarjetas imprimibles o por **email**: el botón «Enviar la convocatoria» manda a cada socio la fecha, el lugar, el orden del día, su código y el enlace.
+Al cargar el censo de la asamblea, la app genera un **código personal** para cada socio. La secretaría pulsa **«Marcar como convocada»** y ya puede repartir los códigos en tarjetas imprimibles o por **email**: el botón «Enviar la convocatoria» manda a cada socio la fecha, el lugar, el orden del día, su código y el enlace. Convocar **no abre el registro de asistencia**: eso se hace en la sala el día de la asamblea, para que nadie se marque presente desde casa.
 
 El socio que no puede ir abre el enlace, pulsa **«No puedo ir: delegar mi voto»**, escribe su código, busca a su representante y lo autoriza. Queda registrado con fecha y hora.
 
@@ -150,20 +150,22 @@ Selección del registro completo de [DECISIONES.md](../DECISIONES.md):
 - **Problema de Realtime**: dos componentes suscritos al mismo canal hacían fallar Supabase. Se resolvió dando un nombre único a cada canal.
 - **Problema de contraste**: el naranja CreaLu daba 3,1:1 sobre crema. Cada tema tiene ahora colores oscuros para fondo claro y los de marca para fondo oscuro, y se llegó a Accesibilidad 100.
 - **Problema del QR cortado** en la pantalla grande cuando había votación y turnos: el QR se queda fijo arriba y se adapta al alto de la pantalla.
+- **Convocar no es abrir el registro.** Al principio «convocada» también significaba «registro abierto». Lucía lo detectó al probar el correo real: para enviar la convocatoria había que abrir el registro. Ahora son dos pasos, y la base de datos rechaza registrarse antes de tiempo (`registro_no_abierto`).
+- **La primera prueba real del correo** destapó tres fallos de configuración, no de código: el bloqueo de IP de Brevo (Netlify cambia de IP), una errata en el remitente (Brevo acepta el encargo y lo rechaza después) y una clave pegada por error en un chat, que se **borró y se rotó** al momento. Desde entonces, si Brevo rechaza un envío, la app dice la causa concreta.
 - **Una sola cuenta de correo para toda la app**, con el nombre de la asociación como remitente y «responder a» la secretaría. Las asociaciones no configuran nada, y la clave nunca sale de Netlify.
 
 ## 7. Métricas
 
 | Métrica | Valor |
 | --- | --- |
-| Tests unitarios (Vitest) | **199** en 30 archivos, todos en verde |
+| Tests unitarios (Vitest) | **203** en 30 archivos, todos en verde |
 | Comprobaciones de seguridad contra la base de datos | **35**, todas en verde |
 | Lighthouse móvil, Accesibilidad | **100** (portada y entrada del socio) |
-| Commits en el repositorio | **39**, en español, uno o varios por hito |
+| Commits en el repositorio | **42**, en español, uno o varios por hito |
 | Migraciones SQL | 15 (unas 3.330 líneas) |
 | Código de la app (TypeScript, sin tests) | unas 9.500 líneas, más 1.600 de tests |
 | Manual educativo | 23 capítulos con capturas |
-| Vídeo de la demo | 2:31, 1920x1080, con subtítulos |
+| Vídeo de la demo | 2:37, 1920x1080, con subtítulos y música original generada por código |
 | Escaneo de secretos en todo el historial de git | 0 claves reales; `.env` nunca se ha subido |
 
 ## 8. Limitaciones y próxima versión
@@ -174,6 +176,7 @@ Selección del registro completo de [DECISIONES.md](../DECISIONES.md):
 - El **correo** usa el plan gratuito de Brevo, con 300 correos al día para todas las asociaciones. A escala harán falta un plan de pago y un dominio propio verificado (SPF y DKIM).
 - La **delegación desde el móvil** solo es válida si los estatutos no exigen la autorización firmada en papel. Por eso viene desactivada.
 - No hay **voto a distancia**: hay que estar en la sala (presente o representado), como en la mayoría de estatutos.
+- Los **correos de cuenta** (confirmar el alta, recuperar la contraseña) los envía Supabase. Su servicio de serie solo permite unos 2 correos por hora: en producción se conecta a Brevo por SMTP (manual, capítulo 23).
 - La **IA** para redactar deliberaciones es opcional y está apagada por defecto, porque supone una transferencia internacional.
 
 **Próxima versión: grabar la sesión y redactar el acta con la transcripción.** Un botón **Grabar sesión** grabaría solo audio en trozos de 2 minutos y los transcribiría mientras la asamblea sigue. Como la app sabe cuándo empezó cada punto, repartiría la transcripción por puntos, y la IA propondría las deliberaciones. Los datos exactos seguirían saliendo de la base de datos. Antes de construirla hace falta:
@@ -184,6 +187,29 @@ Selección del registro completo de [DECISIONES.md](../DECISIONES.md):
 - cubrir la transferencia internacional.
 
 El coste estimado es de unos 0,40 € por asamblea de una hora.
+
+## 9. Cumplimiento de requisitos
+
+| Requisito | Dónde se cumple | Estado |
+| --- | --- | --- |
+| App web desplegada y usable desde el móvil | https://asamblea-en-vivo.netlify.app · diseño *mobile-first* | ✅ |
+| Dos roles: secretaría y socio | Cuenta con contraseña para la secretaría; socio con código, sin cuenta | ✅ |
+| Quórum, delegaciones, votación, mayorías y acta | Hitos 4 a 18; reglas en funciones SQL y disparadores | ✅ |
+| Repositorio Git con commits pequeños en español | `crealulab/asamblea-en-vivo`, etiquetas `v1.0.0` a `v1.0.2` | ✅ |
+| README con ejecución, migraciones, variables y cuentas de prueba | `README.md` | ✅ |
+| Registro de decisiones | `DECISIONES.md`, con índice | ✅ |
+| Documentación final y vídeo | Esta memoria (MD y PDF) y vídeo de 2:37 con subtítulos | ✅ |
+| Solo datos ficticios | Asociación Vecinal El Olivar, 20 socios inventados, `secretaria@example.com` | ✅ |
+| Ley Orgánica 1/2002: quórum, delegación, mayorías, acta | Motor de reglas y base de datos (apartado 4) | ✅ |
+| RGPD y LOPDGDD: minimización, información, derechos | Censo sin DNI ni teléfono; exportar y anonimizar socio; privacidad y condiciones | ✅ (plantillas a completar por cada asociación) |
+| Voto secreto | Se borra la opción al cerrar la votación | ✅ |
+| Datos en la UE | Supabase en Frankfurt; Brevo en Francia | ✅ |
+| Transferencias internacionales | Solo la IA opcional, apagada por defecto y avisada | ✅ |
+| Seguridad: RLS y funciones con permisos mínimos | Todas las tablas con RLS; 35 comprobaciones contra la base real | ✅ |
+| Ninguna clave en el repositorio | Escaneo de todo el historial: 0 claves reales | ✅ |
+| Tests automáticos | Vitest, todos en verde | ✅ |
+| Accesibilidad | Lighthouse móvil 100 | ✅ |
+| Marca CreaLu | Colores e Inter; tema configurable por asociación | ✅ |
 
 ---
 

@@ -5,7 +5,7 @@ App web para que las asociaciones pequeñas (clubes, AMPAs, asociaciones vecinal
 Proyecto de hackathon del Máster de IA, hecho con *vibe coding* por CreaLu. **Todos los datos son ficticios.**
 
 - **App publicada**: <https://asamblea-en-vivo.netlify.app>
-- **Vídeo de la demo** (2:31): ver [Vídeo](#vídeo).
+- **Vídeo de la demo** (2:37): ver [Vídeo](#vídeo).
 - **Memoria para el jurado**: [docs/DOCUMENTACION_FINAL.md](docs/DOCUMENTACION_FINAL.md) (también en [PDF](docs/DOCUMENTACION_FINAL.pdf)).
 - **Decisiones técnicas y problemas resueltos**: [DECISIONES.md](DECISIONES.md).
 - **Manual paso a paso** para rehacerlo sin ayuda: [docs/manual](docs/manual/README.md).
@@ -159,7 +159,7 @@ Solo los nombres; los valores nunca van al repositorio (`.env` está en `.gitign
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | `.env` y Netlify | Clave publicable de Supabase (pública por diseño) |
 | `SUPABASE_SECRET_KEY` | solo `.env` local | Scripts de administración. Nunca con prefijo `VITE_` ni en Netlify |
 | `BREVO_API_KEY` | solo Netlify (secreta) | Envío de la convocatoria por email |
-| `REMITENTE_EMAIL` | solo Netlify | Remitente verificado en Brevo |
+| `REMITENTE_EMAIL` | solo Netlify | Remitente verificado en Brevo, escrito exactamente igual |
 | `IA_API_KEY`, `IA_API_URL`, `IA_MODELO` | solo Netlify (secretas) | Redacción opcional con IA ([hito 14](docs/manual/17-hito-14.md)) |
 | `VITE_IA_ACTIVA` | `.env` y Netlify | `1` para enseñar el botón de IA |
 
@@ -170,7 +170,16 @@ npm run build
 npx netlify-cli@latest deploy --prod --dir dist
 ```
 
-La primera vez hay que iniciar sesión en Netlify y enlazar la carpeta (capítulo 8 del manual). `npm run build` solo usa las variables `VITE_`; la clave secreta nunca entra en `dist`.
+La primera vez hay que iniciar sesión en Netlify y enlazar la carpeta (capítulo 8 del manual). `npm run build` solo usa las variables `VITE_`; la clave secreta nunca entra en `dist`. Si cambias una variable en Netlify, **vuelve a publicar**: las funciones solo la leen al desplegar.
+
+### Correo: lo que hay que configurar una vez
+
+| Correo | Lo envía | Configuración |
+| --- | --- | --- |
+| Convocatoria con el código de cada socio | Función de Netlify → Brevo (API) | `BREVO_API_KEY` (clave API `xkeysib-…`) y `REMITENTE_EMAIL` en Netlify. En Brevo › Seguridad › IP autorizadas, **desactivar el bloqueo para claves API**: Netlify envía desde IP que cambian |
+| Confirmar el alta y recuperar la contraseña | Supabase Auth | Supabase › Authentication › SMTP Settings con el SMTP de Brevo (`smtp-relay.brevo.com:587`, clave **SMTP** `xsmtpsib-…`). El correo de serie de Supabase solo envía unos 2 por hora. En URL Configuration, «Redirect URLs» con `https://asamblea-en-vivo.netlify.app/**` |
+
+Si Brevo rechaza una convocatoria, la app dice la causa (IP, clave, remitente o cuenta) y Brevo › Transaccional › Registros enseña el detalle. Si una clave se pega por error en un chat o en una captura, **se borra en Brevo, se genera otra y se cambia** donde corresponda. Detalle en el [capítulo 23 del manual](docs/manual/23-hito-19.md).
 
 ## Cuentas de prueba
 
@@ -203,9 +212,9 @@ Cuenta y datos ficticios, solo para la demostración. Los socios no tienen cuent
 
 ## Vídeo
 
-Demostración de 2:31, sin sonido y con subtítulos, en 1920x1080. Cuenta:
+Demostración de 2:37 con subtítulos, en 1920x1080, con música de fondo original generada por código (`scripts/musica-fondo.mjs`; también hay versión sin música). Cuenta:
 
-- el código personal (tarjeta y email);
+- «Marcar como convocada» y el código personal (tarjeta y email);
 - la delegación desde el móvil paso a paso;
 - la entrada por QR;
 - el modo ensayo;
@@ -240,9 +249,9 @@ El MP4 está fuera del repositorio (`../asamblea-en-vivo-video/`). La narración
 | 16 | Personalización por asociación: logo y temática |
 | 17 | Alta autónoma de asociaciones y app instalable |
 | 18 | Modo ensayo, turno de palabra, resultados animados y acta verificable con QR |
-| 19 | Delegar el voto desde el móvil, censo permanente (página Socios) y convocatoria por email |
+| 19 | Delegar el voto desde el móvil, censo permanente (página Socios), convocatoria por email y «Marcar como convocada» separado de abrir el registro |
 
-Los 19 hitos están hechos y publicados (versión `v1.0.0`).
+Los 19 hitos están hechos y publicados (versión `v1.0.2`).
 
 ## Próxima versión
 
