@@ -28,6 +28,7 @@ Proyecto de hackathon del máster. **Todos los datos son ficticios.**
 | 16 | Personalización por asociación: logo y temática | Hecho |
 | 17 | Alta autónoma de asociaciones y app instalable | Hecho |
 | 18 | Modo ensayo, turno de palabra, resultados animados y acta verificable con QR | Hecho |
+| 19 | Delegar el voto desde el móvil, censo permanente (página Socios) y convocatoria por email | Hecho |
 
 ## Arquitectura
 
@@ -295,6 +296,26 @@ Hace falta la última migración del paso 11. Todo se prueba con la asociación 
 4. **Acta con QR**: al marcar un acta como definitiva se guarda su huella SHA-256 y un código de 10 caracteres. El PDF lleva al pie un QR a `/verificar/CÓDIGO`, el código y el principio de la huella. Los borradores imprimen «BORRADOR, sin validez».
 5. **Verificar** (`/verificar`, sin sesión): con el código muestra «Acta auténtica», la asociación, la asamblea y las fechas, pero nunca el texto. Si se pega el texto del acta, el navegador calcula su huella y dice si coincide.
 
+## Probar el hito 19
+
+Hace falta la migración `20261222090000_delegacion_movil.sql`.
+
+1. **Delegar desde el móvil**: actívalo en **Configuración › Delegar el voto desde el móvil** (en la demostración ya viene activado). En la página de la asamblea (`/a/…`, la del QR) el socio pulsa **No puedo ir: delegar mi voto**, escribe su código, busca al representante (mínimo 3 letras, como mucho 5 resultados) y acepta «Autorizo a … a representarme…». Queda registrado con fecha y hora. El representante ve **Representas a …** y su voto cuenta por los dos en cuanto llega a la sala. El socio puede anularla hasta que empiece la asamblea; si al final va y se registra, se anula sola. En **Delegaciones**, la secretaría ve si cada una vino **desde el móvil** o **en papel**.
+2. **Socios** (menú de la secretaría): alta, edición, baja y vuelta de baja, anonimizar, buscar y descargar el censo en CSV. **Importar un CSV** actualiza por número de socio (no sustituye) y enseña antes una vista previa: altas, cambios y quién no está en el archivo (darles de baja es opcional).
+3. **Convocatoria por email**: en **Censo y códigos**, con la asamblea convocada, **Enviar la convocatoria** manda a cada socio con email la fecha, el lugar, el orden del día, su código y el enlace; **Reenviar código** lo hace con uno solo. En la asociación de demostración, o sin clave, no se envía nada: se enseña el correo con el aviso «Modo demostración: no se envía». Para enviar de verdad, en Netlify › Environment variables: `BREVO_API_KEY` (clave de API de Brevo) y `REMITENTE_EMAIL` (un remitente verificado en Brevo). En local, la función solo funciona con `npx netlify dev`.
+
+## Próxima versión: grabar la sesión y redactar el acta con la transcripción
+
+Un botón **Grabar sesión** en la sala (móvil u ordenador) grabaría solo audio, en trozos de 2 minutos, y cada trozo se transcribiría con IA mientras la asamblea sigue. Como la app sabe a qué hora empezó cada punto y cada votación, repartiría la transcripción por puntos del orden del día, y la IA rellenaría las «Deliberaciones» del borrador. Los datos exactos (asistentes, delegaciones, votos, mayorías) seguirían saliendo de la base de datos, no de la grabación.
+
+Requisitos antes de construirlo:
+
+- **Aviso a los asistentes**: la voz es un dato personal. Un aviso visible en la pantalla grande y en los móviles («Esta sesión se graba para redactar el acta») y una línea en la información de privacidad, con la base jurídica (interés legítimo de la asociación en documentar la asamblea, art. 6.1.f RGPD, o lo que digan sus estatutos).
+- **Borrado del audio y de la transcripción** al marcar el acta como definitiva: el acta es lo que se conserva.
+- **Encargado del tratamiento**: el proveedor de transcripción (por ejemplo OpenAI, Whisper o gpt-4o-transcribe) en el contrato de encargado y en la lista de subencargados de las condiciones.
+- **Transferencia internacional**: si el proveedor está en EE. UU., con las garantías del art. 46 RGPD o el Marco de Privacidad de Datos UE-EE. UU.; o un proveedor con servidores en la UE.
+- **Coste aproximado**: unos 0,006 € por minuto de audio, unos 0,40 € por asamblea de una hora, más la redacción del acta (céntimos).
+
 ## Base de datos
 
 | Tabla | Qué guarda |
@@ -305,12 +326,13 @@ Hace falta la última migración del paso 11. Todo se prueba con la asociación 
 | `asambleas` | Cada asamblea: fecha, horas de primera y segunda convocatoria, estado y código del QR. |
 | `puntos_orden` | Orden del día, con la mayoría que exige cada punto y su resultado al cerrar la votación. |
 | `participantes` | Foto del censo para una asamblea: quién tenía derecho a voto, si está presente y su código personal. |
-| `delegaciones` | Quién representa a quién en una asamblea. |
+| `delegaciones` | Quién representa a quién en una asamblea, y si se autorizó desde el móvil o en papel. |
 | `votos` | Votos emitidos. En votación secreta, al cerrar se borra la opción y solo queda constancia de que votó. |
 | `actas` | Libro de actas. Un acta definitiva no se puede modificar: se rectifica con otra. |
 | `registro_eventos` | Lo que ocurre durante la sesión, para justificar el acta. |
 | `turnos_palabra` | Quién pide la palabra y cuándo habla. Cada turno cambia de estado (pedido, hablando, terminado, retirado, saltado); nunca se borra. |
 | `aceptaciones_condiciones` | Qué versión de las condiciones aceptó cada cuenta de secretaría y cuándo. |
+| `busquedas_delegacion` | Cuántas búsquedas de representante hace cada móvil, para el límite de 30 cada 10 minutos. Sin acceso directo desde la app. |
 | `usos_ia` | Cuántas veces se ha usado la IA por asamblea, para el límite de 10 por hora. Sin acceso directo desde la app. |
 
 Todas las tablas tienen seguridad por filas (RLS): sin sesión no se ve nada, la secretaría solo ve su asociación y cada socio solo su fila.
@@ -318,10 +340,11 @@ Todas las tablas tienen seguridad por filas (RLS): sin sesión no se ve nada, la
 ## Privacidad
 
 - Solo datos ficticios en el repositorio y en la demo.
-- **Condiciones de uso** (`/condiciones`): también plantilla, con el contrato de encargado del tratamiento (art. 28 RGPD), los subencargados (Supabase en la UE, Netlify y la IA opcional), las medidas de seguridad y la devolución y borrado de datos. Cada aceptación se guarda con la versión (`VERSION_CONDICIONES` en `src/lib/alta.ts`); si cambia el texto, sube la versión.
+- **Condiciones de uso** (`/condiciones`): también plantilla, con el contrato de encargado del tratamiento (art. 28 RGPD), los subencargados (Supabase en la UE, Netlify, Brevo para los correos y la IA opcional), las medidas de seguridad y la devolución y borrado de datos. Cada aceptación se guarda con la versión (`VERSION_CONDICIONES` en `src/lib/alta.ts`); si cambia el texto, sube la versión.
 - **Página de privacidad** (`/privacidad`): es una **plantilla**. Antes de usar la app con socios reales, la asociación debe completar las partes «[Completa aquí…]» (nombre, CIF, dirección, email de contacto y plazo de conservación de las actas).
 - **Categorías especiales de datos** (art. 9 RGPD): no metas en el censo ni en las notas del acta datos de salud, ideología, religión, afiliación sindical, origen étnico, vida sexual ni nada parecido. Si la asociación es religiosa, política o sindical, el simple hecho de pertenecer a ella ya es una categoría especial (art. 9.2.d RGPD): extrema el cuidado con el censo y con quién accede a la secretaría.
 - **IA opcional y apagada por defecto**: si se activa (`VITE_IA_ACTIVA=1` y las variables privadas en Netlify), las notas de las deliberaciones y los títulos de los puntos se envían al proveedor (por defecto OpenAI, en EE. UU.): es una transferencia internacional que debe constar en la información de privacidad. Nunca se envían nombres de socios.
+- **Convocatoria por email** (opcional): el nombre, el email y el código personal de cada socio pasan a Brevo (Francia, UE), encargado del tratamiento. En la asociación de demostración nunca se envía nada. Las claves `BREVO_API_KEY` y `REMITENTE_EMAIL` solo en Netlify.
 - **Derechos**: la secretaría puede exportar los datos de un socio (acceso y portabilidad) o anonimizarlo (supresión) desde **Censo y códigos**. Las actas definitivas se conservan (art. 17.3.b RGPD).
 - Las claves van en `.env` (ignorado por Git) y en las variables de entorno de Netlify.
 - Si vuelves a ejecutar `supabase/seed.sql`, la asociación de ejemplo pierde la marca de demostración. Para dejarla como al principio, usa mejor **Configuración › Reiniciar demostración**.

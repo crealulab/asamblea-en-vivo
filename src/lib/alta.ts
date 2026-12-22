@@ -4,7 +4,7 @@
  */
 
 /** Versión de las condiciones de uso y del contrato de encargado (página /condiciones). Se guarda al aceptar. */
-export const VERSION_CONDICIONES = '2026-12-18'
+export const VERSION_CONDICIONES = '2026-12-22'
 
 export const LONGITUD_MINIMA_CONTRASENA = 10
 

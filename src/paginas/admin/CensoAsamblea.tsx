@@ -5,6 +5,7 @@ import { NOMBRE_ESTADO, sePuedeEditar, type EstadoAsamblea } from '../../lib/asa
 import { codigoLegible, generarCodigos, leerCenso, type ResultadoCenso, type SocioCsv } from '../../lib/censo'
 import { useContextoAdmin } from '../../lib/contextoAdmin'
 import { anonimizarSocio, estaAnonimizado, exportarDatosSocio, mensajeDerechos } from '../../lib/derechos'
+import { enviarConvocatoria, mensajeEnvio, type RespuestaEnvio } from '../../lib/envioConvocatoria'
 import { supabase } from '../../lib/supabase'
 
 /** Participante con los datos de su socio (Supabase une las dos tablas por socio_id). */
@@ -13,7 +14,7 @@ interface Participante {
   derecho_voto: boolean
   codigo_acceso: string | null
   presente: boolean
-  socios: { id: string; numero_socio: string; nombre: string; apellidos: string } | null
+  socios: { id: string; numero_socio: string; nombre: string; apellidos: string; email: string | null } | null
 }
 
 const claseBoton = 'rounded-xl px-5 py-3 font-semibold disabled:opacity-50'
@@ -33,13 +34,15 @@ export default function CensoAsamblea() {
   const [mensaje, setMensaje] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null)
   const [confirmarAnonimizar, setConfirmarAnonimizar] = useState<string | null>(null)
   const [trabajandoSocio, setTrabajandoSocio] = useState<string | null>(null)
+  const [confirmarEnvio, setConfirmarEnvio] = useState(false)
+  const [envio, setEnvio] = useState<{ respuesta: RespuestaEnvio; reenvio: boolean } | null>(null)
 
   const cargar = useCallback(async () => {
     const [a, p, s] = await Promise.all([
       supabase.from('asambleas').select('titulo, estado').eq('id', asambleaId).maybeSingle(),
       supabase
         .from('participantes')
-        .select('id, derecho_voto, codigo_acceso, presente, socios(id, numero_socio, nombre, apellidos)')
+        .select('id, derecho_voto, codigo_acceso, presente, socios(id, numero_socio, nombre, apellidos, email)')
         .eq('asamblea_id', asambleaId)
         .returns<Participante[]>(),
       supabase
@@ -106,6 +109,21 @@ export default function CensoAsamblea() {
 
   const editable = sePuedeEditar(asamblea.estado) && !participantes.some((p) => p.presente)
   const hayCenso = participantes.length > 0
+  const conEmail = participantes.filter((p) => p.codigo_acceso && p.socios?.email).length
+  const convocada = asamblea.estado === 'convocada' || asamblea.estado === 'en_curso'
+
+  async function enviar(participanteId?: string) {
+    if (!participanteId && !confirmarEnvio) {
+      setConfirmarEnvio(true)
+      return
+    }
+    setConfirmarEnvio(false)
+    setEnvio(null)
+    setTrabajandoSocio(participanteId ?? 'todos')
+    const respuesta = await enviarConvocatoria(asambleaId, participanteId)
+    setTrabajandoSocio(null)
+    setEnvio({ respuesta, reenvio: Boolean(participanteId) })
+  }
   const conVoto = participantes.filter((p) => p.derecho_voto).length
 
   async function elegirArchivo(evento: ChangeEvent<HTMLInputElement>) {
@@ -273,6 +291,47 @@ export default function CensoAsamblea() {
         </div>
         {!hayCenso && <p className="mt-3 text-tinta/70">Todavía no hay censo. Súbelo arriba.</p>}
         {hayCenso && (
+          <div className="mt-4 rounded-xl bg-crema p-4" aria-labelledby="titulo-envio">
+            <h3 id="titulo-envio" className="font-bold">
+              Enviar la convocatoria por email
+            </h3>
+            <p className="mt-1 text-sm text-tinta/80">
+              Cada socio con email recibe la fecha, el lugar, el orden del día, <strong>su código personal</strong> y el enlace
+              directo a la asamblea. {conEmail} de {participantes.length} socios tienen email; a los demás entrégales la tarjeta
+              impresa.
+            </p>
+            {!convocada && <p className="mt-2 text-sm font-semibold text-naranja">Primero marca la asamblea como convocada.</p>}
+            <button
+              type="button"
+              disabled={!convocada || conEmail === 0 || trabajandoSocio !== null}
+              onClick={() => void enviar()}
+              className={`mt-3 ${claseBoton} ${confirmarEnvio ? 'bg-naranja text-white' : 'bg-verde text-white hover:bg-verde/90'}`}
+            >
+              {trabajandoSocio === 'todos'
+                ? 'Enviando…'
+                : confirmarEnvio
+                  ? `¿Enviar a ${conEmail} socios? Pulsa otra vez`
+                  : `Enviar la convocatoria a ${conEmail} ${conEmail === 1 ? 'socio' : 'socios'}`}
+            </button>
+            {envio && (
+              <div className="mt-3" role={envio.respuesta.ok ? 'status' : 'alert'}>
+                <p className={`font-semibold ${envio.respuesta.ok ? 'text-verde' : 'text-naranja'}`}>{mensajeEnvio(envio.respuesta, envio.reenvio)}</p>
+                {envio.respuesta.vistaPrevia && !envio.respuesta.enviado && (
+                  <div className="mt-2 rounded-xl bg-white p-4 text-sm ring-1 ring-tinta/10">
+                    <p>
+                      <strong>Para:</strong> {envio.respuesta.vistaPrevia.para}
+                    </p>
+                    <p>
+                      <strong>Asunto:</strong> {envio.respuesta.vistaPrevia.asunto}
+                    </p>
+                    <pre className="mt-2 font-sans whitespace-pre-wrap">{envio.respuesta.vistaPrevia.texto}</pre>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+        {hayCenso && (
           <>
             <p className="mt-2 text-tinta/70">
               {participantes.length} socios · <strong>{conVoto} con derecho a voto</strong> · {participantes.length - conVoto} sin
@@ -292,7 +351,7 @@ export default function CensoAsamblea() {
                     <th className="py-2 pr-3">Socio</th>
                     <th className="py-2 pr-3">Voto</th>
                     <th className="py-2 pr-3">Código</th>
-                    <th className="py-2">Derechos RGPD</th>
+                    <th className="py-2">Acciones</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-tinta/10">
@@ -307,6 +366,17 @@ export default function CensoAsamblea() {
                       <td className="py-2">
                         {p.socios && (
                           <div className="flex flex-wrap gap-2">
+                            {convocada && p.codigo_acceso && p.socios.email && (
+                              <button
+                                type="button"
+                                disabled={trabajandoSocio !== null}
+                                onClick={() => void enviar(p.id)}
+                                aria-label={`Reenviar el código al socio nº ${p.socios.numero_socio}`}
+                                className="rounded-lg border border-verde/40 px-2 py-1 text-xs font-semibold text-verde hover:bg-verde/5 disabled:opacity-50"
+                              >
+                                {trabajandoSocio === p.id ? 'Enviando…' : 'Reenviar código'}
+                              </button>
+                            )}
                             <button
                               type="button"
                               disabled={trabajandoSocio !== null}

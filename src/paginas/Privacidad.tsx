@@ -67,7 +67,14 @@ export default function Privacidad() {
         <Apartado titulo="Qué datos">
           <ul className="list-disc space-y-1 pl-5">
             <li>Nombre, apellidos, número de socio, email (opcional) y si tienes derecho a voto.</li>
-            <li>Tu asistencia a cada asamblea, la hora de llegada y las delegaciones de voto.</li>
+            <li>
+              Tu asistencia a cada asamblea, la hora de llegada y las delegaciones de voto, también las que autorizas desde tu móvil
+              con tu código (con su fecha y hora).
+            </li>
+            <li>
+              Tu <strong>email</strong>, si consta en el censo, se usa solo para enviarte las convocatorias con tu código personal
+              y el enlace a la asamblea.
+            </li>
             <li>
               Tu voto. En las votaciones <strong>secretas</strong> el voto no queda unido a tu persona: al cerrar la votación solo
               queda constancia de que votaste, no de qué. En las votaciones <strong>nominales</strong> sí se guarda qué votaste y
@@ -84,6 +91,10 @@ export default function Privacidad() {
             </li>
             <li>
               <strong>Netlify</strong>: alojamiento de la web.
+            </li>
+            <li>
+              <strong>Brevo</strong> (Sendinblue SAS, Francia, Unión Europea): envío de los correos de convocatoria, solo si la
+              asociación lo usa. Recibe tu nombre, tu email y tu código personal de esa asamblea.
             </li>
             <li>
               <strong>Proveedor de IA</strong>, solo si la asociación activa la redacción con IA (viene apagada). Por defecto es

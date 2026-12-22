@@ -88,6 +88,10 @@ export default function Condiciones() {
             <strong>Netlify</strong>: alojamiento de la aplicación web y ejecución de la función de IA.
           </li>
           <li>
+            <strong>Brevo</strong> (Sendinblue SAS, Francia, Unión Europea), solo si la asociación envía las convocatorias por
+            email: recibe el nombre, el email y el código personal de cada socio para esa asamblea.
+          </li>
+          <li>
             <strong>Proveedor de IA</strong>, solo si se activa la redacción opcional de deliberaciones: <Hueco>proveedor elegido; por defecto, OpenAI (EE. UU.)</Hueco>,
             con las garantías del art. 46 RGPD o el Marco de Privacidad de Datos UE-EE. UU. Solo recibe títulos de puntos y notas,
             nunca nombres de socios.

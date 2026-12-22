@@ -64,6 +64,9 @@ export default function PlantillaAdmin() {
             <NavLink to="/admin" end className={claseEnlace}>
               Inicio
             </NavLink>
+            <NavLink to="/admin/socios" className={claseEnlace}>
+              Socios
+            </NavLink>
             <NavLink to="/admin/historial" className={claseEnlace}>
               Historial
             </NavLink>
