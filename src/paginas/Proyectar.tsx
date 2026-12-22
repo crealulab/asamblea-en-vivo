@@ -66,7 +66,7 @@ export default function Proyectar() {
           <p className="text-lg text-crema/70">{asociacion.nombre}</p>
         </div>
       </header>
-      <main id="contenido" tabIndex={-1} className="grid flex-1 items-center gap-10 px-8 pb-10 lg:grid-cols-2">
+      <main id="contenido" tabIndex={-1} className="grid flex-1 items-start gap-10 px-8 pb-10 lg:grid-cols-2">
         <div>
           <h1 className="text-4xl font-extrabold lg:text-5xl">{asamblea.titulo}</h1>
           <p className="mt-3 text-2xl text-crema/80">
@@ -75,14 +75,14 @@ export default function Proyectar() {
               : `${asamblea.convocatoria_actual === 'primera' ? 'Primera' : 'Segunda'} convocatoria`}
           </p>
 
-          {asamblea.estado === 'en_curso' && puntos && (
+          {asamblea.estado === 'en_curso' && turnos && (
             <div className="mt-8 max-w-xl">
-              <VotacionProyectada puntos={puntos} posibles={quorum.computables} asambleaId={asambleaId} />
+              <TurnosProyectados turnos={turnos} minutos={asociacion.minutos_intervencion} />
             </div>
           )}
-          {asamblea.estado === 'en_curso' && turnos && (
+          {asamblea.estado === 'en_curso' && puntos && (
             <div className="mt-6 max-w-xl">
-              <TurnosProyectados turnos={turnos} minutos={asociacion.minutos_intervencion} />
+              <VotacionProyectada puntos={puntos} posibles={quorum.computables} asambleaId={asambleaId} />
             </div>
           )}
           {abierta ? (
@@ -99,9 +99,10 @@ export default function Proyectar() {
           )}
         </div>
         {abierta && (
-          <div className="flex flex-col items-center">
+          <div className="flex flex-col items-center lg:sticky lg:top-6">
             <div className="rounded-3xl bg-white p-6">
-              <QRCodeSVG value={url} size={340} level="M" marginSize={0} title="Código QR para registrarse en la asamblea" />
+              {/* Nunca se corta: como mucho 340 px y, en pantallas bajas, el 42 % del alto. */}
+              <QRCodeSVG value={url} size={340} level="M" marginSize={0} title="Código QR para registrarse en la asamblea" style={{ width: 'min(340px, 42vh)', height: 'auto' }} />
             </div>
             <ol className="mt-6 space-y-2 text-xl">
               <li>1. Escanea el QR con la cámara del móvil.</li>

@@ -11,7 +11,7 @@
 // - El vídeo y los fotogramas van FUERA del repositorio, en ../asamblea-en-vivo-video/.
 // - Graba con el «screencast» de Chromium (CDP) y monta con <canvas> y WebCodecs: no necesita ffmpeg.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
+import { createRequire, registerHooks } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -31,14 +31,16 @@ const ASAMBLEA = '00000000-0000-4000-8000-000000000101'
 /** Escenas: qué pantallas salen y el subtítulo. Las horas de inicio y fin se apuntan al grabar. */
 const ESCENAS = [
   { id: 'portada', capas: ['sala'], texto: 'Asambleas de asociaciones: contar asistentes, delegaciones y votos a mano lleva horas.' },
-  { id: 'entrada', capas: ['proy', 'movil'], texto: 'El socio escanea el QR y escribe el código de su tarjeta. Sin apps ni cuentas.' },
+  { id: 'codigo', capas: ['sala'], texto: 'Cada socio tiene un código personal para esta asamblea: en una tarjeta impresa o por email con la convocatoria.' },
+  { id: 'delegar', capas: ['ana'], texto: 'Ana no puede ir: desde su móvil escribe su código, elige a Fermín y le autoriza a votar por ella.' },
+  { id: 'entrada', capas: ['proy', 'movil'], texto: 'Fermín llega, escanea el QR de la pantalla y escribe su código: ya sabe que representa a Ana.' },
   { id: 'ensayo', capas: ['proy'], texto: 'Modo ensayo: llegan socios simulados con las reglas reales y el quórum sube en directo.' },
-  { id: 'delegacion', capas: ['sala'], texto: 'Delegaciones de voto con el límite de los estatutos, comprobado en la base de datos.' },
-  { id: 'votacion', capas: ['proy', 'movil'], texto: 'Votación secreta desde el móvil. La pantalla solo muestra cuántos han votado.' },
+  { id: 'delegacion', capas: ['sala'], texto: 'La secretaría ve cada delegación, del móvil o en papel, con el límite de los estatutos.' },
+  { id: 'votacion', capas: ['proy', 'movil'], texto: 'Votación secreta: Fermín vota por él y por Ana. La pantalla solo muestra cuántos han votado.' },
   { id: 'resultado', capas: ['proy'], texto: 'Al cerrar, el resultado se anima y aplica la mayoría que toca.' },
-  { id: 'turno', capas: ['proy', 'movil'], texto: 'Turno de palabra: el socio la pide desde el móvil y sabe su puesto en la cola.' },
-  { id: 'acta', capas: ['sala'], texto: 'El acta sale sola, con todo lo que exige la ley, y lleva un QR de verificación.' },
-  { id: 'verificar', capas: ['movil'], texto: 'Cualquiera comprueba que el acta es auténtica, sin ver ningún dato personal.' },
+  { id: 'turno', capas: ['proy', 'movil'], texto: 'Turno de palabra: se pide desde el móvil y el cronómetro sale en la pantalla grande.' },
+  { id: 'acta', capas: ['sala'], texto: 'El acta se escribe sola con lo registrado (asistentes, delegaciones y votos). No graba la sesión.' },
+  { id: 'verificar', capas: ['movil'], texto: 'Cualquiera comprueba que el acta es auténtica con su QR, sin ver ningún dato personal.' },
 ]
 
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -73,6 +75,35 @@ async function clic(pagina, nombre, opciones = {}) {
   }
 }
 
+/**
+ * Carga netlify/functions/enviar-convocatoria.mjs para llamarla en local. Solo lee de .env la URL y la clave
+ * publicable de Supabase; en la demostración la función nunca envía correos, solo devuelve la vista previa.
+ */
+async function cargarFuncionCorreo() {
+  for (const linea of readFileSync(join(RAIZ, '.env'), 'utf8').split(/\r?\n/)) {
+    const m = linea.match(/^(VITE_SUPABASE_URL|VITE_SUPABASE_PUBLISHABLE_KEY)=(.*)$/)
+    if (m) process.env[m[1]] = m[2].trim().replace(/^["']|["']$/g, '')
+  }
+  delete process.env.BREVO_API_KEY
+  delete process.env.REMITENTE_EMAIL
+  // Netlify empaqueta con esbuild, que entiende importaciones sin extensión; Node no, así que se le enseña.
+  registerHooks({
+    resolve(especificador, contexto, siguiente) {
+      try {
+        return siguiente(especificador, contexto)
+      } catch (error) {
+        if (!especificador.startsWith('.')) throw error
+        try {
+          return siguiente(`${especificador}.ts`, contexto)
+        } catch {
+          return siguiente(`${especificador}/index.ts`, contexto)
+        }
+      }
+    },
+  })
+  return (await import('../netlify/functions/enviar-convocatoria.mjs')).default
+}
+
 /** Solo deja limpia la asociación de demostración (sin grabar ni tocar los fotogramas). */
 async function soloReiniciar() {
   const navegador = await chromium.launch({ channel: 'msedge' })
@@ -95,7 +126,19 @@ async function grabar({ reiniciar, reiniciarAlFinal }) {
   mkdirSync(FOTOGRAMAS, { recursive: true })
   const navegador = await chromium.launch({ channel: 'msedge' })
   const secretaria = await navegador.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5, locale: 'es-ES' })
-  const movilCtx = await navegador.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-ES' })
+  const opcionesMovil = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-ES' }
+  const movilCtx = await navegador.newContext(opcionesMovil) // el móvil de Fermín, que va a la sala
+  const anaCtx = await navegador.newContext(opcionesMovil) // el móvil de Ana, que no puede ir
+  const manejarCorreo = await cargarFuncionCorreo()
+  // La vista previa del correo la da la función de Netlify de verdad, llamada aquí (Vite no sirve funciones).
+  await secretaria.route('**/.netlify/functions/enviar-convocatoria', async (ruta) => {
+    const respuesta = await manejarCorreo(new Request('http://localhost:5173/.netlify/functions/enviar-convocatoria', {
+      method: 'POST',
+      headers: { authorization: ruta.request().headers().authorization ?? '', 'content-type': 'application/json' },
+      body: ruta.request().postData(),
+    }))
+    await ruta.fulfill({ status: respuesta.status, contentType: 'application/json', body: await respuesta.text() })
+  })
 
   // Sesión de la secretaría de prueba, desde código: no aparece en el vídeo.
   const sala = await secretaria.newPage()
@@ -126,28 +169,35 @@ async function grabar({ reiniciar, reiniciarAlFinal }) {
     const codigos = generarCodigos(socios.data.length)
     const p = await supabase.from('participantes').insert(socios.data.map((s, i) => ({ asamblea_id: asamblea, socio_id: s.id, derecho_voto: s.derecho_voto, codigo_acceso: codigos[i] }))).select('codigo_acceso, socio_id')
     if (p.error) return { error: p.error.message }
-    const ana = socios.data.find((s) => s.numero_socio === '001')
+    const codigoDe = (numero) => p.data.find((x) => x.socio_id === socios.data.find((s) => s.numero_socio === numero).id).codigo_acceso
     await supabase.from('asambleas').update({ estado: 'convocada' }).eq('id', asamblea)
-    await supabase.from('registro_eventos').insert({ asamblea_id: asamblea, tipo: 'registro_abierto', detalle: {} })
     const t = await supabase.from('asambleas').select('token_qr').eq('id', asamblea).single()
-    return { token: t.data.token_qr, codigoAna: p.data.find((x) => x.socio_id === ana.id).codigo_acceso }
+    return { token: t.data.token_qr, codigoAna: codigoDe('001'), codigoFermin: codigoDe('006') }
   }, { asamblea: ASAMBLEA, asociacion: ASOCIACION })
   if (prep.error) throw new Error(`Preparación: ${prep.error}`)
 
   const proy = await secretaria.newPage()
   await proy.goto(`${APP}/proyectar/${ASAMBLEA}`)
+  const ana = await anaCtx.newPage()
+  await ana.goto(`${MOVIL}/a/${prep.token}`)
   const movil = await movilCtx.newPage()
   await movil.goto(`${MOVIL}/a/${prep.token}`)
-  try {
-    await movil.getByRole('textbox').first().waitFor({ timeout: 60000 })
-  } catch {
-    await movil.reload()
-    await movil.getByRole('textbox').first().waitFor({ timeout: 60000 })
+  for (const m of [ana, movil]) {
+    try {
+      await m.getByRole('textbox').first().waitFor({ timeout: 60000 })
+    } catch {
+      await m.reload()
+      await m.getByRole('textbox').first().waitFor({ timeout: 60000 })
+    }
   }
-  await proy.getByText('necesarios').first().waitFor({ timeout: 60000 })
   await esperar(1500)
 
-  const grabaciones = { sala: await grabarPagina(sala, 'sala'), proy: await grabarPagina(proy, 'proy'), movil: await grabarPagina(movil, 'movil') }
+  const grabaciones = {
+    sala: await grabarPagina(sala, 'sala'),
+    proy: await grabarPagina(proy, 'proy'),
+    ana: await grabarPagina(ana, 'ana'),
+    movil: await grabarPagina(movil, 'movil'),
+  }
   const marcas = {}
   const escena = async (id, accion) => {
     const inicio = ahora()
@@ -160,17 +210,68 @@ async function grabar({ reiniciar, reiniciarAlFinal }) {
     await esperar(3000)
     await sala.mouse.wheel(0, 500)
     await esperar(4000)
-    await sala.goto(`${APP}/admin/asambleas/${ASAMBLEA}/sala`)
-    await esperar(4000)
   })
+
+  await escena('codigo', async () => {
+    await sala.goto(`${APP}/admin/asambleas/${ASAMBLEA}/tarjetas`)
+    await esperar(5000)
+    await sala.goto(`${APP}/admin/asambleas/${ASAMBLEA}/censo`)
+    await esperar(1500)
+    const enviar = sala.getByRole('button', { name: /Enviar la convocatoria a/ })
+    await enviar.scrollIntoViewIfNeeded()
+    await esperar(1000)
+    await enviar.click()
+    await esperar(500)
+    await clic(sala, 'Pulsa otra vez')
+    await sala.getByText('Asunto:').waitFor({ timeout: 20000 })
+    await sala.getByText('Asunto:').scrollIntoViewIfNeeded()
+    await esperar(1000)
+    for (let i = 0; i < 6; i++) {
+      await sala.mouse.wheel(0, 120)
+      await esperar(500)
+    }
+    await esperar(3500)
+  })
+
+  await escena('delegar', async () => {
+    await esperar(1500)
+    await clic(ana, 'No puedo ir: delegar mi voto')
+    await esperar(1200)
+    await ana.locator('#codigo').click()
+    await ana.keyboard.type(prep.codigoAna, { delay: 220 })
+    await esperar(600)
+    await clic(ana, 'Continuar para delegar mi voto')
+    await ana.locator('#buscar-representante').waitFor({ timeout: 20000 })
+    await esperar(1200)
+    await ana.locator('#buscar-representante').click()
+    await ana.keyboard.type('Fermín', { delay: 200 })
+    await esperar(1800)
+    await ana.getByRole('button', { name: /Fermín Ochoa/ }).click()
+    await esperar(1500)
+    await ana.getByRole('checkbox').check()
+    await esperar(1500)
+    await clic(ana, 'Delegar mi voto', { exacto: true })
+    await ana.getByText('Te representa Fermín').waitFor({ timeout: 20000 })
+    await esperar(4500)
+  })
+
+  // Entre escenas (no sale en el vídeo): la secretaría abre el registro y la sala pasa a la pantalla grande.
+  await sala.evaluate(async (asamblea) => {
+    const { supabase } = await import('/src/lib/supabase.ts')
+    await supabase.from('registro_eventos').insert({ asamblea_id: asamblea, tipo: 'registro_abierto', detalle: {} })
+  }, ASAMBLEA)
+  await sala.goto(`${APP}/admin/asambleas/${ASAMBLEA}/sala`)
+  await proy.getByText('necesarios').first().waitFor({ timeout: 60000 })
+  await esperar(1500)
 
   await escena('entrada', async () => {
     await esperar(2500)
-    await movil.getByRole('textbox').first().click()
-    await movil.keyboard.type(prep.codigoAna, { delay: 250 })
+    await movil.locator('#codigo').click()
+    await movil.keyboard.type(prep.codigoFermin, { delay: 250 })
     await esperar(800)
     await clic(movil, 'Registrar mi asistencia')
-    await esperar(5000)
+    await movil.getByText(/Representas a/).waitFor({ timeout: 20000 })
+    await esperar(5500)
   })
 
   await escena('ensayo', async () => {
@@ -344,7 +445,7 @@ async function generarRotulos(carpeta) {
 /** Dónde va cada pantalla en el lienzo de 1920x1080, según las capas de la escena. */
 function disposicion(capas) {
   if (capas.length === 2) return [{ x: 40, y: 40, w: 1440, h: 810 }, { x: 1506, y: 40, w: 374, h: 810 }]
-  if (capas[0] === 'movil') return [{ x: (ANCHO - 416) / 2, y: 30, w: 416, h: 900 }]
+  if (capas[0] === 'movil' || capas[0] === 'ana') return [{ x: (ANCHO - 416) / 2, y: 30, w: 416, h: 900 }]
   return [{ x: 160, y: 20, w: 1600, h: 900 }]
 }
 
