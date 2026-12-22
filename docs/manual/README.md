@@ -35,6 +35,7 @@ Este manual explica, paso a paso, todo lo que hemos hecho para construir la app.
 | [20. Revisión final: privacidad, derechos y demo](20-revision-final.md) | Revisar trabajo ajeno, arreglar la IA, límite de uso en la base de datos, información RGPD, exportar y anonimizar socios y reiniciar la demo sin romper la inmutabilidad. |
 | [21. Hito 17: alta de asociaciones y app instalable](21-hito-17.md) | Alta con email confirmado, creación de la asociación en la base de datos, condiciones y encargo del tratamiento, asistente de primeros pasos y PWA que nunca guarda datos en directo. |
 | [22. Hito 18: ensayo, turno de palabra, resultados y acta con QR](22-hito-18.md) | Simular una asamblea con las mismas reglas, cola de intervenciones con estados, animación accesible y acta verificable con huella SHA-256 sin publicar datos personales. |
+| [23. Hito 19: delegar desde el móvil, censo permanente y convocatoria por email](23-hito-19.md) | Delegación autorizada por el propio socio con todas las reglas en la base de datos, página Socios con importación que compara, y correos con Brevo paso a paso (cuenta gratis, clave en Netlify, límites y qué no hacer con la clave). |
 
 Los capítulos siguientes se irán añadiendo con cada hito.
 
