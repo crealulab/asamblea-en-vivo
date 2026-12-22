@@ -326,3 +326,22 @@ Lighthouse marcaba textos grises (`text-tinta/50` y `/60`) por debajo de 4,5:1. 
 - Todos los grises de texto suben a `text-tinta/70` (5:1 o más en los 5 temas).
 - Cada tema tiene dos juegos de colores. `colores`, más oscuros, para fondo claro: cumplen 4,5:1 sobre crema, sobre blanco y sobre su propio fondo al 10 % (avisos). `vivos`, los de marca tal cual, para fondo oscuro: la clase `.fondo-oscuro` (cabeceras y proyección) los recupera, porque ahí los oscuros perderían contraste.
 - Resultado en Lighthouse móvil: Accesibilidad 100 en la portada y en la entrada del socio.
+
+## 2026-12-22 · Hito 19: delegar desde el móvil, censo permanente y convocatoria por email
+
+Migración `20261222090000_delegacion_movil.sql`. Pedido tras ver el primer vídeo de la demo.
+
+1. **Delegar desde el móvil, solo si los estatutos lo permiten**: `asociaciones.delegacion_movil` viene desactivado (algunos estatutos exigen la autorización firmada en papel) y la demo lo trae activado. El socio se identifica con su código sin quedar presente (`identificar_para_delegar`), busca representante y delega (`delegar_mi_voto`). Las reglas de siempre siguen en la base de datos: el límite de representados (con bloqueo de fila mientras se cuenta), nada de cadenas (quien delega no representa), nada de cambios con una votación abierta y anulación automática si el socio llega a la sala. Solo cuenta para el quórum con el representante presente.
+2. **No exponer el censo**: la búsqueda pide al menos 3 caracteres (sin tildes ni mayúsculas, o el número de socio exacto), devuelve como mucho 5 socios con voto y limita a 30 búsquedas cada 10 minutos (`busquedas_delegacion`). Sin identificarse con un código no se puede buscar.
+3. **Prueba de la autorización**: `delegaciones.origen` ('movil' o 'papel') y un evento con el texto exacto que aceptó el socio y la hora. La secretaría ve la etiqueta en Delegaciones.
+4. **Un código, dos usos**: un código usado solo para delegar puede volver a usarse en otro móvil (por si cambia de teléfono), pero no uno ya presente en otro (`codigo_ya_usado`). La comprobación del código y del límite de intentos se sacó a `comprobar_codigo_socio`, interna, sin permiso de ejecución para nadie salvo `service_role`.
+5. **Censo permanente que compara, no sustituye**: la página Socios importa el CSV comparando por número de socio (`compararConCenso`, con tests) y enseña altas, cambios y ausentes antes de guardar. Dar de baja a los ausentes es opcional, porque un CSV incompleto no debe borrar a nadie.
+6. **Correo con Brevo, una sola cuenta para toda la app**: europeo, plan gratuito de 300 correos al día y una API que personaliza cada mensaje (`messageVersions` con nombre y código). La clave vive solo en Netlify (`BREVO_API_KEY`) y la usa la función `enviar-convocatoria`, que autentica a la secretaría con su propia sesión (la seguridad por filas decide qué puede leer). Remitente: `REMITENTE_EMAIL` con el nombre de la asociación. «Responder a»: la secretaría que envía (`remitenteCorreo`, con tests).
+7. **La demo nunca envía**: con `es_demo`, o sin clave configurada, la función devuelve la vista previa del correo. Frenos propios: 2 envíos completos y 20 reenvíos por hora y asamblea, contados en `registro_eventos`.
+8. **Privacidad**: Brevo entra como encargado del tratamiento en la información de privacidad y en las condiciones (`VERSION_CONDICIONES` = 2026-12-22).
+9. **El QR de la pantalla grande no se corta**: con la votación, el resultado y el turno de palabra, la columna izquierda crecía, y el QR, centrado en vertical, se salía de la pantalla. Ahora la rejilla alinea arriba, el QR se queda fijo (`sticky`) y mide como mucho el 42 % del alto. El turno de palabra va arriba, con el cronómetro siempre a la vista.
+
+### Problemas resueltos
+
+- **Probar la función de Netlify en local sin `netlify dev`**: Node no entiende las importaciones sin extensión que sí entiende esbuild (el empaquetador de Netlify). El script del vídeo registra un `resolve` hook (`registerHooks`) que prueba `.ts` y `/index.ts`, y llama a la función real para la vista previa del correo.
+- **Regla de seguridad con la clave**: Lucía la generó y la pegó directamente en Netlify. Nunca pasó por el chat, las capturas ni el repositorio.
