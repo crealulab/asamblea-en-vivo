@@ -2,6 +2,32 @@
 
 Registro de cada decisión importante y de cada problema resuelto, para la documentación final.
 
+## Índice
+
+- [2026-12-14 · Plan aprobado](#2026-12-14--plan-aprobado)
+- [2026-12-14 · Hito 1: esqueleto del proyecto](#2026-12-14--hito-1-esqueleto-del-proyecto)
+- [2026-12-15 · Repositorio en GitHub y manual](#2026-12-15--repositorio-en-github-y-manual)
+- [2026-12-15 · Hito 2: motor de reglas](#2026-12-15--hito-2-motor-de-reglas)
+- [2026-12-16 · Hito 3: base de datos en Supabase](#2026-12-16--hito-3-base-de-datos-en-supabase)
+- [2026-12-16 · Hito 4: inicio de sesión de la secretaría y configuración de reglas](#2026-12-16--hito-4-inicio-de-sesión-de-la-secretaría-y-configuración-de-reglas)
+- [2026-12-16 · Hito 5: publicación en Netlify](#2026-12-16--hito-5-publicación-en-netlify)
+- [2026-12-16 · Hito 6: crear asamblea y orden del día](#2026-12-16--hito-6-crear-asamblea-y-orden-del-día)
+- [2026-12-17 · Hito 7: importar censo desde CSV y generar códigos](#2026-12-17--hito-7-importar-censo-desde-csv-y-generar-códigos)
+- [2026-12-17 · Hito 8: QR de la sala y entrada del socio con código](#2026-12-17--hito-8-qr-de-la-sala-y-entrada-del-socio-con-código)
+- [2026-12-17 · Hito 9: panel de quórum en tiempo real y segunda convocatoria](#2026-12-17--hito-9-panel-de-quórum-en-tiempo-real-y-segunda-convocatoria)
+- [2026-12-17 · Hito 10: voto delegado con límite](#2026-12-17--hito-10-voto-delegado-con-límite)
+- [2026-12-17 · Hito 11: votación en vivo](#2026-12-17--hito-11-votación-en-vivo)
+- [2026-12-17 · Hito 12: acta automática y PDF](#2026-12-17--hito-12-acta-automática-y-pdf)
+- [2026-12-17 · Hito 13: historial](#2026-12-17--hito-13-historial)
+- [2026-12-17 · Hito 14: redacción opcional de deliberaciones con IA](#2026-12-17--hito-14-redacción-opcional-de-deliberaciones-con-ia)
+- [2026-12-17 · Hito 15: pulido y preparación de la demo](#2026-12-17--hito-15-pulido-y-preparación-de-la-demo)
+- [2026-12-17 · Hito 16: personalización por asociación](#2026-12-17--hito-16-personalización-por-asociación)
+- [2026-12-18 · Revisión de los hitos 14-16, requisitos legales y pulido final](#2026-12-18--revisión-de-los-hitos-14-16-requisitos-legales-y-pulido-final)
+- [2026-12-18 · Hito 17: alta autónoma de asociaciones y app instalable](#2026-12-18--hito-17-alta-autónoma-de-asociaciones-y-app-instalable)
+- [2026-12-18 · Hito 18: mejoras para la hackathon](#2026-12-18--hito-18-mejoras-para-la-hackathon)
+- [2026-12-22 · Hito 19: delegar desde el móvil, censo permanente y convocatoria por email](#2026-12-22--hito-19-delegar-desde-el-móvil-censo-permanente-y-convocatoria-por-email)
+- [2026-12-22 · Vídeo de la demo y entrega](#2026-12-22--vídeo-de-la-demo-y-entrega)
+
 ## 2026-12-14 · Plan aprobado
 
 - **Stack**: React + Vite + TypeScript + Tailwind, Supabase (Auth, RLS, Realtime) y Netlify, tal como pedía el concurso.
@@ -345,3 +371,11 @@ Migración `20261222090000_delegacion_movil.sql`. Pedido tras ver el primer víd
 
 - **Probar la función de Netlify en local sin `netlify dev`**: Node no entiende las importaciones sin extensión que sí entiende esbuild (el empaquetador de Netlify). El script del vídeo registra un `resolve` hook (`registerHooks`) que prueba `.ts` y `/index.ts`, y llama a la función real para la vista previa del correo.
 - **Regla de seguridad con la clave**: Lucía la generó y la pegó directamente en Netlify. Nunca pasó por el chat, las capturas ni el repositorio.
+
+## 2026-12-22 · Vídeo de la demo y entrega
+
+1. **Grabar y montar sin ffmpeg**: `scripts/grabar-video.mjs` graba cuatro pantallas a la vez (secretaría, pantalla grande y dos móviles) con el *screencast* de Chromium y monta el MP4 en Edge con `<canvas>` y WebCodecs (H.264), con un *muxer* MP4 escrito a mano. Así no hace falta instalar nada.
+2. **Problema: fotogramas grises** al revisar el MP4 en un `<video>` sin pantalla. Era un artefacto de la reproducción: decodificar con `VideoDecoder` demostró que el archivo estaba bien.
+3. **Problema: WebCodecs exige un contexto seguro**: el montaje se sirve en `localhost:59999` (interceptado por Playwright), no en un dominio inventado.
+4. **Segunda versión, más clara**, tras ver la primera: escena del código (tarjeta y email), delegación desde el móvil paso a paso, el acta explicada («se escribe con lo registrado; no graba la sesión») y el QR siempre entero, arreglado en la propia app (ver hito 19).
+5. **Entrega**: README final con arquitectura (Mermaid), migraciones en orden y variables de entorno; pruebas por hito en `docs/PRUEBAS.md`; memoria para el jurado en `docs/DOCUMENTACION_FINAL.md` y PDF; escaneo de secretos en todo el historial de git; etiqueta `v1.0.0`.
