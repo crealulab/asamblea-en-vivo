@@ -62,6 +62,7 @@ export function mensajeDelegacion(error: string, max?: number): string {
     representante_sin_voto: 'El representante no tiene derecho a voto.',
     representante_ausente: 'El representante tiene que estar presente en la asamblea.',
     representante_ha_delegado: 'El representante ha delegado su propio voto.',
+    representado_representa: 'Ese socio ya representa a otros: no puede delegar su voto.',
     limite:
       max === undefined
         ? 'El representante ya alcanza el límite de representados.'

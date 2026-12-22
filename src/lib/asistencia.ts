@@ -20,6 +20,8 @@ export interface Delegacion {
   id: string
   representado_id: string
   representante_id: string
+  /** papel: la registró la secretaría · movil: la autorizó el socio desde su móvil. */
+  origen?: 'papel' | 'movil'
 }
 
 export interface ResumenAsistencia {
@@ -89,7 +91,7 @@ export function useDelegaciones(asambleaId: string) {
     const recargar = () =>
       supabase
         .from('delegaciones')
-        .select('id, representado_id, representante_id')
+        .select('id, representado_id, representante_id, origen')
         .eq('asamblea_id', asambleaId)
         .returns<Delegacion[]>()
         .then(({ data }) => {

@@ -102,6 +102,12 @@ export default function DelegacionesAsamblea() {
         {reglas.maxDelegaciones === 1 ? 'socio' : 'socios'} (lo puedes cambiar en Configuración, según vuestros estatutos). Si
         el socio que delegó llega a la sala, su delegación se anula sola y vota él.
       </p>
+      {asociacion.delegacion_movil && (
+        <p className="mt-2 max-w-3xl text-sm text-tinta/70">
+          Los socios también pueden delegar desde su móvil con el código de su tarjeta: esas delegaciones aparecen abajo marcadas
+          «desde el móvil» y cuentan cuando el representante llega a la sala.
+        </p>
+      )}
 
       {mensaje && (
         <p role={mensaje.tipo === 'ok' ? 'status' : 'alert'} className={`mt-6 rounded-xl p-4 font-semibold ${mensaje.tipo === 'ok' ? 'bg-verde/10 text-verde' : 'bg-naranja/10 text-naranja'}`}>
@@ -175,7 +181,10 @@ export default function DelegacionesAsamblea() {
                 <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <span>
                     <strong>{nombreAsistente(rte)}</strong> representa a {nombreAsistente(porId.get(d.representado_id))}
-                    {!cuentaQuorum && <span className="ml-2 text-sm text-naranja">(no cuenta: el representante no está en la sala)</span>}
+                    <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${d.origen === 'movil' ? 'bg-verde/15 text-verde' : 'bg-tinta/10 text-tinta/80'}`}>
+                      {d.origen === 'movil' ? 'desde el móvil' : 'en papel'}
+                    </span>
+                    {!cuentaQuorum && <span className="ml-2 text-sm text-naranja">(aún no cuenta: el representante no está en la sala)</span>}
                   </span>
                   {abierta && (
                     <button type="button" onClick={() => void anular(d.id)} className="rounded-lg border border-naranja/40 px-3 py-1 text-xs font-semibold text-naranja hover:bg-naranja/10">

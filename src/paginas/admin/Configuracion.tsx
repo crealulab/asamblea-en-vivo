@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 
+import ConfigDelegacionMovil from '../../componentes/ConfigDelegacionMovil'
 import ConfigTurnoPalabra from '../../componentes/ConfigTurnoPalabra'
 import ReiniciarDemo from '../../componentes/ReiniciarDemo'
 import { claveReglasRevisadas } from '../../lib/alta'
@@ -471,6 +472,7 @@ export default function Configuracion() {
         </div>
       </form>
 
+      <ConfigDelegacionMovil />
       <ConfigTurnoPalabra />
       <ReiniciarDemo />
     </>

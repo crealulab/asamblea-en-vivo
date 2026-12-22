@@ -1,10 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 
+import DelegarVotoSocio from '../../componentes/DelegarVotoSocio'
 import Logo from '../../componentes/Logo'
 import TurnoSocio from '../../componentes/TurnoSocio'
 import VotacionSocio from '../../componentes/VotacionSocio'
 import { fechaLarga, horaCorta } from '../../lib/asamblea'
+import { mensajeDelegacionMovil, type MiDelegacion } from '../../lib/delegacionMovil'
 import { mensajeRegistro, problemaCodigo, type InfoAsamblea, type RespuestaRegistro } from '../../lib/entrada'
 import { useSesion } from '../../lib/sesion'
 import { supabase } from '../../lib/supabase'
@@ -16,6 +18,10 @@ interface Registro {
   derecho_voto: boolean
   /** Nombres de los socios a los que representa (delegaciones registradas por la secretaría). */
   representa?: string[]
+  /** false si este móvil se identificó solo para delegar (el socio no está en la sala). */
+  presente?: boolean
+  /** En quién ha delegado este socio, si lo ha hecho. */
+  mi_delegacion?: MiDelegacion | null
 }
 
 /** Lee del servidor el registro de este móvil (null si aún no se ha registrado). */
@@ -35,6 +41,8 @@ export default function EntradaSocio() {
   const [codigo, setCodigo] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+  /** asistir: estoy en la sala · delegar: no puedo ir y quiero delegar mi voto. */
+  const [modo, setModo] = useState<'asistir' | 'delegar'>('asistir')
 
   const otraCuenta = sesion !== null && !sesion.user.is_anonymous
   const sesionAnonima = sesion !== null && sesion.user.is_anonymous === true
@@ -93,6 +101,23 @@ export default function EntradaSocio() {
       }
     }
 
+    if (modo === 'delegar') {
+      const { data, error: errorRpc } = await supabase.rpc('identificar_para_delegar', { p_token: token, p_codigo: codigo })
+      setEnviando(false)
+      const r = data as { ok: boolean; error?: string; quedan?: number; hasta?: string } | null
+      if (errorRpc || !r) {
+        setError('No hay conexión con el servidor. Revisa internet y vuelve a probar.')
+        return
+      }
+      if (!r.ok) {
+        const deEntrada = ['codigo_incorrecto', 'demasiados_intentos', 'enlace_no_valido', 'sin_sesion'].includes(r.error ?? '')
+        setError(deEntrada ? mensajeRegistro(r as Extract<RespuestaRegistro, { ok: false }>) : mensajeDelegacionMovil(r.error ?? ''))
+        return
+      }
+      await refrescarRegistro()
+      return
+    }
+
     const { data, error: errorRpc } = await supabase.rpc('registrar_asistencia', { p_token: token, p_codigo: codigo })
     setEnviando(false)
     if (errorRpc || !data) {
@@ -105,9 +130,15 @@ export default function EntradaSocio() {
       return
     }
     setRegistro({ nombre: respuesta.nombre, derecho_voto: respuesta.derecho_voto })
+    await refrescarRegistro()
+  }
+
+  async function refrescarRegistro() {
     const completo = await leerMiAsistencia(token)
     if (completo) setRegistro(completo)
   }
+
+  const enSala = registro !== null && registro.presente !== false
 
   return (
     <div className="min-h-dvh">
@@ -151,7 +182,24 @@ export default function EntradaSocio() {
               </div>
             )}
 
-            {!otraCuenta && registro && (
+            {!otraCuenta && registro && !enSala && (
+              <>
+                <div className="mt-8 rounded-2xl bg-tinta/5 p-6" role="status">
+                  <p className="text-sm font-semibold uppercase tracking-wide text-tinta/70">No estás en la sala</p>
+                  <p className="mt-2 text-2xl font-extrabold">Hola, {registro.nombre}</p>
+                </div>
+                <DelegarVotoSocio
+                  token={token}
+                  titulo={info.titulo}
+                  asociacion={info.asociacion}
+                  sePuedeAnular={info.estado === 'convocada'}
+                  miDelegacion={registro.mi_delegacion ?? null}
+                  alCambiar={refrescarRegistro}
+                />
+              </>
+            )}
+
+            {!otraCuenta && registro && enSala && (
               <div className="mt-8 rounded-2xl bg-verde/10 p-6" role="status">
                 <p className="text-sm font-semibold uppercase tracking-wide text-verde">Asistencia registrada</p>
                 <p className="mt-2 text-2xl font-extrabold">Hola, {registro.nombre}</p>
@@ -176,8 +224,8 @@ export default function EntradaSocio() {
               </div>
             )}
 
-            {!otraCuenta && registro && <VotacionSocio token={token} />}
-            {!otraCuenta && registro && info.estado !== 'finalizada' && <TurnoSocio token={token} />}
+            {!otraCuenta && registro && enSala && <VotacionSocio token={token} />}
+            {!otraCuenta && registro && enSala && info.estado !== 'finalizada' && <TurnoSocio token={token} />}
 
             {!otraCuenta && !registro && info.estado !== 'convocada' && info.estado !== 'en_curso' && (
               <p className="mt-8 rounded-2xl bg-ambar/15 p-5" role="note">
@@ -194,6 +242,12 @@ export default function EntradaSocio() {
                     Más información
                   </Link>
                 </p>
+                {modo === 'delegar' && (
+                  <p className="mb-4 rounded-xl bg-ambar/15 p-4 text-sm">
+                    <strong>¿No puedes ir?</strong> Identifícate con tu código y elige al socio que votará en tu nombre. No
+                    quedarás registrado en la sala.
+                  </p>
+                )}
                 <label htmlFor="codigo" className="block text-lg font-bold">
                   Escribe el código de tu tarjeta
                 </label>
@@ -220,8 +274,20 @@ export default function EntradaSocio() {
                   </p>
                 )}
                 <button type="submit" disabled={enviando} className="mt-5 w-full rounded-xl bg-verde px-5 py-4 text-lg font-bold text-white disabled:opacity-50">
-                  {enviando ? 'Comprobando…' : 'Registrar mi asistencia'}
+                  {enviando ? 'Comprobando…' : modo === 'delegar' ? 'Continuar para delegar mi voto' : 'Registrar mi asistencia'}
                 </button>
+                {info.delegacion_movil && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModo(modo === 'asistir' ? 'delegar' : 'asistir')
+                      setError(null)
+                    }}
+                    className="mt-3 w-full rounded-xl border-2 border-tinta/20 bg-white px-5 py-3 font-semibold hover:bg-tinta/5"
+                  >
+                    {modo === 'asistir' ? 'No puedo ir: delegar mi voto' : 'Estoy en la sala: registrar mi asistencia'}
+                  </button>
+                )}
                 <p className="mt-6 text-xs text-tinta/70">
                   Para identificarte, este móvil abre una sesión anónima que solo sirve para esta asamblea: no guardamos tu
                   teléfono ni datos del dispositivo. Tu voto será secreto cuando la votación lo sea.

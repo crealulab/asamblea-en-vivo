@@ -102,8 +102,30 @@ if (!login.error) {
     comprobar('Un móvil sin registro no ve turnos de nadie', (turnosAjenos.data?.length ?? 0) === 0)
     const pedirFalso = await socioMovil.rpc('pedir_palabra', { p_token: 'token-inventado' })
     comprobar('No se puede pedir la palabra con un enlace falso', pedirFalso.data?.ok === false || Boolean(pedirFalso.error))
+    // Delegar desde el móvil: sin enlace válido no se identifica, no busca y no delega; nunca escribe en la tabla.
+    const identificarFalso = await socioMovil.rpc('identificar_para_delegar', { p_token: 'token-inventado', p_codigo: 'ABC234' })
+    comprobar('No se identifica para delegar con un enlace falso', identificarFalso.data?.ok === false, JSON.stringify(identificarFalso.data ?? identificarFalso.error?.message))
+    const buscarFalso = await socioMovil.rpc('buscar_representante', { p_token: 'token-inventado', p_texto: 'ana' })
+    comprobar('No se buscan socios con un enlace falso', buscarFalso.data?.ok === false && !buscarFalso.data?.resultados)
+    const delegarFalso = await socioMovil.rpc('delegar_mi_voto', { p_token: 'token-inventado', p_representante: asambleaInventada })
+    comprobar('No se delega con un enlace falso', delegarFalso.data?.ok === false)
+    const delegacionDirecta = await socioMovil.from('delegaciones').insert({ asamblea_id: asambleaInventada, representado_id: asambleaInventada, representante_id: ID_DEMO })
+    comprobar('Un móvil no puede escribir delegaciones directamente', Boolean(delegacionDirecta.error))
+    const codigoInterno = await socioMovil.rpc('comprobar_codigo_socio', { p_asamblea: asambleaInventada, p_uid: asambleaInventada, p_codigo: 'ABC234' })
+    comprobar('La comprobación interna de códigos no se puede llamar desde fuera', Boolean(codigoInterno.error))
+    const asambleaDemo = await secretaria.from('asambleas').select('token_qr').eq('id', '00000000-0000-4000-8000-000000000101').maybeSingle()
+    if (asambleaDemo.data?.token_qr) {
+      const sinIdentificar = await socioMovil.rpc('buscar_representante', { p_token: asambleaDemo.data.token_qr, p_texto: 'ana' })
+      comprobar('Sin identificarse con un código no se puede buscar en el censo', sinIdentificar.data?.ok === false && sinIdentificar.data?.error === 'sin_identificar', JSON.stringify(sinIdentificar.data))
+      const info = await anonimo.rpc('info_asamblea_por_token', { p_token: asambleaDemo.data.token_qr }).maybeSingle()
+      comprobar('La demostración permite delegar desde el móvil', info.data?.delegacion_movil === true, info.error?.message)
+    }
     await socioMovil.auth.signOut()
   }
+  const buscarSinSesion = await anonimo.rpc('buscar_representante', { p_token: 'token-inventado', p_texto: 'ana' })
+  comprobar('Sin sesión no se puede buscar representante', Boolean(buscarSinSesion.error))
+  const origen = await secretaria.from('delegaciones').select('origen').limit(1)
+  comprobar('Las delegaciones guardan si vienen del móvil o del papel', !origen.error, origen.error?.message)
   const turnosSinSesion = await anonimo.from('turnos_palabra').select('id')
   comprobar('Sin sesión no se leen los turnos de palabra', Boolean(turnosSinSesion.error) || (turnosSinSesion.data?.length ?? 0) === 0)
 

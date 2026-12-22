@@ -23,6 +23,8 @@ export interface InfoAsamblea {
   tema: string
   logo_url: string | null
   estado: 'borrador' | 'convocada' | 'en_curso' | 'finalizada'
+  /** La asociación deja delegar el voto desde el móvil. */
+  delegacion_movil?: boolean
 }
 
 /** Quita espacios y guiones y pasa a mayúsculas: «abc 234» → «ABC234». */

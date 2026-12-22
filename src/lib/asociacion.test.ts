@@ -17,6 +17,7 @@ const fila: FilaAsociacion = {
   dias_antelacion: 15,
   minutos_entre_convocatorias: 30,
   minutos_intervencion: 3,
+  delegacion_movil: false,
 }
 
 describe('conversión entre la base de datos y el motor de reglas', () => {
