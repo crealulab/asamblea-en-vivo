@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { codigoEnCorreo, construirCorreo, escaparHtml, MARCA_CODIGO, MARCA_NOMBRE, type DatosConvocatoria } from './convocatoria'
+import { codigoEnCorreo, construirCorreo, escaparHtml, MARCA_CODIGO, MARCA_NOMBRE, remitenteCorreo, type DatosConvocatoria } from './convocatoria'
 
 const datos: DatosConvocatoria = {
   asociacion: 'Asociación Vecinal El Olivar (ficticia)',
@@ -66,5 +66,23 @@ describe('mensajes del envío', async () => {
     expect(mensajeEnvio({ ok: true, enviado: true, destinatarios: 1 }, false)).toBe('Convocatoria enviada a 1 socio.')
     expect(mensajeEnvio({ ok: true, enviado: true, destinatarios: 1 }, true)).toBe('Código reenviado por email.')
     expect(mensajeEnvio({ ok: false, error: 'X' }, false)).toBe('X')
+  })
+})
+
+describe('remitenteCorreo', () => {
+  it('sale del remitente verificado con el nombre de la asociación y responde a la secretaría', () => {
+    const r = remitenteCorreo('Asociación Vecinal El Olivar', 'avisos@ejemplo.org', 'secretaria@ejemplo.org')
+    expect(r.sender).toEqual({ name: 'Asociación Vecinal El Olivar', email: 'avisos@ejemplo.org' })
+    expect(r.replyTo).toEqual({ email: 'secretaria@ejemplo.org', name: 'Asociación Vecinal El Olivar' })
+  })
+  it('sin email de la secretaría, o si es el mismo remitente, no pone «responder a»', () => {
+    expect(remitenteCorreo('A', 'avisos@ejemplo.org', null).replyTo).toBeUndefined()
+    expect(remitenteCorreo('A', 'avisos@ejemplo.org', 'AVISOS@ejemplo.org').replyTo).toBeUndefined()
+    expect(remitenteCorreo('A', 'avisos@ejemplo.org', 'no es un email').replyTo).toBeUndefined()
+  })
+  it('limpia el nombre para la cabecera y lo corta a 70 caracteres', () => {
+    expect(remitenteCorreo('Club "Uno"\n<x>', 'a@b.es').sender.name).toBe('Club Uno x')
+    expect(remitenteCorreo('x'.repeat(90), 'a@b.es').sender.name).toHaveLength(70)
+    expect(remitenteCorreo('  ', 'a@b.es').sender.name).toBe('Asamblea en vivo')
   })
 })

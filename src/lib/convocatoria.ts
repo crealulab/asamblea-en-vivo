@@ -104,3 +104,22 @@ export function construirCorreo(d: DatosConvocatoria, destinatario?: Destinatari
 
   return { asunto, texto, html }
 }
+
+export interface Remitente {
+  sender: { name: string; email: string }
+  replyTo?: { email: string; name: string }
+}
+
+const EMAIL_VALIDO = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/
+
+// Una sola cuenta de Brevo para toda la app: el correo sale del remitente verificado (REMITENTE_EMAIL),
+// con el nombre de la asociación; las respuestas van a la secretaría que lo envía.
+export function remitenteCorreo(asociacion: string, remitenteVerificado: string, emailSecretaria?: string | null): Remitente {
+  const nombre = asociacion.replace(/[\r\n<>"]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70) || 'Asamblea en vivo'
+  const r: Remitente = { sender: { name: nombre, email: remitenteVerificado } }
+  const responder = emailSecretaria?.trim()
+  if (responder && EMAIL_VALIDO.test(responder) && responder.toLowerCase() !== remitenteVerificado.toLowerCase()) {
+    r.replyTo = { email: responder, name: nombre }
+  }
+  return r
+}

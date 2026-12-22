@@ -2,12 +2,14 @@
 //
 // - Solo una secretaría de la asociación: se usa su propia sesión, así que la seguridad por filas de Supabase
 //   decide qué puede leer (como en redactar-acta).
+// - Una sola cuenta de Brevo para toda la app: sale de REMITENTE_EMAIL con el nombre de la asociación y
+//   «responder a» la secretaría que envía.
 // - BREVO_API_KEY y REMITENTE_EMAIL viven solo en las variables de entorno de Netlify. Nunca llegan al navegador.
 // - En la asociación de demostración, o sin clave configurada, NO se envía nada: se devuelve la vista previa.
 // - Límite: 2 envíos completos y 20 reenvíos por hora y asamblea.
 import { createClient } from '@supabase/supabase-js'
 
-import { construirCorreo } from '../../src/lib/convocatoria.ts'
+import { construirCorreo, remitenteCorreo } from '../../src/lib/convocatoria.ts'
 
 function json(statusCode, body) {
   return new Response(JSON.stringify(body), { status: statusCode, headers: { 'Content-Type': 'application/json' } })
@@ -128,7 +130,7 @@ export default async (request) => {
         signal: AbortSignal.timeout(8_000),
         headers: { 'api-key': apiKey, 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          sender: { name: asociacion.nombre.slice(0, 70), email: remitente },
+          ...remitenteCorreo(asociacion.nombre, remitente, usuario.user.email),
           subject: plantilla.asunto,
           htmlContent: plantilla.html,
           textContent: plantilla.texto,

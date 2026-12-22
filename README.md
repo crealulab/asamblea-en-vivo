@@ -316,6 +316,10 @@ Requisitos antes de construirlo:
 - **Transferencia internacional**: si el proveedor está en EE. UU., con las garantías del art. 46 RGPD o el Marco de Privacidad de Datos UE-EE. UU.; o un proveedor con servidores en la UE.
 - **Coste aproximado**: unos 0,006 € por minuto de audio, unos 0,40 € por asamblea de una hora, más la redacción del acta (céntimos).
 
+### Correo a escala
+
+Hoy hay **una sola cuenta de Brevo para toda la app**: la configura quien despliega la app (no cada asociación). Cada correo sale del remitente verificado (`REMITENTE_EMAIL`) con el **nombre de la asociación**, y «responder a» lleva el email de la secretaría que lo envía, así que las respuestas de los socios le llegan a ella. El plan gratuito de Brevo permite **300 correos al día entre todas las asociaciones juntas**: suficiente para empezar. Con más asociaciones hará falta un plan de pago y un **dominio propio verificado** (SPF y DKIM) como remitente, para que los correos no acaben en spam.
+
 ## Base de datos
 
 | Tabla | Qué guarda |
