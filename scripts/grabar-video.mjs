@@ -423,7 +423,7 @@ async function montar() {
       },
       error: (e) => console.error(e),
     })
-    codificador.configure({ codec: 'avc1.640028', width: ANCHO, height: ALTO, bitrate: 10_000_000, framerate: FPS, avc: { format: 'avc' } })
+    codificador.configure({ codec: 'avc1.640028', width: ANCHO, height: ALTO, bitrate: 6_000_000, framerate: FPS, avc: { format: 'avc' } })
     for (let i = 0; i < plan.length; i++) {
       // Precarga los fotogramas de los próximos 2 segundos y libera los que ya no se usan.
       for (let j = i; j < Math.min(plan.length, i + FPS * 2); j++) plan[j].capas.forEach((c) => cargar(c.src))
