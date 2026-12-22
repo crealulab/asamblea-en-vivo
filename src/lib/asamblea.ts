@@ -69,6 +69,20 @@ export const NOMBRE_ESTADO: Record<EstadoAsamblea, string> = {
 }
 
 /** Solo se puede cambiar el orden del día antes de empezar la asamblea. */
+/**
+ * El registro de asistencia está abierto cuando la secretaría lo ha abierto en la sala (o la asamblea ya ha empezado).
+ * Estar convocada no basta: así se puede enviar la convocatoria y delegar desde el móvil sin que nadie se registre
+ * como presente desde casa.
+ */
+export function registroAbierto(a: { estado: EstadoAsamblea; registro_abierto_en: string | null }): boolean {
+  return a.estado === 'en_curso' || (a.estado === 'convocada' && a.registro_abierto_en !== null)
+}
+
+/** Fecha de hoy en España (AAAA-MM-DD), para las columnas de tipo fecha. */
+export function hoyEnMadrid(ahora: Date = new Date()): string {
+  return ahora.toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' })
+}
+
 export function sePuedeEditar(estado: EstadoAsamblea): boolean {
   return estado === 'borrador' || estado === 'convocada'
 }

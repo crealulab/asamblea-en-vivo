@@ -7,7 +7,7 @@ import PanelQuorum from '../../componentes/PanelQuorum'
 import PanelTurnos from '../../componentes/PanelTurnos'
 import PanelVotaciones from '../../componentes/PanelVotaciones'
 import { CANAL_PROYECCION, type MensajeProyeccion } from '../../lib/animacion'
-import { NOMBRE_ESTADO } from '../../lib/asamblea'
+import { NOMBRE_ESTADO, registroAbierto } from '../../lib/asamblea'
 import { filaAReglas } from '../../lib/asociacion'
 import { resumirAsistencia, useAsistentes, useDelegaciones, type Asistente } from '../../lib/asistencia'
 import { useContextoAdmin } from '../../lib/contextoAdmin'
@@ -43,12 +43,12 @@ export default function SalaAsamblea() {
   const reglas = filaAReglas(asociacion)
   const resumen = resumirAsistencia(asistentes)
   const quorum = quorumDeLaSala(asistentes, delegaciones, asamblea.convocatoria_actual, reglas)
-  const abierta = asamblea.estado === 'convocada' || asamblea.estado === 'en_curso'
+  const abierta = registroAbierto(asamblea)
   const horaPrimera = fechaHora(asamblea.fecha, asamblea.hora_primera)
   const horaSegunda = horaSegundaEfectiva(asamblea.fecha, asamblea.hora_primera, asamblea.hora_segunda, reglas)
   const horaActual = asamblea.convocatoria_actual === 'primera' ? horaPrimera : horaSegunda
   const esHora = ahora >= horaActual
-  const puedeSegunda = asamblea.estado === 'convocada' && asamblea.convocatoria_actual === 'primera' && ahora >= horaSegunda
+  const puedeSegunda = abierta && asamblea.estado === 'convocada' && asamblea.convocatoria_actual === 'primera' && ahora >= horaSegunda
 
   /** Pide a la pantalla proyectada (otra pestaña de este navegador) que repita la animación del último resultado. */
   function repetirAnimacion() {
@@ -59,7 +59,10 @@ export default function SalaAsamblea() {
 
   async function abrirRegistro() {
     setAviso(null)
-    const { error } = await supabase.from('asambleas').update({ estado: 'convocada' }).eq('id', asambleaId)
+    const { error } = await supabase
+      .from('asambleas')
+      .update({ estado: 'convocada', registro_abierto_en: new Date().toISOString() })
+      .eq('id', asambleaId)
     if (error) {
       setAviso('No se ha podido abrir el registro. Inténtalo otra vez.')
       return
@@ -146,11 +149,14 @@ export default function SalaAsamblea() {
             .
           </p>
         )}
-        {resumen.total > 0 && asamblea.estado === 'borrador' && (
+        {resumen.total > 0 && !abierta && (asamblea.estado === 'borrador' || asamblea.estado === 'convocada') && (
           <>
             <p>
-              Cuando la convocatoria esté enviada, abre el registro: los socios podrán entrar con el QR y su código. Mientras
-              nadie haya llegado, puedes seguir cambiando el orden del día y el censo.
+              {asamblea.estado === 'convocada'
+                ? 'La asamblea está convocada: los socios ya pueden delegar su voto desde el móvil. '
+                : ''}
+              El día de la asamblea, abre el registro: los socios podrán entrar con el QR y su código. Mientras nadie haya
+              llegado, puedes seguir cambiando el orden del día y el censo.
             </p>
             <button type="button" onClick={() => void abrirRegistro()} className="mt-4 rounded-xl bg-verde px-5 py-3 font-semibold text-white hover:bg-verde/90">
               Abrir el registro de asistencia
@@ -194,7 +200,7 @@ export default function SalaAsamblea() {
             <PanelQuorum quorum={quorum} />
           </div>
 
-          {asamblea.estado === 'convocada' && (
+          {abierta && asamblea.estado === 'convocada' && (
             <div className="mt-6 flex flex-wrap gap-3">
               <button
                 type="button"
@@ -216,7 +222,7 @@ export default function SalaAsamblea() {
               )}
             </div>
           )}
-          {asamblea.estado === 'convocada' && (
+          {abierta && asamblea.estado === 'convocada' && (
             <p className="mt-3 text-sm text-tinta/70">
               {!esHora
                 ? `Se podrá constituir a partir de las ${horaDe(horaActual)}.`

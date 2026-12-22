@@ -174,3 +174,12 @@ Hace falta la migración `20261222090000_delegacion_movil.sql`.
 2. **Socios** (menú de la secretaría): alta, edición, baja y vuelta de baja, anonimizar, buscar y descargar el censo en CSV. **Importar un CSV** actualiza por número de socio (no sustituye) y enseña antes una vista previa: altas, cambios y quién no está en el archivo (darles de baja es opcional).
 3. **Convocatoria por email**: en **Censo y códigos**, con la asamblea convocada, **Enviar la convocatoria** manda a cada socio con email la fecha, el lugar, el orden del día, su código y el enlace; **Reenviar código** lo hace con uno solo. En la asociación de demostración, o sin clave, no se envía nada: se enseña el correo con el aviso «Modo demostración: no se envía». Para enviar de verdad, en Netlify › Environment variables: `BREVO_API_KEY` (clave de API de Brevo) y `REMITENTE_EMAIL` (un remitente verificado en Brevo). En local, la función solo funciona con `npx netlify dev`.
 
+### Convocar sin abrir el registro
+
+Hace falta la migración `20261222110000_registro_separado.sql`.
+
+1. Crea una asamblea y carga el censo en **Censo y códigos**. Pulsa **Marcar como convocada** y otra vez para confirmar.
+2. Ya se puede **Enviar la convocatoria** (en la demo solo enseña la vista previa) y, desde el enlace, **No puedo ir: delegar mi voto** funciona.
+3. Si un socio intenta **Registrar mi asistencia** antes de tiempo, ve «El registro de asistencia se abre en la sala el día de la asamblea…». La pantalla grande dice que el registro está cerrado.
+4. En **Sala**, **Abrir el registro de asistencia**: ahora sí se registran y la pantalla grande enseña el QR.
+

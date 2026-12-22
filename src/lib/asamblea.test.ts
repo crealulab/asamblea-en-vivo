@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { REGLAS_LO_1_2002 } from '../reglas'
 import {
+  hoyEnMadrid,
+  registroAbierto,
   borradorAFila,
   cambiarMateria,
   leerFecha,
@@ -128,5 +130,24 @@ describe('conversiones', () => {
     expect(leerFecha('2027-02-20')?.getDate()).toBe(20)
     expect(leerFecha('2027-02-30')).toBeNull()
     expect(leerFecha('20/02/2027')).toBeNull()
+  })
+})
+
+describe('registroAbierto', () => {
+  it('convocada no basta: hace falta abrir el registro en la sala', () => {
+    expect(registroAbierto({ estado: 'borrador', registro_abierto_en: null })).toBe(false)
+    expect(registroAbierto({ estado: 'convocada', registro_abierto_en: null })).toBe(false)
+    expect(registroAbierto({ estado: 'convocada', registro_abierto_en: '2027-02-20T17:30:00Z' })).toBe(true)
+  })
+  it('en curso siempre está abierto y finalizada nunca', () => {
+    expect(registroAbierto({ estado: 'en_curso', registro_abierto_en: null })).toBe(true)
+    expect(registroAbierto({ estado: 'finalizada', registro_abierto_en: '2027-02-20T17:30:00Z' })).toBe(false)
+  })
+})
+
+describe('hoyEnMadrid', () => {
+  it('usa la fecha de España, no la UTC', () => {
+    expect(hoyEnMadrid(new Date('2026-12-22T23:30:00Z'))).toBe('2026-12-23')
+    expect(hoyEnMadrid(new Date('2026-07-01T10:00:00Z'))).toBe('2026-07-01')
   })
 })

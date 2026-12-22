@@ -95,7 +95,7 @@ Requisitos: Node.js 20.6 o superior, Git y una cuenta gratuita de Supabase.
    ```
 
 2. Crea un proyecto en Supabase (región UE) y copia la plantilla de claves: `cp .env.example .env`. Rellénala con los valores de Supabase › Project Settings › API Keys (ver [Variables de entorno](#variables-de-entorno)).
-3. Prepara la base de datos: aplica las [migraciones en orden](#migraciones-en-orden) y el `seed.sql`.
+3. Prepara la base de datos: aplica las 15 [migraciones en orden](#migraciones-en-orden) y el `seed.sql`.
 4. En Supabase › **Authentication**:
    - **Sign In / Providers**: activa **Allow anonymous sign-ins** (los móviles de los socios) y deja **Confirm email** activado.
    - **Rate Limits**: sube **Rate limit for anonymous users** a **200** por hora (en la sala todos los móviles comparten la IP del wifi).
@@ -104,7 +104,7 @@ Requisitos: Node.js 20.6 o superior, Git y una cuenta gratuita de Supabase.
 
    ```bash
    npm run crear-cuenta-demo    # crea la secretaría de prueba
-   npm run comprobar-supabase   # 34 comprobaciones de datos y reglas de seguridad
+   npm run comprobar-supabase   # 35 comprobaciones de datos y reglas de seguridad
    ```
 
 6. Arranca la app: `npm run dev` y abre <http://localhost:5173>.
@@ -122,6 +122,8 @@ node scripts/grabar-video.mjs montar                                    # monta 
 ```
 
 Las pruebas manuales de cada hito están en [docs/PRUEBAS.md](docs/PRUEBAS.md).
+
+**Ciclo de una asamblea**: crear (borrador) → **Censo y códigos › Marcar como convocada** → enviar la convocatoria; los socios ya pueden delegar desde el móvil → el día de la asamblea, **Sala › Abrir el registro de asistencia** → constituir, votar, finalizar → acta.
 
 ### Migraciones en orden
 
@@ -143,6 +145,7 @@ En Supabase › **SQL Editor** › **New query**, pega cada archivo y pulsa **Ru
 | 12 | `supabase/migrations/20261218130000_logos_lectura_propia.sql` | 17 · guardar el logo propio |
 | 13 | `supabase/migrations/20261218140000_mejoras_hackathon.sql` | 18 · ensayo, turno de palabra, acta verificable |
 | 14 | `supabase/migrations/20261222090000_delegacion_movil.sql` | 19 · delegar desde el móvil |
+| 15 | `supabase/migrations/20261222110000_registro_separado.sql` | 19 · convocar sin abrir el registro |
 
 Si vuelves a ejecutar `seed.sql`, la asociación de ejemplo pierde la marca de demostración: para dejarla como al principio usa **Configuración › Reiniciar demostración**.
 

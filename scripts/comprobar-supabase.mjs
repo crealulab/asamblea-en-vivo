@@ -126,6 +126,8 @@ if (!login.error) {
   comprobar('Sin sesión no se puede buscar representante', Boolean(buscarSinSesion.error))
   const origen = await secretaria.from('delegaciones').select('origen').limit(1)
   comprobar('Las delegaciones guardan si vienen del móvil o del papel', !origen.error, origen.error?.message)
+  const registro = await secretaria.from('asambleas').select('registro_abierto_en').limit(1)
+  comprobar('Convocar y abrir el registro son pasos distintos (registro_abierto_en)', !registro.error, registro.error?.message)
   const turnosSinSesion = await anonimo.from('turnos_palabra').select('id')
   comprobar('Sin sesión no se leen los turnos de palabra', Boolean(turnosSinSesion.error) || (turnosSinSesion.data?.length ?? 0) === 0)
 

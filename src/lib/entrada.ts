@@ -9,6 +9,7 @@ export type CodigoError =
   | 'sin_sesion'
   | 'enlace_no_valido'
   | 'registro_cerrado'
+  | 'registro_no_abierto'
   | 'demasiados_intentos'
   | 'codigo_incorrecto'
   | 'codigo_ya_usado'
@@ -63,6 +64,8 @@ export function mensajeRegistro(respuesta: Extract<RespuestaRegistro, { ok: fals
       return 'Este código ya se ha usado en otro móvil. Si no has sido tú, avisa a la secretaría para que lo libere.'
     case 'registro_cerrado':
       return 'El registro de asistencia no está abierto ahora mismo.'
+    case 'registro_no_abierto':
+      return 'El registro de asistencia se abre en la sala el día de la asamblea. Si no puedes ir, pulsa «No puedo ir: delegar mi voto».'
     case 'enlace_no_valido':
       return 'Este enlace no corresponde a ninguna asamblea. Vuelve a escanear el QR de la sala.'
     case 'sin_sesion':

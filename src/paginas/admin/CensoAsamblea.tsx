@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react'
 import { Link, useParams } from 'react-router'
 
-import { NOMBRE_ESTADO, sePuedeEditar, type EstadoAsamblea } from '../../lib/asamblea'
+import { hoyEnMadrid, NOMBRE_ESTADO, sePuedeEditar, type EstadoAsamblea } from '../../lib/asamblea'
 import { codigoLegible, generarCodigos, leerCenso, type ResultadoCenso, type SocioCsv } from '../../lib/censo'
 import { useContextoAdmin } from '../../lib/contextoAdmin'
 import { anonimizarSocio, estaAnonimizado, exportarDatosSocio, mensajeDerechos } from '../../lib/derechos'
@@ -36,6 +36,8 @@ export default function CensoAsamblea() {
   const [trabajandoSocio, setTrabajandoSocio] = useState<string | null>(null)
   const [confirmarEnvio, setConfirmarEnvio] = useState(false)
   const [envio, setEnvio] = useState<{ respuesta: RespuestaEnvio; reenvio: boolean } | null>(null)
+  const [confirmarConvocar, setConfirmarConvocar] = useState(false)
+  const [avisoConvocar, setAvisoConvocar] = useState<string | null>(null)
 
   const cargar = useCallback(async () => {
     const [a, p, s] = await Promise.all([
@@ -111,6 +113,24 @@ export default function CensoAsamblea() {
   const hayCenso = participantes.length > 0
   const conEmail = participantes.filter((p) => p.codigo_acceso && p.socios?.email).length
   const convocada = asamblea.estado === 'convocada' || asamblea.estado === 'en_curso'
+
+  /** Marca la asamblea como convocada (dos clics). No abre el registro: eso se hace en la sala el día de la asamblea. */
+  async function convocar() {
+    if (!confirmarConvocar) {
+      setConfirmarConvocar(true)
+      return
+    }
+    setConfirmarConvocar(false)
+    setAvisoConvocar(null)
+    const { error } = await supabase.from('asambleas').update({ estado: 'convocada' }).eq('id', asambleaId).eq('estado', 'borrador')
+    if (error) {
+      setAvisoConvocar('No se ha podido marcar como convocada. Inténtalo otra vez.')
+      return
+    }
+    // La fecha de envío de la convocatoria, para el acta, si no se había puesto al crear la asamblea.
+    await supabase.from('asambleas').update({ convocada_en: hoyEnMadrid() }).eq('id', asambleaId).is('convocada_en', null)
+    aplicar(await cargar())
+  }
 
   async function enviar(participanteId?: string) {
     if (!participanteId && !confirmarEnvio) {
@@ -300,7 +320,27 @@ export default function CensoAsamblea() {
               directo a la asamblea. {conEmail} de {participantes.length} socios tienen email; a los demás entrégales la tarjeta
               impresa.
             </p>
-            {!convocada && <p className="mt-2 text-sm font-semibold text-naranja">Primero marca la asamblea como convocada.</p>}
+            {!convocada && (
+              <div className="mt-3 rounded-xl bg-white p-4 ring-1 ring-tinta/10">
+                <p className="text-sm">
+                  <strong>Paso 1: marca la asamblea como convocada.</strong> Así podrás enviar la convocatoria y los socios podrán
+                  delegar su voto desde el móvil. El registro de asistencia no se abre: eso se hace en la sala el día de la
+                  asamblea.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void convocar()}
+                  className={`mt-3 ${claseBoton} ${confirmarConvocar ? 'bg-naranja text-white' : 'bg-tinta text-crema hover:bg-tinta/90'}`}
+                >
+                  {confirmarConvocar ? '¿Seguro? Pulsa otra vez para marcarla como convocada' : 'Marcar como convocada'}
+                </button>
+                {avisoConvocar && (
+                  <p className="mt-2 text-sm font-semibold text-naranja" role="alert">
+                    {avisoConvocar}
+                  </p>
+                )}
+              </div>
+            )}
             <button
               type="button"
               disabled={!convocada || conEmail === 0 || trabajandoSocio !== null}

@@ -367,6 +367,8 @@ Migración `20261222090000_delegacion_movil.sql`. Pedido tras ver el primer víd
 8. **Privacidad**: Brevo entra como encargado del tratamiento en la información de privacidad y en las condiciones (`VERSION_CONDICIONES` = 2026-12-22).
 9. **El QR de la pantalla grande no se corta**: con la votación, el resultado y el turno de palabra, la columna izquierda crecía, y el QR, centrado en vertical, se salía de la pantalla. Ahora la rejilla alinea arriba, el QR se queda fijo (`sticky`) y mide como mucho el 42 % del alto. El turno de palabra va arriba, con el cronómetro siempre a la vista.
 
+10. **Convocar no es abrir el registro** (`20261222110000_registro_separado.sql`): hasta ahora «convocada» también significaba «registro abierto», así que para enviar la convocatoria había que abrir el registro y un socio podía marcarse presente desde casa. Nueva columna `asambleas.registro_abierto_en`: **Marcar como convocada** (Censo y códigos) permite enviar la convocatoria y delegar; **Abrir el registro** (Sala) la rellena, y solo entonces `registrar_asistencia` deja registrarse (`registro_no_abierto` si no). Las asambleas ya convocadas se migraron con el registro abierto. Lo detectó Lucía al probar el envío real.
+
 ### Problemas resueltos
 
 - **Probar la función de Netlify en local sin `netlify dev`**: Node no entiende las importaciones sin extensión que sí entiende esbuild (el empaquetador de Netlify). El script del vídeo registra un `resolve` hook (`registerHooks`) que prueba `.ts` y `/index.ts`, y llama a la función real para la vista previa del correo.

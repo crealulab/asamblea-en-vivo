@@ -258,6 +258,7 @@ async function grabar({ reiniciar, reiniciarAlFinal }) {
   // Entre escenas (no sale en el vídeo): la secretaría abre el registro y la sala pasa a la pantalla grande.
   await sala.evaluate(async (asamblea) => {
     const { supabase } = await import('/src/lib/supabase.ts')
+    await supabase.from('asambleas').update({ registro_abierto_en: new Date().toISOString() }).eq('id', asamblea)
     await supabase.from('registro_eventos').insert({ asamblea_id: asamblea, tipo: 'registro_abierto', detalle: {} })
   }, ASAMBLEA)
   await sala.goto(`${APP}/admin/asambleas/${ASAMBLEA}/sala`)

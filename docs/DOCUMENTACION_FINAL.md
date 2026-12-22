@@ -92,7 +92,7 @@ flowchart LR
 - **Actas inmutables**: al marcarla como definitiva se guarda la huella **SHA-256** del texto normalizado y un código de verificación. Unos disparadores impiden cambiarla; se corrige con un acta de rectificación. El navegador calcula la misma huella, y un script comprueba que coinciden.
 - **Delegación desde el móvil sin exponer el censo**: hay que identificarse con el código, buscar con al menos 3 letras, y como mucho salen 5 resultados y 30 búsquedas cada 10 minutos.
 - **Claves fuera del código**: `.env` nunca se ha subido. Las claves de Brevo y de la IA solo viven en Netlify. Las funciones usan la sesión de quien llama, no una clave maestra.
-- **34 comprobaciones automáticas de seguridad** (`npm run comprobar-supabase`) contra la base de datos real. Por ejemplo: no se puede votar con un enlace falso, no se puede escribir en `delegaciones` directamente y la función interna de códigos no se puede llamar.
+- **35 comprobaciones automáticas de seguridad** (`npm run comprobar-supabase`) contra la base de datos real. Por ejemplo: no se puede votar con un enlace falso, no se puede escribir en `delegaciones` directamente y la función interna de códigos no se puede llamar.
 
 ## 4. Cumplimiento legal
 
@@ -156,11 +156,11 @@ Selección del registro completo de [DECISIONES.md](../DECISIONES.md):
 
 | Métrica | Valor |
 | --- | --- |
-| Tests unitarios (Vitest) | **196** en 30 archivos, todos en verde |
-| Comprobaciones de seguridad contra la base de datos | **34**, todas en verde |
+| Tests unitarios (Vitest) | **199** en 30 archivos, todos en verde |
+| Comprobaciones de seguridad contra la base de datos | **35**, todas en verde |
 | Lighthouse móvil, Accesibilidad | **100** (portada y entrada del socio) |
-| Commits en el repositorio | **38**, en español, uno o varios por hito |
-| Migraciones SQL | 14 (unas 3.250 líneas) |
+| Commits en el repositorio | **39**, en español, uno o varios por hito |
+| Migraciones SQL | 15 (unas 3.330 líneas) |
 | Código de la app (TypeScript, sin tests) | unas 9.500 líneas, más 1.600 de tests |
 | Manual educativo | 23 capítulos con capturas |
 | Vídeo de la demo | 2:31, 1920x1080, con subtítulos |

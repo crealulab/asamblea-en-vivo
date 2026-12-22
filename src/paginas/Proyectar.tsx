@@ -13,6 +13,7 @@ import { hayEnsayo } from '../lib/ensayo'
 import { useTurnos } from '../lib/turnos'
 import { urlEntrada } from '../lib/entrada'
 import { quorumDeLaSala } from '../lib/quorumSala'
+import { registroAbierto } from '../lib/asamblea'
 import { useAsambleaEnSala } from '../lib/salaAsamblea'
 import { useSesion } from '../lib/sesion'
 import { supabase } from '../lib/supabase'
@@ -51,7 +52,7 @@ export default function Proyectar() {
 
   const url = urlEntrada(window.location.origin, asamblea.token_qr)
   const quorum = quorumDeLaSala(asistentes, delegaciones, asamblea.convocatoria_actual, filaAReglas(asociacion))
-  const abierta = asamblea.estado === 'convocada' || asamblea.estado === 'en_curso'
+  const abierta = registroAbierto(asamblea)
   const registrados = asistentes.filter((a) => a.presente).length
 
   return (

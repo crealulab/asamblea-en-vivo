@@ -15,9 +15,10 @@ export interface AsambleaEnSala {
   hora_segunda: string
   iniciada_en: string | null
   token_qr: string
+  registro_abierto_en: string | null
 }
 
-const COLUMNAS = 'titulo, estado, convocatoria_actual, fecha, hora_primera, hora_segunda, iniciada_en, token_qr'
+const COLUMNAS = 'titulo, estado, convocatoria_actual, fecha, hora_primera, hora_segunda, iniciada_en, token_qr, registro_abierto_en'
 
 /** Lee la asamblea y la vuelve a leer cuando cambia (por ejemplo, al pasar a segunda convocatoria). */
 export function useAsambleaEnSala(asambleaId: string) {
