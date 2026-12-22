@@ -123,3 +123,29 @@ export function remitenteCorreo(asociacion: string, remitenteVerificado: string,
   }
   return r
 }
+
+/**
+ * Explica por qué Brevo ha rechazado un envío, con lo que tiene que revisar la asociación.
+ * Usa solo el estado HTTP y el código y mensaje que devuelve Brevo: nunca la clave.
+ */
+export function explicarErrorBrevo(estado: number | null, cuerpo?: { code?: string; message?: string } | null): string {
+  const mensaje = (cuerpo?.message ?? '').toLowerCase()
+  const detalle = estado === null ? 'sin respuesta' : `Brevo ${estado}${cuerpo?.code ? ` · ${cuerpo.code}` : ''}`
+  let causa: string
+  if (estado === null) {
+    causa = 'Brevo no ha respondido a tiempo. Inténtalo otra vez en un momento.'
+  } else if (/\bip\b|ip address/.test(mensaje)) {
+    causa = 'Brevo bloquea las direcciones IP desconocidas. En Brevo › Seguridad › IPs autorizadas, desactiva el bloqueo.'
+  } else if (mensaje.includes('sender') || mensaje.includes('remitente')) {
+    causa = 'El remitente no está verificado en Brevo. Verifícalo en Brevo › Remitentes, o pon en REMITENTE_EMAIL uno verificado.'
+  } else if (mensaje.includes('not yet activated') || mensaje.includes('not activated') || mensaje.includes('suspended') || mensaje.includes('blocked')) {
+    causa = 'La cuenta de Brevo aún no puede enviar correos transaccionales. Revisa los avisos de activación en Brevo.'
+  } else if (estado === 401) {
+    causa = 'Brevo no reconoce la clave. En BREVO_API_KEY tiene que ir una clave API (empieza por xkeysib-), no una clave SMTP.'
+  } else if (estado === 402) {
+    causa = 'La cuenta de Brevo no tiene envíos disponibles en su plan.'
+  } else {
+    causa = 'Revisa la clave y el remitente en Netlify.'
+  }
+  return `${causa} (${detalle}${cuerpo?.message ? `: ${cuerpo.message.slice(0, 160)}` : ''})`
+}

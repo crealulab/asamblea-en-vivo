@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { codigoEnCorreo, construirCorreo, escaparHtml, MARCA_CODIGO, MARCA_NOMBRE, remitenteCorreo, type DatosConvocatoria } from './convocatoria'
+import { codigoEnCorreo, construirCorreo, escaparHtml, MARCA_CODIGO, MARCA_NOMBRE, explicarErrorBrevo, remitenteCorreo, type DatosConvocatoria } from './convocatoria'
 
 const datos: DatosConvocatoria = {
   asociacion: 'Asociación Vecinal El Olivar (ficticia)',
@@ -84,5 +84,22 @@ describe('remitenteCorreo', () => {
     expect(remitenteCorreo('Club "Uno"\n<x>', 'a@b.es').sender.name).toBe('Club Uno x')
     expect(remitenteCorreo('x'.repeat(90), 'a@b.es').sender.name).toHaveLength(70)
     expect(remitenteCorreo('  ', 'a@b.es').sender.name).toBe('Asamblea en vivo')
+  })
+})
+
+describe('explicarErrorBrevo', () => {
+  it('reconoce el bloqueo de IP de Brevo', () => {
+    expect(explicarErrorBrevo(401, { code: 'unauthorized', message: 'We have detected you are using an unrecognised IP address 1.2.3.4' })).toMatch(/IPs autorizadas/)
+  })
+  it('una clave no reconocida pide una clave API, no SMTP', () => {
+    expect(explicarErrorBrevo(401, { code: 'unauthorized', message: 'Key not found' })).toMatch(/xkeysib-/)
+  })
+  it('un remitente no válido pide verificarlo', () => {
+    expect(explicarErrorBrevo(400, { code: 'invalid_parameter', message: 'sender is invalid / inactive' })).toMatch(/Remitentes/)
+  })
+  it('sin respuesta pide reintentar e incluye el detalle', () => {
+    const t = explicarErrorBrevo(null)
+    expect(t).toMatch(/otra vez/)
+    expect(t).toMatch(/sin respuesta/)
   })
 })

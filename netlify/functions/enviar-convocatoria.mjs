@@ -9,7 +9,7 @@
 // - Límite: 2 envíos completos y 20 reenvíos por hora y asamblea.
 import { createClient } from '@supabase/supabase-js'
 
-import { construirCorreo, remitenteCorreo } from '../../src/lib/convocatoria.ts'
+import { construirCorreo, explicarErrorBrevo, remitenteCorreo } from '../../src/lib/convocatoria.ts'
 
 function json(statusCode, body) {
   return new Response(JSON.stringify(body), { status: statusCode, headers: { 'Content-Type': 'application/json' } })
@@ -144,10 +144,13 @@ export default async (request) => {
       respuesta = null
     }
     if (!respuesta || !respuesta.ok) {
+      // Solo el estado y la respuesta de Brevo (código y mensaje); nunca la clave ni los destinatarios.
+      const cuerpo = respuesta ? await respuesta.json().catch(() => null) : null
+      console.error('Brevo rechazó el envío', respuesta?.status ?? 'sin respuesta', cuerpo?.code ?? '', cuerpo?.message ?? '')
       if (enviados > 0) await anotar(supabase, asambleaId, enviados, Boolean(participanteId))
       return json(502, {
         ok: false,
-        error: `El servicio de correo no ha aceptado el envío${enviados > 0 ? ` (se enviaron ${enviados} antes del fallo)` : ''}. Revisa la clave y el remitente en Netlify.`,
+        error: `El servicio de correo no ha aceptado el envío${enviados > 0 ? ` (se enviaron ${enviados} antes del fallo)` : ''}. ${explicarErrorBrevo(respuesta?.status ?? null, cuerpo)}`,
       })
     }
     enviados += tanda.length
